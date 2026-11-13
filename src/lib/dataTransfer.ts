@@ -44,7 +44,7 @@ export interface WatchWaveExport {
 const LISTS = new Set(["list", "continue", "history", "liked", "progress"]);
 // Cloud-backed buckets and session bookkeeping inside an account namespace.
 const ACCOUNT_SKIP = /(_db|_active|_profile|_p_[^_]+_(list|continue|history|liked|progress|progress_done|titles))$/;
-const SENSITIVE = /(token|auth|session|password|recovery|secret|pin|cache|sb-)/i;
+const SENSITIVE = /(token|auth|session|password|recovery|secret|pin|cache|alive|sb-)/i;
 
 /** Pick device settings worth carrying over, rewriting this account's
  *  namespace so the file can be imported into another account. */
@@ -62,7 +62,8 @@ export function collectSettings(
       out[ACCOUNT_TOKEN + k.slice(own.length)] = v;
       continue;
     }
-    out[k] = v;
+    // Keys like ww_onboarding_genres_<uid> carry the account id inline.
+    out[k.split(uid).join(ACCOUNT_TOKEN)] = v;
   }
   return out;
 }
@@ -334,7 +335,9 @@ export async function applyImport(
 
   // Device settings: replace overwrites, merge only fills gaps.
   for (const [k, v] of Object.entries(file.settings)) {
-    let key = k.startsWith(ACCOUNT_TOKEN) ? `pf_u_${uid}${k.slice(ACCOUNT_TOKEN.length)}` : k;
+    let key = k.startsWith(ACCOUNT_TOKEN)
+      ? `pf_u_${uid}${k.slice(ACCOUNT_TOKEN.length)}`
+      : k.split(ACCOUNT_TOKEN).join(uid);
     for (const [from, to] of Object.entries(plan.map)) {
       if (from !== to) key = key.split(from).join(to);
     }

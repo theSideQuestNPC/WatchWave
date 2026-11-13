@@ -53,10 +53,16 @@ describe("data export/import", () => {
         ["pf_u_other_p_x_spoilers", "{}"],
         ["ww_password_set_v1_me", "1"],
         ["sb-abc-auth-token", "secret"],
+        ["pf_browser_alive_at", "1"],
+        ["ww_onboarding_genres_me", "[]"],
       ],
       "me",
     );
-    expect(out).toEqual({ pf_display_mode: "tv", "{account}_p_a_spoilers": "{}" });
+    expect(out).toEqual({
+      pf_display_mode: "tv",
+      "{account}_p_a_spoilers": "{}",
+      "ww_onboarding_genres_{account}": "[]",
+    });
   });
 
   it("maps profiles by id then name and stops at the 5-profile limit", () => {
