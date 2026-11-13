@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Disallow: /auth
+Disallow: /profiles
+Disallow: /profile
+Disallow: /my-list
+Disallow: /my-space
+Disallow: /dashboard
+Disallow: /onboarding
+Disallow: /reset-password
+Disallow: /anime-stream
+
+Sitemap: /sitemap.xml

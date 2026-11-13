@@ -1,0 +1,9 @@
+# Architecture rules
+- Details-page Rotten Tomatoes lookups use IMDb IDs through the server-side OMDb connector with daily caching; never send provider credentials to the browser or fabricate missing scores.
+- Password recovery uses Cloud Auth recovery OTP verification before password updates; never unlock the password form from generic sign-in events or an existing session. Domain allow-list, email templates and OTP lifetime are hosted settings, not custom token storage.
+- Catalog shelves defer offscreen mounts and discovery queries, window long horizontal lists, and omit hover-panel scroll padding on touch devices to keep interaction work bounded.
+- Playback renders a single native provider iframe without app chrome or automatic provider fallbacks; preserve trusted progress/resume messages and keep the iframe stable during internal episode changes.
+- Hero trailers do not loop; trailerEnded normalizes native YouTube state events (`info`), wrapper events (`data`), and playback-info completion. Bind listeners to the mounted iframe window and advance once per video so late or duplicate events cannot skip titles.
+- Playback initializes watch status only when unset; identical title-state patches are no-ops and throttles are account/profile scoped, preventing automatic exit flushes from being treated as rapid user actions.
+- Trailer surfaces use useTrailerPlayback to unmount embeds when obscured, offscreen, tab-hidden, or main playback is open; iframe removal stops audio even before YouTube commands are ready.
+- Sign-up PIN edits use a form-lifetime saved-PIN reference and the signupPin helper; never persist raw PINs or bypass server current-PIN checks, so revisiting the step remains safe and repeatable.

@@ -1,0 +1,120 @@
+TanStack Start server functions are not protected by the CSRF middleware.
+
+Server functions are same-origin RPC endpoints and should be protected from cross-site requests.
+
+Add the CSRF middleware in src/start.ts:
+
+  const csrfMiddleware = createCsrfMiddleware({
+    filter: (ctx) => ctx.handlerType === 'serverFn',
+  })
+
+  export const startInstance = createStart(() => ({
+    requestMiddleware: [csrfMiddleware],
+  }))
+
+If you intentionally handle CSRF another way, disable this warning:
+
+  tanstackStart({
+    serverFns: {
+      disableCsrfMiddlewareWarning: true,
+    },
+  })
+[Supabase] Missing Supabase environment variable(s): SUPABASE_SERVICE_ROLE_KEY. Connect Supabase in Lovable Cloud.
+[username_available] failed Error: Missing Supabase environment variable(s): SUPABASE_SERVICE_ROLE_KEY. Connect Supabase in Lovable Cloud.
+    at createSupabaseAdminClient (C:\Users\Robson\Desktop\popcornflixer\src\integrations\supabase\client.server.ts:43:11)
+    at Object.get (C:\Users\Robson\Desktop\popcornflixer\src\integrations\supabase\client.server.ts:66:43)
+    at Object.accept (C:\Users\Robson\Desktop\popcornflixer\src\lib\pin.functions.ts:51:57)
+    at async server (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-client-core\src\createServerFn.ts:944:24)
+    at async callNextMiddleware (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-client-core\src\createServerFn.ts:322:24)
+    at async Object.assign.__executeServer (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-client-core\src\createServerFn.ts:212:20)
+    at async eval (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\server-functions-handler.ts:159:16)
+    at async eval (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\server-functions-handler.ts:81:17)
+    at async handleServerAction (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\server-functions-handler.ts:418:10)
+    at async next (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\createStartHandler.ts:301:16)
+    at async eval (C:\Users\Robson\Desktop\popcornflixer\src\start.ts:8:12)
+    at async next (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\createStartHandler.ts:301:16)
+    at async executeMiddleware (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\createStartHandler.ts:324:3)
+    at async startRequestResolver (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\createStartHandler.ts:524:50)
+    at async Object.fetch (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\react-start\src\default-entry\server.ts:16:14)
+    at async Object.fetch (C:\Users\Robson\Desktop\popcornflixer\src\server.ts:143:24)
+    at async file:///C:/Users/Robson/Desktop/popcornflixer/node_modules/@tanstack/start-plugin-core/dist/esm/vite/dev-server-plugin/plugin.js:79:36
+[Supabase] Missing Supabase environment variable(s): SUPABASE_SERVICE_ROLE_KEY. Connect Supabase in Lovable Cloud.
+[username_available] failed Error: Missing Supabase environment variable(s): SUPABASE_SERVICE_ROLE_KEY. Connect Supabase in Lovable Cloud.
+    at createSupabaseAdminClient (C:\Users\Robson\Desktop\popcornflixer\src\integrations\supabase\client.server.ts:43:11)
+    at Object.get (C:\Users\Robson\Desktop\popcornflixer\src\integrations\supabase\client.server.ts:66:43)
+    at Object.eval (C:\Users\Robson\Desktop\popcornflixer\src\lib\pin.functions.ts:51:57)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async server (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-client-core\src\createServerFn.ts:944:24)
+    at async callNextMiddleware (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-client-core\src\createServerFn.ts:322:24)
+    at async Object.assign.__executeServer (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-client-core\src\createServerFn.ts:212:20)
+    at async eval (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\server-functions-handler.ts:159:16)
+    at async eval (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\server-functions-handler.ts:81:17)
+    at async handleServerAction (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\server-functions-handler.ts:418:10)
+    at async next (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\createStartHandler.ts:301:16)
+    at async eval (C:\Users\Robson\Desktop\popcornflixer\src\start.ts:8:12)
+    at async next (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\createStartHandler.ts:301:16)
+    at async executeMiddleware (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\createStartHandler.ts:324:3)
+    at async startRequestResolver (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\createStartHandler.ts:524:50)
+    at async Object.fetch (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\react-start\src\default-entry\server.ts:16:14)
+    at async Object.fetch (C:\Users\Robson\Desktop\popcornflixer\src\server.ts:143:24)
+    at async file:///C:/Users/Robson/Desktop/popcornflixer/node_modules/@tanstack/start-plugin-core/dist/esm/vite/dev-server-plugin/plugin.js:79:36
+[Supabase] Missing Supabase environment variable(s): SUPABASE_SERVICE_ROLE_KEY. Connect Supabase in Lovable Cloud.
+[username_available] failed Error: Missing Supabase environment variable(s): SUPABASE_SERVICE_ROLE_KEY. Connect Supabase in Lovable Cloud.
+    at createSupabaseAdminClient (C:\Users\Robson\Desktop\popcornflixer\src\integrations\supabase\client.server.ts:43:11)
+    at Object.get (C:\Users\Robson\Desktop\popcornflixer\src\integrations\supabase\client.server.ts:66:43)
+    at Object.eval (C:\Users\Robson\Desktop\popcornflixer\src\lib\pin.functions.ts:51:57)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async server (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-client-core\src\createServerFn.ts:944:24)
+    at async callNextMiddleware (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-client-core\src\createServerFn.ts:322:24)
+    at async Object.assign.__executeServer (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-client-core\src\createServerFn.ts:212:20)
+    at async eval (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\server-functions-handler.ts:159:16)
+    at async eval (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\server-functions-handler.ts:81:17)
+    at async handleServerAction (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\server-functions-handler.ts:418:10)
+    at async next (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\createStartHandler.ts:301:16)
+    at async eval (C:\Users\Robson\Desktop\popcornflixer\src\start.ts:8:12)
+    at async next (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\createStartHandler.ts:301:16)
+    at async executeMiddleware (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\createStartHandler.ts:324:3)
+    at async startRequestResolver (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\createStartHandler.ts:524:50)
+    at async Object.fetch (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\react-start\src\default-entry\server.ts:16:14)
+    at async Object.fetch (C:\Users\Robson\Desktop\popcornflixer\src\server.ts:143:24)
+    at async file:///C:/Users/Robson/Desktop/popcornflixer/node_modules/@tanstack/start-plugin-core/dist/esm/vite/dev-server-plugin/plugin.js:79:36
+[Supabase] Missing Supabase environment variable(s): SUPABASE_SERVICE_ROLE_KEY. Connect Supabase in Lovable Cloud.
+[username_available] failed Error: Missing Supabase environment variable(s): SUPABASE_SERVICE_ROLE_KEY. Connect Supabase in Lovable Cloud.
+    at createSupabaseAdminClient (C:\Users\Robson\Desktop\popcornflixer\src\integrations\supabase\client.server.ts:43:11)
+    at Object.get (C:\Users\Robson\Desktop\popcornflixer\src\integrations\supabase\client.server.ts:66:43)
+    at Object.eval (C:\Users\Robson\Desktop\popcornflixer\src\lib\pin.functions.ts:51:57)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async server (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-client-core\src\createServerFn.ts:944:24)
+    at async callNextMiddleware (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-client-core\src\createServerFn.ts:322:24)
+    at async Object.assign.__executeServer (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-client-core\src\createServerFn.ts:212:20)
+    at async eval (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\server-functions-handler.ts:159:16)
+    at async eval (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\server-functions-handler.ts:81:17)
+    at async handleServerAction (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\server-functions-handler.ts:418:10)
+    at async next (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\createStartHandler.ts:301:16)
+    at async eval (C:\Users\Robson\Desktop\popcornflixer\src\start.ts:8:12)
+    at async next (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\createStartHandler.ts:301:16)
+    at async executeMiddleware (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\createStartHandler.ts:324:3)
+    at async startRequestResolver (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\createStartHandler.ts:524:50)
+    at async Object.fetch (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\react-start\src\default-entry\server.ts:16:14)
+    at async Object.fetch (C:\Users\Robson\Desktop\popcornflixer\src\server.ts:143:24)
+    at async file:///C:/Users/Robson/Desktop/popcornflixer/node_modules/@tanstack/start-plugin-core/dist/esm/vite/dev-server-plugin/plugin.js:79:36
+[Supabase] Missing Supabase environment variable(s): SUPABASE_SERVICE_ROLE_KEY. Connect Supabase in Lovable Cloud.
+[username_available] failed Error: Missing Supabase environment variable(s): SUPABASE_SERVICE_ROLE_KEY. Connect Supabase in Lovable Cloud.
+    at createSupabaseAdminClient (C:\Users\Robson\Desktop\popcornflixer\src\integrations\supabase\client.server.ts:43:11)
+    at Object.get (C:\Users\Robson\Desktop\popcornflixer\src\integrations\supabase\client.server.ts:66:43)
+    at Object.eval (C:\Users\Robson\Desktop\popcornflixer\src\lib\pin.functions.ts:51:57)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async server (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-client-core\src\createServerFn.ts:944:24)
+    at async callNextMiddleware (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-client-core\src\createServerFn.ts:322:24)
+    at async Object.assign.__executeServer (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-client-core\src\createServerFn.ts:212:20)
+    at async eval (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\server-functions-handler.ts:159:16)
+    at async eval (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\server-functions-handler.ts:81:17)
+    at async handleServerAction (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\server-functions-handler.ts:418:10)
+    at async next (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\createStartHandler.ts:301:16)
+    at async eval (C:\Users\Robson\Desktop\popcornflixer\src\start.ts:8:12)
+    at async next (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\createStartHandler.ts:301:16)
+    at async executeMiddleware (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\createStartHandler.ts:324:3)
+    at async startRequestResolver (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\start-server-core\src\createStartHandler.ts:524:50)
+    at async Object.fetch (C:\Users\Robson\Desktop\popcornflixer\node_modules\@tanstack\react-start\src\default-entry\server.ts:16:14)
+    at async Object.fetch (C:\Users\Robson\Desktop\popcornflixer\src\server.ts:143:24)
+    at async file:///C:/Users/Robson/Desktop/popcornflixer/node_modules/@tanstack/start-plugin-core/dist/esm/vite/dev-server-plugin/plugin.js:79:36

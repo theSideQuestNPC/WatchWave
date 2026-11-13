@@ -1,0 +1,1522 @@
+{
+  "Oscar": [
+    {
+      "title": "Oppenheimer",
+      "media_type": "movie",
+      "tmdb_id": 872585
+    },
+    {
+      "title": "Everything Everywhere All at Once",
+      "media_type": "movie",
+      "tmdb_id": 545611
+    },
+    {
+      "title": "CODA",
+      "media_type": "movie",
+      "tmdb_id": 776503
+    },
+    {
+      "title": "Parasite",
+      "media_type": "movie",
+      "tmdb_id": 496243
+    },
+    {
+      "title": "Green Book",
+      "media_type": "movie",
+      "tmdb_id": 490132
+    },
+    {
+      "title": "The Shape of Water",
+      "media_type": "movie",
+      "tmdb_id": 399055
+    },
+    {
+      "title": "Moonlight",
+      "media_type": "movie",
+      "tmdb_id": 376867
+    },
+    {
+      "title": "Spotlight",
+      "media_type": "movie",
+      "tmdb_id": 314365
+    },
+    {
+      "title": "Birdman",
+      "media_type": "movie",
+      "tmdb_id": 194662
+    },
+    {
+      "title": "12 Years a Slave",
+      "media_type": "movie",
+      "tmdb_id": 76203
+    },
+    {
+      "title": "Spirited Away",
+      "media_type": "anime",
+      "tmdb_id": 129
+    },
+    {
+      "title": "The Boy and the Heron",
+      "media_type": "anime",
+      "tmdb_id": 508883
+    },
+    {
+      "title": "Argo",
+      "media_type": "movie",
+      "tmdb_id": 68734
+    },
+    {
+      "title": "The Artist",
+      "media_type": "movie",
+      "tmdb_id": 74643
+    },
+    {
+      "title": "The King's Speech",
+      "media_type": "movie",
+      "tmdb_id": 45269
+    },
+    {
+      "title": "The Hurt Locker",
+      "media_type": "movie",
+      "tmdb_id": 12162
+    },
+    {
+      "title": "Slumdog Millionaire",
+      "media_type": "movie",
+      "tmdb_id": 12046
+    },
+    {
+      "title": "No Country for Old Men",
+      "media_type": "movie",
+      "tmdb_id": 6977
+    },
+    {
+      "title": "The Departed",
+      "media_type": "movie",
+      "tmdb_id": 1422
+    },
+    {
+      "title": "The Lord of the Rings: The Return of the King",
+      "media_type": "movie",
+      "tmdb_id": 122
+    },
+    {
+      "title": "Chicago",
+      "media_type": "movie",
+      "tmdb_id": 1574
+    },
+    {
+      "title": "A Beautiful Mind",
+      "media_type": "movie",
+      "tmdb_id": 453
+    },
+    {
+      "title": "Gladiator",
+      "media_type": "movie",
+      "tmdb_id": 98
+    },
+    {
+      "title": "American Beauty",
+      "media_type": "movie",
+      "tmdb_id": 14
+    },
+    {
+      "title": "Titanic",
+      "media_type": "movie",
+      "tmdb_id": 597
+    },
+    {
+      "title": "Schindler's List",
+      "media_type": "movie",
+      "tmdb_id": 424
+    },
+    {
+      "title": "Unforgiven",
+      "media_type": "movie",
+      "tmdb_id": 33
+    },
+    {
+      "title": "The Silence of the Lambs",
+      "media_type": "movie",
+      "tmdb_id": 274
+    },
+    {
+      "title": "Forrest Gump",
+      "media_type": "movie",
+      "tmdb_id": 13
+    },
+    {
+      "title": "Braveheart",
+      "media_type": "movie",
+      "tmdb_id": 197
+    }
+  ],
+  "Emmy": [
+    {
+      "title": "Sh\u014dgun",
+      "media_type": "tv",
+      "tmdb_id": 126308
+    },
+    {
+      "title": "Succession",
+      "media_type": "tv",
+      "tmdb_id": 76331
+    },
+    {
+      "title": "The Bear",
+      "media_type": "tv",
+      "tmdb_id": 136315
+    },
+    {
+      "title": "Beef",
+      "media_type": "tv",
+      "tmdb_id": 156382
+    },
+    {
+      "title": "Breaking Bad",
+      "media_type": "tv",
+      "tmdb_id": 1396
+    },
+    {
+      "title": "Game of Thrones",
+      "media_type": "tv",
+      "tmdb_id": 1399
+    },
+    {
+      "title": "Ted Lasso",
+      "media_type": "tv",
+      "tmdb_id": 97546
+    },
+    {
+      "title": "The White Lotus",
+      "media_type": "tv",
+      "tmdb_id": 110545
+    },
+    {
+      "title": "Abbott Elementary",
+      "media_type": "tv",
+      "tmdb_id": 125916
+    },
+    {
+      "title": "Chernobyl",
+      "media_type": "tv",
+      "tmdb_id": 87108
+    },
+    {
+      "title": "The Sopranos",
+      "media_type": "tv",
+      "tmdb_id": 1398
+    },
+    {
+      "title": "The Wire",
+      "media_type": "tv",
+      "tmdb_id": 1438
+    },
+    {
+      "title": "Mad Men",
+      "media_type": "tv",
+      "tmdb_id": 1104
+    },
+    {
+      "title": "Fleabag",
+      "media_type": "tv",
+      "tmdb_id": 67070
+    },
+    {
+      "title": "Schitt's Creek",
+      "media_type": "tv",
+      "tmdb_id": 61664
+    },
+    {
+      "title": "The Marvelous Mrs. Maisel",
+      "media_type": "tv",
+      "tmdb_id": 70796
+    },
+    {
+      "title": "Atlanta",
+      "media_type": "tv",
+      "tmdb_id": 65495
+    },
+    {
+      "title": "Veep",
+      "media_type": "tv",
+      "tmdb_id": 41727
+    },
+    {
+      "title": "Modern Family",
+      "media_type": "tv",
+      "tmdb_id": 1421
+    },
+    {
+      "title": "Homeland",
+      "media_type": "tv",
+      "tmdb_id": 1407
+    },
+    {
+      "title": "Downton Abbey",
+      "media_type": "tv",
+      "tmdb_id": 37095
+    },
+    {
+      "title": "Lost",
+      "media_type": "tv",
+      "tmdb_id": 4607
+    },
+    {
+      "title": "24",
+      "media_type": "tv",
+      "tmdb_id": 1973
+    },
+    {
+      "title": "The West Wing",
+      "media_type": "tv",
+      "tmdb_id": 4886
+    },
+    {
+      "title": "ER",
+      "media_type": "tv",
+      "tmdb_id": 1668
+    },
+    {
+      "title": "Frasier",
+      "media_type": "tv",
+      "tmdb_id": 3922
+    },
+    {
+      "title": "Seinfeld",
+      "media_type": "tv",
+      "tmdb_id": 1400
+    },
+    {
+      "title": "The Crown",
+      "media_type": "tv",
+      "tmdb_id": 65494
+    },
+    {
+      "title": "Arcane",
+      "media_type": "anime",
+      "tmdb_id": 94605
+    },
+    {
+      "title": "Friends",
+      "media_type": "tv",
+      "tmdb_id": 1668
+    }
+  ],
+  "Golden Globe": [
+    {
+      "title": "Oppenheimer",
+      "media_type": "movie",
+      "tmdb_id": 872585
+    },
+    {
+      "title": "Poor Things",
+      "media_type": "movie",
+      "tmdb_id": 792307
+    },
+    {
+      "title": "The Fabelmans",
+      "media_type": "movie",
+      "tmdb_id": 804095
+    },
+    {
+      "title": "The Banshees of Inisherin",
+      "media_type": "movie",
+      "tmdb_id": 674324
+    },
+    {
+      "title": "1917",
+      "media_type": "movie",
+      "tmdb_id": 530915
+    },
+    {
+      "title": "Once Upon a Time in Hollywood",
+      "media_type": "movie",
+      "tmdb_id": 466272
+    },
+    {
+      "title": "Succession",
+      "media_type": "tv",
+      "tmdb_id": 76331
+    },
+    {
+      "title": "The Crown",
+      "media_type": "tv",
+      "tmdb_id": 65494
+    },
+    {
+      "title": "Fleabag",
+      "media_type": "tv",
+      "tmdb_id": 67070
+    },
+    {
+      "title": "Atlanta",
+      "media_type": "tv",
+      "tmdb_id": 65495
+    },
+    {
+      "title": "Bohemian Rhapsody",
+      "media_type": "movie",
+      "tmdb_id": 424694
+    },
+    {
+      "title": "La La Land",
+      "media_type": "movie",
+      "tmdb_id": 313369
+    },
+    {
+      "title": "The Revenant",
+      "media_type": "movie",
+      "tmdb_id": 281957
+    },
+    {
+      "title": "Boyhood",
+      "media_type": "movie",
+      "tmdb_id": 85350
+    },
+    {
+      "title": "Les Mis\u00e9rables",
+      "media_type": "movie",
+      "tmdb_id": 82695
+    },
+    {
+      "title": "The Social Network",
+      "media_type": "movie",
+      "tmdb_id": 37799
+    },
+    {
+      "title": "Avatar",
+      "media_type": "movie",
+      "tmdb_id": 19995
+    },
+    {
+      "title": "Slumdog Millionaire",
+      "media_type": "movie",
+      "tmdb_id": 12046
+    },
+    {
+      "title": "Atonement",
+      "media_type": "movie",
+      "tmdb_id": 4347
+    },
+    {
+      "title": "Brokeback Mountain",
+      "media_type": "movie",
+      "tmdb_id": 1422
+    },
+    {
+      "title": "House of the Dragon",
+      "media_type": "tv",
+      "tmdb_id": 94997
+    },
+    {
+      "title": "The Queen's Gambit",
+      "media_type": "tv",
+      "tmdb_id": 87739
+    },
+    {
+      "title": "Chernobyl",
+      "media_type": "tv",
+      "tmdb_id": 87108
+    },
+    {
+      "title": "The Americans",
+      "media_type": "tv",
+      "tmdb_id": 46533
+    },
+    {
+      "title": "The Handmaid's Tale",
+      "media_type": "tv",
+      "tmdb_id": 69478
+    },
+    {
+      "title": "Mr. Robot",
+      "media_type": "tv",
+      "tmdb_id": 62560
+    },
+    {
+      "title": "Fargo",
+      "media_type": "tv",
+      "tmdb_id": 60625
+    },
+    {
+      "title": "Brooklyn Nine-Nine",
+      "media_type": "tv",
+      "tmdb_id": 48891
+    },
+    {
+      "title": "Girls",
+      "media_type": "tv",
+      "tmdb_id": 42282
+    },
+    {
+      "title": "Glee",
+      "media_type": "tv",
+      "tmdb_id": 8363
+    }
+  ],
+  "BAFTA": [
+    {
+      "title": "Oppenheimer",
+      "media_type": "movie",
+      "tmdb_id": 872585
+    },
+    {
+      "title": "All Quiet on the Western Front",
+      "media_type": "movie",
+      "tmdb_id": 49046
+    },
+    {
+      "title": "The Power of the Dog",
+      "media_type": "movie",
+      "tmdb_id": 600583
+    },
+    {
+      "title": "Roma",
+      "media_type": "movie",
+      "tmdb_id": 426426
+    },
+    {
+      "title": "Three Billboards Outside Ebbing, Missouri",
+      "media_type": "movie",
+      "tmdb_id": 359940
+    },
+    {
+      "title": "La La Land",
+      "media_type": "movie",
+      "tmdb_id": 313369
+    },
+    {
+      "title": "The Revenant",
+      "media_type": "movie",
+      "tmdb_id": 281957
+    },
+    {
+      "title": "Boyhood",
+      "media_type": "movie",
+      "tmdb_id": 85350
+    },
+    {
+      "title": "Argo",
+      "media_type": "movie",
+      "tmdb_id": 68734
+    },
+    {
+      "title": "The Artist",
+      "media_type": "movie",
+      "tmdb_id": 74643
+    },
+    {
+      "title": "The King's Speech",
+      "media_type": "movie",
+      "tmdb_id": 45269
+    },
+    {
+      "title": "The Hurt Locker",
+      "media_type": "movie",
+      "tmdb_id": 12162
+    },
+    {
+      "title": "Slumdog Millionaire",
+      "media_type": "movie",
+      "tmdb_id": 12046
+    },
+    {
+      "title": "Brokeback Mountain",
+      "media_type": "movie",
+      "tmdb_id": 1422
+    },
+    {
+      "title": "The Lord of the Rings: The Fellowship of the Ring",
+      "media_type": "movie",
+      "tmdb_id": 120
+    },
+    {
+      "title": "Gladiator",
+      "media_type": "movie",
+      "tmdb_id": 98
+    },
+    {
+      "title": "American Beauty",
+      "media_type": "movie",
+      "tmdb_id": 14
+    },
+    {
+      "title": "Schindler's List",
+      "media_type": "movie",
+      "tmdb_id": 424
+    },
+    {
+      "title": "Goodfellas",
+      "media_type": "movie",
+      "tmdb_id": 769
+    },
+    {
+      "title": "Dead Poets Society",
+      "media_type": "movie",
+      "tmdb_id": 207
+    },
+    {
+      "title": "The Last Emperor",
+      "media_type": "movie",
+      "tmdb_id": 746
+    },
+    {
+      "title": "Gandhi",
+      "media_type": "movie",
+      "tmdb_id": 783
+    },
+    {
+      "title": "Chariots of Fire",
+      "media_type": "movie",
+      "tmdb_id": 10545
+    },
+    {
+      "title": "The Elephant Man",
+      "media_type": "movie",
+      "tmdb_id": 1955
+    },
+    {
+      "title": "Manhattan",
+      "media_type": "movie",
+      "tmdb_id": 696
+    },
+    {
+      "title": "Cabaret",
+      "media_type": "movie",
+      "tmdb_id": 10784
+    },
+    {
+      "title": "The Sunday Bloody Sunday",
+      "media_type": "movie",
+      "tmdb_id": 43534
+    },
+    {
+      "title": "Butch Cassidy and the Sundance Kid",
+      "media_type": "movie",
+      "tmdb_id": 642
+    },
+    {
+      "title": "The Graduate",
+      "media_type": "movie",
+      "tmdb_id": 37247
+    },
+    {
+      "title": "Doctor Zhivago",
+      "media_type": "movie",
+      "tmdb_id": 802
+    }
+  ],
+  "Cannes": [
+    {
+      "title": "Anatomy of a Fall",
+      "media_type": "movie",
+      "tmdb_id": 915935
+    },
+    {
+      "title": "Triangle of Sadness",
+      "media_type": "movie",
+      "tmdb_id": 497828
+    },
+    {
+      "title": "Titane",
+      "media_type": "movie",
+      "tmdb_id": 651589
+    },
+    {
+      "title": "Parasite",
+      "media_type": "movie",
+      "tmdb_id": 496243
+    },
+    {
+      "title": "Shoplifters",
+      "media_type": "movie",
+      "tmdb_id": 505192
+    },
+    {
+      "title": "The Square",
+      "media_type": "movie",
+      "tmdb_id": 412302
+    },
+    {
+      "title": "I, Daniel Blake",
+      "media_type": "movie",
+      "tmdb_id": 374473
+    },
+    {
+      "title": "Dheepan",
+      "media_type": "movie",
+      "tmdb_id": 316023
+    },
+    {
+      "title": "Winter Sleep",
+      "media_type": "movie",
+      "tmdb_id": 242091
+    },
+    {
+      "title": "Blue Is the Warmest Color",
+      "media_type": "movie",
+      "tmdb_id": 155084
+    },
+    {
+      "title": "Amour",
+      "media_type": "movie",
+      "tmdb_id": 86829
+    },
+    {
+      "title": "The Tree of Life",
+      "media_type": "movie",
+      "tmdb_id": 8967
+    },
+    {
+      "title": "Uncle Boonmee Who Can Recall His Past Lives",
+      "media_type": "movie",
+      "tmdb_id": 42209
+    },
+    {
+      "title": "The White Ribbon",
+      "media_type": "movie",
+      "tmdb_id": 19289
+    },
+    {
+      "title": "The Class",
+      "media_type": "movie",
+      "tmdb_id": 11826
+    },
+    {
+      "title": "4 Months, 3 Weeks and 2 Days",
+      "media_type": "movie",
+      "tmdb_id": 2044
+    },
+    {
+      "title": "The Wind That Shakes the Barley",
+      "media_type": "movie",
+      "tmdb_id": 1587
+    },
+    {
+      "title": "L'Enfant",
+      "media_type": "movie",
+      "tmdb_id": 1939
+    },
+    {
+      "title": "Fahrenheit 9/11",
+      "media_type": "movie",
+      "tmdb_id": 1777
+    },
+    {
+      "title": "Elephant",
+      "media_type": "movie",
+      "tmdb_id": 10563
+    },
+    {
+      "title": "The Pianist",
+      "media_type": "movie",
+      "tmdb_id": 423
+    },
+    {
+      "title": "The Son's Room",
+      "media_type": "movie",
+      "tmdb_id": 10839
+    },
+    {
+      "title": "Dancer in the Dark",
+      "media_type": "movie",
+      "tmdb_id": 16
+    },
+    {
+      "title": "Rosetta",
+      "media_type": "movie",
+      "tmdb_id": 25770
+    },
+    {
+      "title": "Eternity and a Day",
+      "media_type": "movie",
+      "tmdb_id": 43242
+    },
+    {
+      "title": "Taste of Cherry",
+      "media_type": "movie",
+      "tmdb_id": 39396
+    },
+    {
+      "title": "Secrets & Lies",
+      "media_type": "movie",
+      "tmdb_id": 24150
+    },
+    {
+      "title": "Underground",
+      "media_type": "movie",
+      "tmdb_id": 11400
+    },
+    {
+      "title": "Pulp Fiction",
+      "media_type": "movie",
+      "tmdb_id": 680
+    },
+    {
+      "title": "Farewell My Concubine",
+      "media_type": "movie",
+      "tmdb_id": 10697
+    }
+  ],
+  "Annie": [
+    {
+      "title": "Spider-Man: Across the Spider-Verse",
+      "media_type": "movie",
+      "tmdb_id": 569094
+    },
+    {
+      "title": "Guillermo del Toro's Pinocchio",
+      "media_type": "movie",
+      "tmdb_id": 555604
+    },
+    {
+      "title": "The Mitchells vs. the Machines",
+      "media_type": "movie",
+      "tmdb_id": 501929
+    },
+    {
+      "title": "Soul",
+      "media_type": "movie",
+      "tmdb_id": 508442
+    },
+    {
+      "title": "Spider-Man: Into the Spider-Verse",
+      "media_type": "movie",
+      "tmdb_id": 324857
+    },
+    {
+      "title": "Coco",
+      "media_type": "movie",
+      "tmdb_id": 354912
+    },
+    {
+      "title": "Zootopia",
+      "media_type": "movie",
+      "tmdb_id": 269149
+    },
+    {
+      "title": "Arcane",
+      "media_type": "anime",
+      "tmdb_id": 94605
+    },
+    {
+      "title": "Bluey",
+      "media_type": "tv",
+      "tmdb_id": 82728
+    },
+    {
+      "title": "Samurai Jack",
+      "media_type": "anime",
+      "tmdb_id": 2046
+    },
+    {
+      "title": "Spirited Away",
+      "media_type": "anime",
+      "tmdb_id": 129
+    },
+    {
+      "title": "Howl's Moving Castle",
+      "media_type": "anime",
+      "tmdb_id": 4935
+    },
+    {
+      "title": "Princess Mononoke",
+      "media_type": "anime",
+      "tmdb_id": 128
+    },
+    {
+      "title": "Attack on Titan",
+      "media_type": "anime",
+      "tmdb_id": 1429
+    },
+    {
+      "title": "Inside Out",
+      "media_type": "movie",
+      "tmdb_id": 150540
+    },
+    {
+      "title": "How to Train Your Dragon",
+      "media_type": "movie",
+      "tmdb_id": 10191
+    },
+    {
+      "title": "Ratatouille",
+      "media_type": "movie",
+      "tmdb_id": 2062
+    },
+    {
+      "title": "The Incredibles",
+      "media_type": "movie",
+      "tmdb_id": 9806
+    },
+    {
+      "title": "Finding Nemo",
+      "media_type": "movie",
+      "tmdb_id": 12
+    },
+    {
+      "title": "Shrek",
+      "media_type": "movie",
+      "tmdb_id": 808
+    },
+    {
+      "title": "Toy Story 2",
+      "media_type": "movie",
+      "tmdb_id": 863
+    },
+    {
+      "title": "Avatar: The Last Airbender",
+      "media_type": "anime",
+      "tmdb_id": 246
+    },
+    {
+      "title": "BoJack Horseman",
+      "media_type": "tv",
+      "tmdb_id": 61222
+    },
+    {
+      "title": "Rick and Morty",
+      "media_type": "tv",
+      "tmdb_id": 60625
+    },
+    {
+      "title": "The Simpsons",
+      "media_type": "tv",
+      "tmdb_id": 456
+    },
+    {
+      "title": "Futurama",
+      "media_type": "tv",
+      "tmdb_id": 615
+    },
+    {
+      "title": "Klaus",
+      "media_type": "movie",
+      "tmdb_id": 508965
+    },
+    {
+      "title": "Wolfwalkers",
+      "media_type": "movie",
+      "tmdb_id": 441130
+    },
+    {
+      "title": "Rango",
+      "media_type": "movie",
+      "tmdb_id": 44896
+    },
+    {
+      "title": "WALL-E",
+      "media_type": "movie",
+      "tmdb_id": 10681
+    }
+  ],
+  "Critics' Choice": [
+    {
+      "title": "Oppenheimer",
+      "media_type": "movie",
+      "tmdb_id": 872585
+    },
+    {
+      "title": "Everything Everywhere All at Once",
+      "media_type": "movie",
+      "tmdb_id": 545611
+    },
+    {
+      "title": "Once Upon a Time in Hollywood",
+      "media_type": "movie",
+      "tmdb_id": 466272
+    },
+    {
+      "title": "Roma",
+      "media_type": "movie",
+      "tmdb_id": 426426
+    },
+    {
+      "title": "The Social Network",
+      "media_type": "movie",
+      "tmdb_id": 37799
+    },
+    {
+      "title": "The Hurt Locker",
+      "media_type": "movie",
+      "tmdb_id": 12162
+    },
+    {
+      "title": "The Bear",
+      "media_type": "tv",
+      "tmdb_id": 136315
+    },
+    {
+      "title": "Better Call Saul",
+      "media_type": "tv",
+      "tmdb_id": 60059
+    },
+    {
+      "title": "Succession",
+      "media_type": "tv",
+      "tmdb_id": 76331
+    },
+    {
+      "title": "Fargo",
+      "media_type": "tv",
+      "tmdb_id": 60625
+    },
+    {
+      "title": "Power of the Dog",
+      "media_type": "movie",
+      "tmdb_id": 600583
+    },
+    {
+      "title": "Nomadland",
+      "media_type": "movie",
+      "tmdb_id": 588228
+    },
+    {
+      "title": "La La Land",
+      "media_type": "movie",
+      "tmdb_id": 313369
+    },
+    {
+      "title": "Spotlight",
+      "media_type": "movie",
+      "tmdb_id": 314365
+    },
+    {
+      "title": "Boyhood",
+      "media_type": "movie",
+      "tmdb_id": 85350
+    },
+    {
+      "title": "12 Years a Slave",
+      "media_type": "movie",
+      "tmdb_id": 76203
+    },
+    {
+      "title": "Argo",
+      "media_type": "movie",
+      "tmdb_id": 68734
+    },
+    {
+      "title": "The Artist",
+      "media_type": "movie",
+      "tmdb_id": 74643
+    },
+    {
+      "title": "Slumdog Millionaire",
+      "media_type": "movie",
+      "tmdb_id": 12046
+    },
+    {
+      "title": "No Country for Old Men",
+      "media_type": "movie",
+      "tmdb_id": 6977
+    },
+    {
+      "title": "Abbott Elementary",
+      "media_type": "tv",
+      "tmdb_id": 125916
+    },
+    {
+      "title": "Ted Lasso",
+      "media_type": "tv",
+      "tmdb_id": 97546
+    },
+    {
+      "title": "Fleabag",
+      "media_type": "tv",
+      "tmdb_id": 67070
+    },
+    {
+      "title": "The Marvelous Mrs. Maisel",
+      "media_type": "tv",
+      "tmdb_id": 70796
+    },
+    {
+      "title": "Atlanta",
+      "media_type": "tv",
+      "tmdb_id": 65495
+    },
+    {
+      "title": "Master of None",
+      "media_type": "tv",
+      "tmdb_id": 64254
+    },
+    {
+      "title": "Silicon Valley",
+      "media_type": "tv",
+      "tmdb_id": 60622
+    },
+    {
+      "title": "The Crown",
+      "media_type": "tv",
+      "tmdb_id": 65494
+    },
+    {
+      "title": "Mr. Robot",
+      "media_type": "tv",
+      "tmdb_id": 62560
+    },
+    {
+      "title": "Breaking Bad",
+      "media_type": "tv",
+      "tmdb_id": 1396
+    }
+  ],
+  "Saturn": [
+    {
+      "title": "Oppenheimer",
+      "media_type": "movie",
+      "tmdb_id": 872585
+    },
+    {
+      "title": "Everything Everywhere All at Once",
+      "media_type": "movie",
+      "tmdb_id": 545611
+    },
+    {
+      "title": "Avatar: The Way of Water",
+      "media_type": "movie",
+      "tmdb_id": 76600
+    },
+    {
+      "title": "Dune",
+      "media_type": "movie",
+      "tmdb_id": 438631
+    },
+    {
+      "title": "The Dark Knight",
+      "media_type": "movie",
+      "tmdb_id": 155
+    },
+    {
+      "title": "Inception",
+      "media_type": "movie",
+      "tmdb_id": 27205
+    },
+    {
+      "title": "Interstellar",
+      "media_type": "movie",
+      "tmdb_id": 157336
+    },
+    {
+      "title": "Spider-Man: Into the Spider-Verse",
+      "media_type": "movie",
+      "tmdb_id": 324857
+    },
+    {
+      "title": "The Lord of the Rings: The Return of the King",
+      "media_type": "movie",
+      "tmdb_id": 122
+    },
+    {
+      "title": "Star Wars: Episode IV - A New Hope",
+      "media_type": "movie",
+      "tmdb_id": 11
+    },
+    {
+      "title": "Aliens",
+      "media_type": "movie",
+      "tmdb_id": 679
+    },
+    {
+      "title": "Jurassic Park",
+      "media_type": "movie",
+      "tmdb_id": 329
+    },
+    {
+      "title": "Matrix",
+      "media_type": "movie",
+      "tmdb_id": 603
+    },
+    {
+      "title": "Stranger Things",
+      "media_type": "tv",
+      "tmdb_id": 66732
+    },
+    {
+      "title": "The Mandalorian",
+      "media_type": "tv",
+      "tmdb_id": 82856
+    },
+    {
+      "title": "Star Trek: Strange New Worlds",
+      "media_type": "tv",
+      "tmdb_id": 103516
+    },
+    {
+      "title": "The Last of Us",
+      "media_type": "tv",
+      "tmdb_id": 100088
+    },
+    {
+      "title": "Severance",
+      "media_type": "tv",
+      "tmdb_id": 95396
+    },
+    {
+      "title": "Arcane",
+      "media_type": "anime",
+      "tmdb_id": 94605
+    },
+    {
+      "title": "Attack on Titan",
+      "media_type": "anime",
+      "tmdb_id": 1429
+    },
+    {
+      "title": "Spirited Away",
+      "media_type": "anime",
+      "tmdb_id": 129
+    },
+    {
+      "title": "Your Name",
+      "media_type": "anime",
+      "tmdb_id": 372058
+    },
+    {
+      "title": "Akira",
+      "media_type": "anime",
+      "tmdb_id": 149
+    },
+    {
+      "title": "Ghost in the Shell",
+      "media_type": "anime",
+      "tmdb_id": 9323
+    },
+    {
+      "title": "Demon Slayer",
+      "media_type": "anime",
+      "tmdb_id": 85937
+    },
+    {
+      "title": "Neon Genesis Evangelion",
+      "media_type": "anime",
+      "tmdb_id": 890
+    },
+    {
+      "title": "Fullmetal Alchemist: Brotherhood",
+      "media_type": "anime",
+      "tmdb_id": 31911
+    },
+    {
+      "title": "Cowboy Bebop",
+      "media_type": "anime",
+      "tmdb_id": 30991
+    },
+    {
+      "title": "Doctor Who",
+      "media_type": "tv",
+      "tmdb_id": 57243
+    },
+    {
+      "title": "The Boys",
+      "media_type": "tv",
+      "tmdb_id": 76479
+    }
+  ],
+  "Sundance": [
+    {
+      "title": "CODA",
+      "media_type": "movie",
+      "tmdb_id": 776503
+    },
+    {
+      "title": "Minari",
+      "media_type": "movie",
+      "tmdb_id": 556984
+    },
+    {
+      "title": "Whiplash",
+      "media_type": "movie",
+      "tmdb_id": 244786
+    },
+    {
+      "title": "Fruitvale Station",
+      "media_type": "movie",
+      "tmdb_id": 157350
+    },
+    {
+      "title": "Beasts of the Southern Wild",
+      "media_type": "movie",
+      "tmdb_id": 84175
+    },
+    {
+      "title": "Precious",
+      "media_type": "movie",
+      "tmdb_id": 25777
+    },
+    {
+      "title": "Little Miss Sunshine",
+      "media_type": "movie",
+      "tmdb_id": 773
+    },
+    {
+      "title": "Summer of Soul",
+      "media_type": "movie",
+      "tmdb_id": 774844
+    },
+    {
+      "title": "Navalny",
+      "media_type": "movie",
+      "tmdb_id": 918738
+    },
+    {
+      "title": "Crip Camp",
+      "media_type": "movie",
+      "tmdb_id": 651631
+    },
+    {
+      "title": "Clemency",
+      "media_type": "movie",
+      "tmdb_id": 567604
+    },
+    {
+      "title": "The Miseducation of Cameron Post",
+      "media_type": "movie",
+      "tmdb_id": 438676
+    },
+    {
+      "title": "I Don't Feel at Home in This World Anymore",
+      "media_type": "movie",
+      "tmdb_id": 427900
+    },
+    {
+      "title": "The Birth of a Nation",
+      "media_type": "movie",
+      "tmdb_id": 371608
+    },
+    {
+      "title": "Me and Earl and the Dying Girl",
+      "media_type": "movie",
+      "tmdb_id": 293863
+    },
+    {
+      "title": "Winter's Bone",
+      "media_type": "movie",
+      "tmdb_id": 39451
+    },
+    {
+      "title": "Frozen River",
+      "media_type": "movie",
+      "tmdb_id": 12423
+    },
+    {
+      "title": "Forty Shades of Blue",
+      "media_type": "movie",
+      "tmdb_id": 48107
+    },
+    {
+      "title": "Primer",
+      "media_type": "movie",
+      "tmdb_id": 14337
+    },
+    {
+      "title": "American Splendor",
+      "media_type": "movie",
+      "tmdb_id": 10515
+    },
+    {
+      "title": "Personal Velocity",
+      "media_type": "movie",
+      "tmdb_id": 44431
+    },
+    {
+      "title": "In the Bedroom",
+      "media_type": "movie",
+      "tmdb_id": 10332
+    },
+    {
+      "title": "You Can Count on Me",
+      "media_type": "movie",
+      "tmdb_id": 26917
+    },
+    {
+      "title": "Three Seasons",
+      "media_type": "movie",
+      "tmdb_id": 53406
+    },
+    {
+      "title": "Slam",
+      "media_type": "movie",
+      "tmdb_id": 45318
+    },
+    {
+      "title": "Sunday",
+      "media_type": "movie",
+      "tmdb_id": 104938
+    },
+    {
+      "title": "Welcome to the Dollhouse",
+      "media_type": "movie",
+      "tmdb_id": 16422
+    },
+    {
+      "title": "The Brothers McMullen",
+      "media_type": "movie",
+      "tmdb_id": 28359
+    },
+    {
+      "title": "What Happened, Miss Simone?",
+      "media_type": "movie",
+      "tmdb_id": 316045
+    },
+    {
+      "title": "Man on Wire",
+      "media_type": "movie",
+      "tmdb_id": 12752
+    }
+  ],
+  "Grammy": [
+    {
+      "title": "Barbie",
+      "media_type": "movie",
+      "tmdb_id": 346698
+    },
+    {
+      "title": "Encanto",
+      "media_type": "movie",
+      "tmdb_id": 568124
+    },
+    {
+      "title": "The Greatest Showman",
+      "media_type": "movie",
+      "tmdb_id": 316154
+    },
+    {
+      "title": "La La Land",
+      "media_type": "movie",
+      "tmdb_id": 313369
+    },
+    {
+      "title": "Amy",
+      "media_type": "movie",
+      "tmdb_id": 315004
+    },
+    {
+      "title": "20 Feet from Stardom",
+      "media_type": "movie",
+      "tmdb_id": 160975
+    },
+    {
+      "title": "The Beatles: Get Back",
+      "media_type": "tv",
+      "tmdb_id": 110996
+    },
+    {
+      "title": "Homecoming: A Film by Beyonc\u00e9",
+      "media_type": "movie",
+      "tmdb_id": 591278
+    },
+    {
+      "title": "Sound City",
+      "media_type": "movie",
+      "tmdb_id": 154100
+    },
+    {
+      "title": "Quincy",
+      "media_type": "movie",
+      "tmdb_id": 543103
+    },
+    {
+      "title": "O Brother, Where Art Thou?",
+      "media_type": "movie",
+      "tmdb_id": 134
+    },
+    {
+      "title": "Ray",
+      "media_type": "movie",
+      "tmdb_id": 1575
+    },
+    {
+      "title": "Walk the Line",
+      "media_type": "movie",
+      "tmdb_id": 69
+    },
+    {
+      "title": "Dreamgirls",
+      "media_type": "movie",
+      "tmdb_id": 1656
+    },
+    {
+      "title": "The Dark Knight",
+      "media_type": "movie",
+      "tmdb_id": 155
+    },
+    {
+      "title": "Up",
+      "media_type": "movie",
+      "tmdb_id": 14160
+    },
+    {
+      "title": "Inception",
+      "media_type": "movie",
+      "tmdb_id": 27205
+    },
+    {
+      "title": "The King's Speech",
+      "media_type": "movie",
+      "tmdb_id": 45269
+    },
+    {
+      "title": "Skyfall",
+      "media_type": "movie",
+      "tmdb_id": 37724
+    },
+    {
+      "title": "Frozen",
+      "media_type": "movie",
+      "tmdb_id": 109445
+    },
+    {
+      "title": "Grand Budapest Hotel",
+      "media_type": "movie",
+      "tmdb_id": 120467
+    },
+    {
+      "title": "Star Wars: The Force Awakens",
+      "media_type": "movie",
+      "tmdb_id": 140607
+    },
+    {
+      "title": "Black Panther",
+      "media_type": "movie",
+      "tmdb_id": 284054
+    },
+    {
+      "title": "A Star Is Born",
+      "media_type": "movie",
+      "tmdb_id": 332562
+    },
+    {
+      "title": "Joker",
+      "media_type": "movie",
+      "tmdb_id": 475557
+    },
+    {
+      "title": "Dune",
+      "media_type": "movie",
+      "tmdb_id": 438631
+    },
+    {
+      "title": "Oppenheimer",
+      "media_type": "movie",
+      "tmdb_id": 872585
+    },
+    {
+      "title": "Arcane",
+      "media_type": "anime",
+      "tmdb_id": 94605
+    },
+    {
+      "title": "Cowboy Bebop",
+      "media_type": "anime",
+      "tmdb_id": 30991
+    },
+    {
+      "title": "K-On!",
+      "media_type": "anime",
+      "tmdb_id": 33264
+    }
+  ]
+}

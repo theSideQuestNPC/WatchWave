@@ -1,0 +1,263 @@
+[2m21:11:11[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m Pre-transform error: The file does not exist at "C:/Users/Robson/Desktop/popcornflixer/node_modules/.vite/deps/@lovable__dev_cloud-auth-js.js?v=25ca7bb1" which is in the optimize deps directory. The dependency might be incompatible with the dep optimizer. Try adding it to `optimizeDeps.exclude`.
+[ww] TMDB upstream request failed [DOMException [AbortError]: This operation was aborted]
+[2m14:45:46[22m [31m[1m[vite][22m[39m [31mInternal server error: C:\Users\Robson\Desktop\popcornflixer\src\components\MediaCard.tsx: Expected corresponding JSX closing tag for <div>. (632:4)
+
+[0m [90m 630 |[31m         )}
+ [90m 631 |[31m       [33m<[31m[33m/[31m[33mdiv[31m[33m>[31m
+[31m[1m>[22m[31m[90m 632 |[31m     [33m<[31m[33m/[31m[33mLink[31m[33m>[31m
+ [90m     |[31m     [31m[1m^[22m[31m
+ [90m 633 |[31m   )[33m;[31m
+ [90m 634 |[31m })[33m;[31m
+ [90m 635 |[31m[0m[39m
+  Plugin: [35mvite:react-babel[39m
+  File: [36mC:/Users/Robson/Desktop/popcornflixer/src/components/MediaCard.tsx[39m:632:4
+[33m  630 |          )}
+  631 |        </div>
+  632 |      </Link>
+      |      ^
+  633 |    );
+  634 |  });[39m
+      at constructor (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:365:19)
+      at TypeScriptParserMixin.raise (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:6599:19)
+      at TypeScriptParserMixin.jsxParseElementAt (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:4727:16)
+      at TypeScriptParserMixin.jsxParseElement (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:4749:17)
+      at TypeScriptParserMixin.parseExprAtom (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:4759:19)
+      at TypeScriptParserMixin.parseExprSubscripts (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:11081:23)
+      at TypeScriptParserMixin.parseUpdate (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:11066:21)
+      at TypeScriptParserMixin.parseMaybeUnary (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:11046:23)
+      at TypeScriptParserMixin.parseMaybeUnary (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:9837:18)
+      at TypeScriptParserMixin.parseMaybeUnaryOrPrivate (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10899:61)
+      at TypeScriptParserMixin.parseExprOps (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10904:23)
+      at TypeScriptParserMixin.parseMaybeConditional (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10881:23)
+      at TypeScriptParserMixin.parseMaybeAssign (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10831:21)
+      at C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:9775:39
+      at TypeScriptParserMixin.tryParse (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:6907:20)
+      at TypeScriptParserMixin.parseMaybeAssign (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:9775:18)
+      at C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10800:39
+      at TypeScriptParserMixin.allowInAnd (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:12426:12)
+      at TypeScriptParserMixin.parseMaybeAssignAllowIn (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10800:17)
+      at TypeScriptParserMixin.parseMaybeAssignAllowInOrVoidPattern (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:12493:17)
+      at TypeScriptParserMixin.parseParenAndDistinguishExpression (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:11675:28)
+      at TypeScriptParserMixin.parseExprAtom (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:11331:23)
+      at TypeScriptParserMixin.parseExprAtom (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:4764:20)
+      at TypeScriptParserMixin.parseExprSubscripts (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:11081:23)
+      at TypeScriptParserMixin.parseUpdate (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:11066:21)
+      at TypeScriptParserMixin.parseMaybeUnary (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:11046:23)
+      at TypeScriptParserMixin.parseMaybeUnary (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:9837:18)
+      at TypeScriptParserMixin.parseMaybeUnaryOrPrivate (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10899:61)
+      at TypeScriptParserMixin.parseExprOps (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10904:23)
+      at TypeScriptParserMixin.parseMaybeConditional (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10881:23)
+      at TypeScriptParserMixin.parseMaybeAssign (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10831:21)
+      at TypeScriptParserMixin.parseMaybeAssign (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:9786:20)
+      at TypeScriptParserMixin.parseExpressionBase (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10784:23)
+      at C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10780:39
+      at TypeScriptParserMixin.allowInAnd (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:12421:16)
+      at TypeScriptParserMixin.parseExpression (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10780:17)
+      at TypeScriptParserMixin.parseReturnStatement (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:13142:28)
+      at TypeScriptParserMixin.parseStatementContent (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:12798:21)
+      at TypeScriptParserMixin.parseStatementContent (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:9508:18)
+      at TypeScriptParserMixin.parseStatementLike (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:12767:17)
+      at TypeScriptParserMixin.parseStatementListItem (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:12747:17)
+      at TypeScriptParserMixin.parseBlockOrModuleBlockBody (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:13316:61)
+      at TypeScriptParserMixin.parseBlockBody (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:13309:10)
+      at TypeScriptParserMixin.parseBlock (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:13297:10)
+      at TypeScriptParserMixin.parseFunctionBody (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:12100:24)
+      at TypeScriptParserMixin.parseFunctionBodyAndFinish (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:12086:10)
+      at TypeScriptParserMixin.parseFunctionBodyAndFinish (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:9172:18)
+      at C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:13445:12
+      at TypeScriptParserMixin.withSmartMixTopicForbiddingContext (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:12403:14)
+      at TypeScriptParserMixin.parseFunction (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:13444:10)
+[ww] TMDB upstream request failed [TypeError: fetch failed] {
+  [cause]: Error: read ECONNRESET
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:216:20) {
+    errno: -4077,
+    code: 'ECONNRESET',
+    syscall: 'read'
+  }
+}
+[ww] TMDB upstream request failed [TypeError: fetch failed] {
+  [cause]: Error: read ECONNRESET
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:216:20) {
+    errno: -4077,
+    code: 'ECONNRESET',
+    syscall: 'read'
+  }
+}
+[ww] TMDB upstream request failed [TypeError: fetch failed] {
+  [cause]: Error: read ECONNRESET
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:216:20) {
+    errno: -4077,
+    code: 'ECONNRESET',
+    syscall: 'read'
+  }
+}
+[ww] TMDB upstream request failed [TypeError: fetch failed] {
+  [cause]: Error: read ECONNRESET
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:216:20) {
+    errno: -4077,
+    code: 'ECONNRESET',
+    syscall: 'read'
+  }
+}
+[2m10:23:04[22m [31m[1m[vite][22m[39m [31mInternal server error: C:\Users\Robson\Desktop\popcornflixer\src\components\TitleModal.tsx: Expected corresponding JSX closing tag for <>. (470:18)
+
+[0m [90m 468 |[31m                       [33m<[31m[33m/[31m[33mdiv[31m[33m>[31m
+ [90m 469 |[31m                     )}
+[31m[1m>[22m[31m[90m 470 |[31m                   [33m<[31m[33m/[31m[33mdiv[31m[33m>[31m
+ [90m     |[31m                   [31m[1m^[22m[31m
+ [90m 471 |[31m
+ [90m 472 |[31m                   {[90m/* Download */[31m}
+ [90m 473 |[31m                   [33m<[31m[33ma[31m[0m[39m
+  Plugin: [35mvite:react-babel[39m
+  File: [36mC:/Users/Robson/Desktop/popcornflixer/src/components/TitleModal.tsx[39m:470:18
+[33m  468 |                        </div>
+  469 |                      )}
+  470 |                    </div>
+      |                    ^
+  471 |  
+  472 |                    {/* Download */}[39m
+      at constructor (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:365:19)
+      at TypeScriptParserMixin.raise (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:6599:19)
+      at TypeScriptParserMixin.jsxParseElementAt (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:4720:14)
+      at TypeScriptParserMixin.jsxParseElement (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:4749:17)
+      at TypeScriptParserMixin.parseExprAtom (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:4759:19)
+      at TypeScriptParserMixin.parseExprSubscripts (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:11081:23)
+      at TypeScriptParserMixin.parseUpdate (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:11066:21)
+      at TypeScriptParserMixin.parseMaybeUnary (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:11046:23)
+      at TypeScriptParserMixin.parseMaybeUnary (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:9837:18)
+      at TypeScriptParserMixin.parseMaybeUnaryOrPrivate (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10899:61)
+      at TypeScriptParserMixin.parseExprOps (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10904:23)
+      at TypeScriptParserMixin.parseMaybeConditional (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10881:23)
+      at TypeScriptParserMixin.parseMaybeAssign (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10831:21)
+      at C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:9775:39
+      at TypeScriptParserMixin.tryParse (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:6907:20)
+      at TypeScriptParserMixin.parseMaybeAssign (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:9775:18)
+      at C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10800:39
+      at TypeScriptParserMixin.allowInAnd (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:12426:12)
+      at TypeScriptParserMixin.parseMaybeAssignAllowIn (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10800:17)
+      at TypeScriptParserMixin.parseMaybeAssignAllowInOrVoidPattern (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:12493:17)
+      at TypeScriptParserMixin.parseParenAndDistinguishExpression (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:11675:28)
+      at TypeScriptParserMixin.parseExprAtom (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:11331:23)
+      at TypeScriptParserMixin.parseExprAtom (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:4764:20)
+      at TypeScriptParserMixin.parseExprSubscripts (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:11081:23)
+      at TypeScriptParserMixin.parseUpdate (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:11066:21)
+      at TypeScriptParserMixin.parseMaybeUnary (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:11046:23)
+      at TypeScriptParserMixin.parseMaybeUnary (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:9837:18)
+      at TypeScriptParserMixin.parseMaybeUnaryOrPrivate (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10899:61)
+      at TypeScriptParserMixin.parseExprOpBaseRightExpr (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10986:34)
+      at TypeScriptParserMixin.parseExprOpRightExpr (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10981:21)
+      at TypeScriptParserMixin.parseExprOp (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10947:27)
+      at TypeScriptParserMixin.parseExprOp (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:9306:18)
+      at TypeScriptParserMixin.parseExprOps (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10908:17)
+      at TypeScriptParserMixin.parseMaybeConditional (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10881:23)
+      at TypeScriptParserMixin.parseMaybeAssign (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10831:21)
+      at TypeScriptParserMixin.parseMaybeAssign (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:9786:20)
+      at TypeScriptParserMixin.parseExpressionBase (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10784:23)
+      at C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10780:39
+      at TypeScriptParserMixin.allowInAnd (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:12426:12)
+      at TypeScriptParserMixin.parseExpression (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10780:17)
+      at TypeScriptParserMixin.jsxParseExpressionContainer (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:4632:31)
+      at TypeScriptParserMixin.jsxParseElementAt (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:4711:36)
+      at TypeScriptParserMixin.jsxParseElementAt (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:4698:32)
+      at TypeScriptParserMixin.jsxParseElementAt (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:4698:32)
+      at TypeScriptParserMixin.jsxParseElementAt (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:4698:32)
+      at TypeScriptParserMixin.jsxParseElementAt (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:4698:32)
+      at TypeScriptParserMixin.jsxParseElement (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:4749:17)
+      at TypeScriptParserMixin.parseExprAtom (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:4759:19)
+      at TypeScriptParserMixin.parseExprSubscripts (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:11081:23)
+      at TypeScriptParserMixin.parseUpdate (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:11066:21)
+[2m10:23:04[22m [31m[1m[vite][22m[39m [31mInternal server error: C:\Users\Robson\Desktop\popcornflixer\src\components\TitleModal.tsx: Expected corresponding JSX closing tag for <>. (470:18)
+
+[0m [90m 468 |[31m                       [33m<[31m[33m/[31m[33mdiv[31m[33m>[31m
+ [90m 469 |[31m                     )}
+[31m[1m>[22m[31m[90m 470 |[31m                   [33m<[31m[33m/[31m[33mdiv[31m[33m>[31m
+ [90m     |[31m                   [31m[1m^[22m[31m
+ [90m 471 |[31m
+ [90m 472 |[31m                   {[90m/* Download */[31m}
+ [90m 473 |[31m                   [33m<[31m[33ma[31m[0m[39m
+  Plugin: [35mvite:react-babel[39m
+  File: [36mC:/Users/Robson/Desktop/popcornflixer/src/components/TitleModal.tsx[39m:470:18
+[33m  468 |                        </div>
+  469 |                      )}
+  470 |                    </div>
+      |                    ^
+  471 |  
+  472 |                    {/* Download */}[39m
+      at constructor (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:365:19)
+      at TypeScriptParserMixin.raise (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:6599:19)
+      at TypeScriptParserMixin.jsxParseElementAt (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:4720:14)
+      at TypeScriptParserMixin.jsxParseElement (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:4749:17)
+      at TypeScriptParserMixin.parseExprAtom (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:4759:19)
+      at TypeScriptParserMixin.parseExprSubscripts (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:11081:23)
+      at TypeScriptParserMixin.parseUpdate (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:11066:21)
+      at TypeScriptParserMixin.parseMaybeUnary (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:11046:23)
+      at TypeScriptParserMixin.parseMaybeUnary (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:9837:18)
+      at TypeScriptParserMixin.parseMaybeUnaryOrPrivate (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10899:61)
+      at TypeScriptParserMixin.parseExprOps (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10904:23)
+      at TypeScriptParserMixin.parseMaybeConditional (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10881:23)
+      at TypeScriptParserMixin.parseMaybeAssign (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10831:21)
+      at C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:9775:39
+      at TypeScriptParserMixin.tryParse (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:6907:20)
+      at TypeScriptParserMixin.parseMaybeAssign (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:9775:18)
+      at C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10800:39
+      at TypeScriptParserMixin.allowInAnd (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:12426:12)
+      at TypeScriptParserMixin.parseMaybeAssignAllowIn (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10800:17)
+      at TypeScriptParserMixin.parseMaybeAssignAllowInOrVoidPattern (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:12493:17)
+      at TypeScriptParserMixin.parseParenAndDistinguishExpression (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:11675:28)
+      at TypeScriptParserMixin.parseExprAtom (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:11331:23)
+      at TypeScriptParserMixin.parseExprAtom (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:4764:20)
+      at TypeScriptParserMixin.parseExprSubscripts (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:11081:23)
+      at TypeScriptParserMixin.parseUpdate (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:11066:21)
+      at TypeScriptParserMixin.parseMaybeUnary (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:11046:23)
+      at TypeScriptParserMixin.parseMaybeUnary (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:9837:18)
+      at TypeScriptParserMixin.parseMaybeUnaryOrPrivate (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10899:61)
+      at TypeScriptParserMixin.parseExprOpBaseRightExpr (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10986:34)
+      at TypeScriptParserMixin.parseExprOpRightExpr (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10981:21)
+      at TypeScriptParserMixin.parseExprOp (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10947:27)
+      at TypeScriptParserMixin.parseExprOp (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:9306:18)
+      at TypeScriptParserMixin.parseExprOps (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10908:17)
+      at TypeScriptParserMixin.parseMaybeConditional (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10881:23)
+      at TypeScriptParserMixin.parseMaybeAssign (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10831:21)
+      at TypeScriptParserMixin.parseMaybeAssign (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:9786:20)
+      at TypeScriptParserMixin.parseExpressionBase (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10784:23)
+      at C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10780:39
+      at TypeScriptParserMixin.allowInAnd (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:12426:12)
+      at TypeScriptParserMixin.parseExpression (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:10780:17)
+      at TypeScriptParserMixin.jsxParseExpressionContainer (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:4632:31)
+      at TypeScriptParserMixin.jsxParseElementAt (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:4711:36)
+      at TypeScriptParserMixin.jsxParseElementAt (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:4698:32)
+      at TypeScriptParserMixin.jsxParseElementAt (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:4698:32)
+      at TypeScriptParserMixin.jsxParseElementAt (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:4698:32)
+      at TypeScriptParserMixin.jsxParseElementAt (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:4698:32)
+      at TypeScriptParserMixin.jsxParseElement (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:4749:17)
+      at TypeScriptParserMixin.parseExprAtom (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:4759:19)
+      at TypeScriptParserMixin.parseExprSubscripts (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:11081:23)
+      at TypeScriptParserMixin.parseUpdate (C:\Users\Robson\Desktop\popcornflixer\node_modules\@babel\parser\lib\index.js:11066:21)
+[2m10:25:35[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [33mwarning: [33mDuplicate "style" attribute in JSX element[33m
+296 |    <div
+297 |      className="fixed inset-0 z-[200] flex items-start justify-center overflow-y-auto py-0 md:py-16 overscroll-contain...
+298 |      style={{ backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)" }}
+    |      ^
+299 |      data-tsd-source="/src/components/TitleModal.tsx:296:5">
+300 |        {/* Backdrop */}
+[39m
+  Plugin: [35mvite:esbuild[39m
+  File: [36mC:/Users/Robson/Desktop/popcornflixer/src/components/TitleModal.tsx[39m
+[2m10:25:53[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [33mwarning: [33mDuplicate "style" attribute in JSX element[33m
+296 |    <div
+297 |      className="fixed inset-0 z-[200] flex items-start justify-center overflow-y-auto py-0 md:py-16 overscroll-contain...
+298 |      style={{ backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)" }}
+    |      ^
+299 |      data-tsd-source="/src/components/TitleModal.tsx:296:5">
+300 |        {/* Backdrop */}
+[39m
+  Plugin: [35mvite:esbuild[39m
+  File: [36mC:/Users/Robson/Desktop/popcornflixer/src/components/TitleModal.tsx[39m
+[ww] TMDB upstream request failed [TypeError: fetch failed] {
+  [cause]: Error: read ECONNRESET
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:216:20) {
+    errno: -4077,
+    code: 'ECONNRESET',
+    syscall: 'read'
+  }
+}
