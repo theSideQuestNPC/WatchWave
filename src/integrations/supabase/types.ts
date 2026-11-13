@@ -74,9 +74,11 @@ export type Database = {
       simkl_connections: {
         Row: {
           access_token_encrypted: string
+          access_token_expires_at: string | null
           import_watch_history: boolean
           last_activities: Json | null
           needs_reconnect: boolean
+          refresh_token_encrypted: string | null
           scrobble_plays: boolean
           sync_cache: Json | null
           sync_watchlist: boolean
@@ -85,9 +87,11 @@ export type Database = {
         }
         Insert: {
           access_token_encrypted: string
+          access_token_expires_at?: string | null
           import_watch_history?: boolean
           last_activities?: Json | null
           needs_reconnect?: boolean
+          refresh_token_encrypted?: string | null
           scrobble_plays?: boolean
           sync_cache?: Json | null
           sync_watchlist?: boolean
@@ -96,9 +100,11 @@ export type Database = {
         }
         Update: {
           access_token_encrypted?: string
+          access_token_expires_at?: string | null
           import_watch_history?: boolean
           last_activities?: Json | null
           needs_reconnect?: boolean
+          refresh_token_encrypted?: string | null
           scrobble_plays?: boolean
           sync_cache?: Json | null
           sync_watchlist?: boolean
@@ -109,6 +115,7 @@ export type Database = {
       }
       simkl_pin_codes: {
         Row: {
+          device_code_encrypted: string | null
           expires_at: string
           interval_seconds: number
           last_polled_at: string | null
@@ -117,6 +124,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          device_code_encrypted?: string | null
           expires_at: string
           interval_seconds: number
           last_polled_at?: string | null
@@ -125,6 +133,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          device_code_encrypted?: string | null
           expires_at?: string
           interval_seconds?: number
           last_polled_at?: string | null

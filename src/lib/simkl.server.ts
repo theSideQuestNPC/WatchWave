@@ -135,16 +135,66 @@ async function getConnection(
   return data;
 }
 
+type SimklTokens = {
+  accessToken: string;
+  refreshToken: string | null;
+  expiresIn: number | null;
+};
+
+const SIMKL_SCOPE = "media:read media:write";
+const SIMKL_DEVICE_GRANT = "urn:ietf:params:oauth:grant-type:device_code";
+/** Refresh a little before Simkl's 7-day access-token expiry. */
+const SIMKL_REFRESH_MARGIN_MS = 10 * 60 * 1000;
+
+function oauthError(data: unknown): string {
+  return data && typeof data === "object" && "error" in data && typeof data.error === "string"
+    ? data.error
+    : "";
+}
+
+function readTokens(data: unknown): SimklTokens | null {
+  if (!data || typeof data !== "object") return null;
+  const record = data as Record<string, unknown>;
+  if (typeof record.access_token !== "string" || !record.access_token) return null;
+  return {
+    accessToken: record.access_token,
+    refreshToken: typeof record.refresh_token === "string" ? record.refresh_token : null,
+    expiresIn: typeof record.expires_in === "number" ? record.expires_in : null,
+  };
+}
+
+function requestSimklToken(body: Record<string, string>) {
+  return requestSimkl("/oauth2/token", {
+    method: "POST",
+    body: { client_id: clientId(), ...body },
+    allowError: true,
+  });
+}
+
 async function saveToken(
   supabaseAdmin: (typeof import("@/integrations/supabase/client.server"))["supabaseAdmin"],
   userId: string,
-  token: string,
+  tokens: SimklTokens,
 ): Promise<void> {
   const existing = await getConnection(supabaseAdmin, userId);
+  const refreshToken =
+    tokens.refreshToken ??
+    (existing?.refresh_token_encrypted
+      ? await decryptIntegrationToken(existing.refresh_token_encrypted, SIMKL_ENCRYPTION_KEY)
+      : null);
   const { error } = await supabaseAdmin.from("simkl_connections").upsert(
     {
       user_id: userId,
-      access_token_encrypted: await encryptIntegrationToken(token, SIMKL_ENCRYPTION_KEY),
+      access_token_encrypted: await encryptIntegrationToken(
+        tokens.accessToken,
+        SIMKL_ENCRYPTION_KEY,
+      ),
+      refresh_token_encrypted: refreshToken
+        ? await encryptIntegrationToken(refreshToken, SIMKL_ENCRYPTION_KEY)
+        : null,
+      access_token_expires_at: tokens.expiresIn
+        ? new Date(Date.now() + tokens.expiresIn * 1000).toISOString()
+        : null,
       needs_reconnect: false,
       scrobble_plays: existing?.scrobble_plays ?? false,
       import_watch_history: existing?.import_watch_history ?? false,
@@ -201,12 +251,18 @@ export async function startSimklPin(
     throw schemaError(oldCodeError, "Couldn't start Simkl authorization.");
   }
 
-  const { response, data } = await requestSimkl("/oauth/pin");
+  const { response, data } = await requestSimkl("/oauth2/device", {
+    method: "POST",
+    body: { client_id: clientId(), scope: SIMKL_SCOPE },
+    allowError: true,
+  });
   if (!response.ok || !data || typeof data !== "object") {
-    throw new Error("Simkl couldn't create a PIN. Please try again.");
+    console.error(`[simkl] Device authorization failed (${response.status} ${oauthError(data)})`);
+    throw new Error("Simkl couldn't create a code. Please try again.");
   }
   const result = data as Record<string, unknown>;
   if (
+    typeof result.device_code !== "string" ||
     typeof result.user_code !== "string" ||
     typeof result.expires_in !== "number" ||
     typeof result.interval !== "number"
@@ -220,6 +276,7 @@ export async function startSimklPin(
   const { error: saveError } = await supabaseAdmin.from("simkl_pin_codes").insert({
     user_id: userId,
     user_code_hash: codeHash,
+    device_code_encrypted: await encryptIntegrationToken(result.device_code, SIMKL_ENCRYPTION_KEY),
     interval_seconds: Math.max(1, Math.ceil(result.interval)),
     expires_at: expiresAt,
     last_polled_at: now.toISOString(),
@@ -232,7 +289,11 @@ export async function startSimklPin(
 
   return {
     userCode: result.user_code,
-    verificationUrl: "https://simkl.com/pin",
+    verificationUrl:
+      typeof result.verification_uri_complete === "string" &&
+      result.verification_uri_complete.startsWith("https://simkl.com/")
+        ? result.verification_uri_complete
+        : "https://simkl.com/pin",
     expiresAt,
     interval: Math.max(1, Math.ceil(result.interval)),
   };
@@ -292,54 +353,47 @@ export async function pollSimklPin(
     throw schemaError(updateError, "Couldn't check Simkl authorization.");
   }
 
-  let result: { response: Response; data: unknown };
-  try {
-    result = await requestSimkl(`/oauth/pin/${encodeURIComponent(userCode)}`, {
-      allowError: true,
-    });
-  } catch (requestError) {
-    console.error("[simkl] PIN polling request failed", requestError);
-    return { status: "pending" as const, interval };
-  }
-  if (result.response.status === 429) {
-    const retryAfter = retryAfterSeconds(result.response.headers.get("Retry-After"));
-    return {
-      status: "slow_down" as const,
-      interval: retryAfter && retryAfter > interval ? retryAfter : interval * 2,
-    };
-  }
-  if (result.response.status === 400) {
-    return { status: "pending" as const, interval };
-  }
-  if (result.response.status === 404) {
-    await cancelSimklPin(supabaseAdmin, userId);
-    return { status: "invalid" as const };
-  }
-  if (result.response.status === 409) {
-    await cancelSimklPin(supabaseAdmin, userId);
-    return {
-      status: "error" as const,
-      message: "This Simkl code was already used. Get a new code to reconnect.",
-    };
-  }
-  if (result.response.status === 410) {
+  if (!pin.device_code_encrypted) {
     await cancelSimklPin(supabaseAdmin, userId);
     return { status: "expired" as const };
   }
-  if (result.response.status === 418) {
+  const deviceCode = await decryptIntegrationToken(pin.device_code_encrypted, SIMKL_ENCRYPTION_KEY);
+
+  let result: { response: Response; data: unknown };
+  try {
+    result = await requestSimklToken({ grant_type: SIMKL_DEVICE_GRANT, device_code: deviceCode });
+  } catch (requestError) {
+    console.error("[simkl] Device polling request failed", requestError);
+    return { status: "pending" as const, interval };
+  }
+  const code = oauthError(result.data);
+  if (code === "authorization_pending") {
+    return { status: "pending" as const, interval };
+  }
+  if (code === "slow_down" || result.response.status === 429) {
+    const slower = interval + 5;
+    await supabaseAdmin
+      .from("simkl_pin_codes")
+      .update({ interval_seconds: slower })
+      .eq("user_id", userId)
+      .eq("user_code_hash", codeHash);
+    return { status: "slow_down" as const, interval: slower };
+  }
+  if (code === "expired_token") {
+    await cancelSimklPin(supabaseAdmin, userId);
+    return { status: "expired" as const };
+  }
+  if (code === "access_denied") {
     await cancelSimklPin(supabaseAdmin, userId);
     return { status: "error" as const, message: "Simkl authorization was denied." };
   }
-  if (!result.response.ok || !result.data || typeof result.data !== "object") {
-    console.error(`[simkl] PIN poll returned status ${result.response.status}`);
-    return { status: "error" as const, message: "Simkl authorization failed. Try again." };
+  const tokens = result.response.ok ? readTokens(result.data) : null;
+  if (!tokens) {
+    console.error(`[simkl] Device poll returned status ${result.response.status} ${code}`);
+    await cancelSimklPin(supabaseAdmin, userId);
+    return { status: "error" as const, message: "Simkl authorization failed. Get a new code." };
   }
-
-  const responseData = result.data as Record<string, unknown>;
-  if (responseData.result === "KO" || typeof responseData.access_token !== "string") {
-    return { status: "pending" as const, interval };
-  }
-  await saveToken(supabaseAdmin, userId, responseData.access_token);
+  await saveToken(supabaseAdmin, userId, tokens);
   try {
     await cancelSimklPin(supabaseAdmin, userId);
   } catch (error) {
@@ -393,6 +447,32 @@ export async function updateSimklPreferences(
   return { ok: true };
 }
 
+/** Exchanges the stored refresh token; returns null when the user must reconnect. */
+async function refreshSimklToken(
+  supabaseAdmin: (typeof import("@/integrations/supabase/client.server"))["supabaseAdmin"],
+  userId: string,
+  connection: SimklConnection,
+): Promise<string | null> {
+  if (!connection.refresh_token_encrypted) return null;
+  const refreshToken = await decryptIntegrationToken(
+    connection.refresh_token_encrypted,
+    SIMKL_ENCRYPTION_KEY,
+  );
+  const result = await requestSimklToken({
+    grant_type: "refresh_token",
+    refresh_token: refreshToken,
+  });
+  const tokens = result.response.ok ? readTokens(result.data) : null;
+  if (!tokens) {
+    console.error(
+      `[simkl] Token refresh failed (${result.response.status} ${oauthError(result.data)})`,
+    );
+    return null;
+  }
+  await saveToken(supabaseAdmin, userId, { ...tokens, refreshToken: tokens.refreshToken ?? refreshToken });
+  return tokens.accessToken;
+}
+
 async function authenticatedRequest(
   supabaseAdmin: (typeof import("@/integrations/supabase/client.server"))["supabaseAdmin"],
   userId: string,
@@ -402,16 +482,25 @@ async function authenticatedRequest(
   const connection = await getConnection(supabaseAdmin, userId);
   if (!connection) throw new Error("Connect your Simkl account first.");
   if (connection.needs_reconnect) throw new Error("Simkl needs to be reconnected.");
-  const token = await decryptIntegrationToken(
-    connection.access_token_encrypted,
-    SIMKL_ENCRYPTION_KEY,
-  );
-  const result = await requestSimkl(path, {
+  const expiresAt = connection.access_token_expires_at
+    ? new Date(connection.access_token_expires_at).getTime()
+    : null;
+  let token =
+    expiresAt !== null && expiresAt - SIMKL_REFRESH_MARGIN_MS <= Date.now()
+      ? await refreshSimklToken(supabaseAdmin, userId, connection)
+      : await decryptIntegrationToken(connection.access_token_encrypted, SIMKL_ENCRYPTION_KEY);
+  let result = await requestSimkl(path, {
     ...options,
-    accessToken: token,
+    accessToken: token ?? undefined,
     allowError: true,
   });
-  if (result.response.status === 401) {
+  if (result.response.status === 401 && token && connection.refresh_token_encrypted) {
+    token = await refreshSimklToken(supabaseAdmin, userId, connection);
+    if (token) {
+      result = await requestSimkl(path, { ...options, accessToken: token, allowError: true });
+    }
+  }
+  if (!token || result.response.status === 401) {
     await markReconnectNeeded(supabaseAdmin, userId);
     throw new Error("Simkl needs to be reconnected. Connect again using a new PIN.");
   }

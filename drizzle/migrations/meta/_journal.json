@@ -22,6 +22,13 @@
       "when": 1794590849214,
       "tag": "0002_integration_tables_server_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794592542302,
+      "tag": "0003_simkl_oauth2_device_flow",
+      "breakpoints": true
     }
   ]
 }
