@@ -16,6 +16,7 @@ import {
   ArrowUp,
   ChevronRight,
   Copy,
+  Download,
   FlaskConical,
   GripVertical,
   KeyRound,
@@ -27,10 +28,19 @@ import {
   Play,
   Search,
   Trash2,
+  Upload,
   User,
   X,
 } from "lucide-react";
 import { storage } from "@/lib/storage";
+import {
+  applyImport,
+  buildExport,
+  exportFilename,
+  parseExportFile,
+  type ImportMode,
+  type WatchWaveExport,
+} from "@/lib/dataTransfer";
 import { clearAllWatchStatuses, clearAllWatchlistFlags } from "@/lib/titleState";
 import { useDisplayMode, type Mode } from "@/lib/displayMode";
 import { useAuth } from "@/lib/authContext";
@@ -1730,6 +1740,151 @@ function ProfilePanel() {
   );
 }
 
+function DataTransferSection({ uid, isGuest }: { uid: string; isGuest: boolean }) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [exporting, setExporting] = useState(false);
+  const [pending, setPending] = useState<{ name: string; file: WatchWaveExport } | null>(null);
+  const [mode, setMode] = useState<ImportMode>("merge");
+  const [importing, setImporting] = useState(false);
+  const [error, setError] = useState("");
+
+  const exportAll = async () => {
+    setExporting(true);
+    setError("");
+    try {
+      const data = await buildExport(uid);
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = exportFilename();
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+      notify.success("Your WatchWave data was exported.");
+    } catch (e) {
+      notify.error(friendlyError(e, "Couldn't export your data."));
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const pickFile = async (f: File | undefined) => {
+    if (!f) return;
+    setError("");
+    try {
+      if (f.size > 25 * 1024 * 1024) throw new Error("That file is too large to import.");
+      setPending({ name: f.name, file: parseExportFile(await f.text()) });
+      setMode("merge");
+    } catch (e) {
+      setPending(null);
+      setError(e instanceof Error ? e.message : "Couldn't read that file.");
+    } finally {
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  };
+
+  const runImport = async () => {
+    if (!pending) return;
+    setImporting(true);
+    setError("");
+    try {
+      const result = await applyImport(uid, pending.file, mode);
+      await profileDb.retryHydrate();
+      const extra = result.skipped.length
+        ? ` ${result.skipped.length} profile(s) skipped — you already have the maximum.`
+        : "";
+      notify.success(`Import complete.${extra}`);
+      setPending(null);
+      setTimeout(() => window.location.reload(), 900);
+    } catch (e) {
+      setError(friendlyError(e, "Couldn't import your data."));
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  if (isGuest) {
+    return (
+      <Section title="Your data">
+        <Row label="Export & import" description="Sign in to export or import your WatchWave data." />
+      </Section>
+    );
+  }
+
+  const counts = pending
+    ? {
+        profiles: pending.file.profiles.length,
+        items: pending.file.listItems.length + pending.file.titleStates.length,
+      }
+    : null;
+
+  return (
+    <Section
+      title="Your data"
+      description="Download a backup of every profile — My List, likes, watch progress, history and settings — or bring one back in. PINs and connected accounts aren't included."
+    >
+      <Row label="Export everything" description="Saves a backup file to this device.">
+        <Btn onClick={() => void exportAll()} disabled={exporting}>
+          {exporting ? <Spinner /> : <Download size={16} />}
+          {exporting ? "Exporting…" : "Export"}
+        </Btn>
+      </Row>
+      <Row label="Import data" description="Restore from a WatchWave backup file.">
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          className="hidden"
+          aria-label="Choose a WatchWave backup file"
+          onChange={(e) => void pickFile(e.target.files?.[0])}
+        />
+        <Btn onClick={() => fileRef.current?.click()} disabled={importing}>
+          <Upload size={16} /> Import
+        </Btn>
+      </Row>
+      {pending && counts && (
+        <div className="grid max-w-xl gap-3 py-4">
+          <p className="text-sm text-white">
+            <span className="font-semibold">{pending.name}</span> — {counts.profiles} profile
+            {counts.profiles === 1 ? "" : "s"}, {counts.items} saved item{counts.items === 1 ? "" : "s"}.
+          </p>
+          <div className="text-sm font-semibold text-white">What should happen to your current data?</div>
+          <ChoiceButtons<ImportMode>
+            label="Import mode"
+            value={mode}
+            onChange={setMode}
+            options={[
+              { id: "merge", label: "Merge", hint: "Keep what you have and add what's in the file" },
+              { id: "replace", label: "Replace", hint: "Wipe current data and use the file instead" },
+            ]}
+          />
+          <p className={`text-sm ${mode === "replace" ? "text-[#f0766a]" : "text-[#9b9b9b]"}`}>
+            {mode === "merge"
+              ? "Your current lists and progress stay; anything new in the file is added."
+              : "Every profile's lists, likes, progress and history will be erased and replaced with the file. This can't be undone."}
+          </p>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Btn variant="solid" onClick={() => void runImport()} disabled={importing}>
+              {importing && <Spinner />}
+              {importing ? "Importing…" : mode === "replace" ? "Replace my data" : "Merge into my data"}
+            </Btn>
+            <Btn onClick={() => setPending(null)} disabled={importing}>
+              Cancel
+            </Btn>
+          </div>
+        </div>
+      )}
+      {error && (
+        <p role="alert" className="py-2 text-sm text-[#f0766a]">
+          {error}
+        </p>
+      )}
+    </Section>
+  );
+}
+
 function AccountPanel() {
   const { user, changePassword, sendPasswordReset, deleteAccount, logout } = useAuth();
   const navigate = useNavigate();
@@ -2018,6 +2173,8 @@ function AccountPanel() {
           </div>
         )}
       </Section>
+
+      <DataTransferSection uid={user.uid} isGuest={user.isGuest} />
 
       <Section title="Restore changes">
         <Row
