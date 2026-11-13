@@ -5,7 +5,7 @@ import { X, Monitor, Smartphone, Tv } from "lucide-react";
 
 export const APP_LINKS = {
   desktop: "https://github.com/theSideQuestNPC/WatchWave/releases/download/V1.9.3/WatchWave_Setup.exe",
-  android: "https://github.com/theSideQuestNPC/WatchWave/releases/download/V1.9.3/WatchWave_v1.9.7.APK",
+  android: "https://github.com/theSideQuestNPC/WatchWave/releases/download/V1.9.3/WatchWave.apk",
 };
 
 export function AppDownloadModal({ open, onClose }: { open: boolean; onClose: () => void }) {

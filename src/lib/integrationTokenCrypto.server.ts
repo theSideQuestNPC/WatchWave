@@ -20,14 +20,19 @@ async function encryptionKey(environmentVariable: string): Promise<CryptoKey> {
     throw new Error(`${environmentVariable} is not configured on the server.`);
   }
 
-  let bytes: Uint8Array;
+  // Accept a base64-encoded 32-byte key as-is; any other secret string is
+  // stretched to 32 bytes with SHA-256 so generated secrets work too.
+  let bytes: Uint8Array | null = null;
   try {
-    bytes = base64ToBytes(value);
+    const decoded = base64ToBytes(value);
+    if (decoded.byteLength === 32) bytes = decoded;
   } catch {
-    throw new Error(`${environmentVariable} must be a base64-encoded 32-byte value.`);
+    bytes = null;
   }
-  if (bytes.byteLength !== 32) {
-    throw new Error(`${environmentVariable} must be a base64-encoded 32-byte value.`);
+  if (!bytes) {
+    bytes = new Uint8Array(
+      await crypto.subtle.digest("SHA-256", toArrayBuffer(new TextEncoder().encode(value))),
+    );
   }
   return crypto.subtle.importKey("raw", toArrayBuffer(bytes), "AES-GCM", false, [
     "encrypt",

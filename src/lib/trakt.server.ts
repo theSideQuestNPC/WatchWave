@@ -42,7 +42,9 @@ function getClientConfig() {
   if (!clientId) {
     throw new Error("Trakt is not configured on the server.");
   }
-  return { clientId };
+  // Trakt's token endpoint expects the app secret alongside PKCE when one is issued.
+  const clientSecret = process.env.TRAKT_CLIENT_SECRET?.trim() || undefined;
+  return { clientId, clientSecret };
 }
 
 function bytesToBase64(bytes: Uint8Array): string {
@@ -196,7 +198,7 @@ async function refreshAccessToken(
   userId: string,
   connection: TraktConnection,
 ): Promise<string> {
-  const { clientId } = getClientConfig();
+  const { clientId, clientSecret } = getClientConfig();
   const refreshToken = await decryptIntegrationToken(
     connection.refresh_token_encrypted,
     "TRAKT_TOKEN_ENCRYPTION_KEY",
@@ -206,6 +208,7 @@ async function refreshAccessToken(
     body: {
       refresh_token: refreshToken,
       client_id: clientId,
+      ...(clientSecret ? { client_secret: clientSecret } : {}),
       redirect_uri: TRAKT_REDIRECT_URI,
       grant_type: "refresh_token",
     },
@@ -373,7 +376,7 @@ export async function completeAuthorization(
     throw new Error("Trakt did not return a valid authorization code.");
   }
 
-  const { clientId } = getClientConfig();
+  const { clientId, clientSecret } = getClientConfig();
   const verifier = await decryptIntegrationToken(
     oauthState.verifier_encrypted,
     "TRAKT_TOKEN_ENCRYPTION_KEY",
@@ -383,6 +386,7 @@ export async function completeAuthorization(
     body: {
       code: input.code,
       client_id: clientId,
+      ...(clientSecret ? { client_secret: clientSecret } : {}),
       redirect_uri: TRAKT_REDIRECT_URI,
       grant_type: "authorization_code",
       code_verifier: verifier,

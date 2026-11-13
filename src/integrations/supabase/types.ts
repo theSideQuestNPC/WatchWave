@@ -14,6 +14,63 @@ export type Database = {
   }
   public: {
     Tables: {
+      accounts: {
+        Row: {
+          created_at: string
+          email: string | null
+          provider: string
+          updated_at: string
+          user_id: string
+          username: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          provider?: string
+          updated_at?: string
+          user_id: string
+          username: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          provider?: string
+          updated_at?: string
+          user_id?: string
+          username?: string
+        }
+        Relationships: []
+      }
+      list_items: {
+        Row: {
+          created_at: string
+          data: Json
+          doc_id: string
+          list: string
+          profile_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          data?: Json
+          doc_id: string
+          list: string
+          profile_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          data?: Json
+          doc_id?: string
+          list?: string
+          profile_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       simkl_connections: {
         Row: {
           access_token_encrypted: string
@@ -77,27 +134,30 @@ export type Database = {
         }
         Relationships: []
       }
-      trakt_oauth_states: {
+      title_states: {
         Row: {
-          state_hash: string
-          user_id: string
-          verifier_encrypted: string
-          expires_at: string
+          created_at: string
+          data: Json
+          doc_id: string
+          profile_id: string
           updated_at: string
+          user_id: string
         }
         Insert: {
-          state_hash: string
-          user_id: string
-          verifier_encrypted: string
-          expires_at: string
+          created_at?: string
+          data?: Json
+          doc_id: string
+          profile_id: string
           updated_at?: string
+          user_id: string
         }
         Update: {
-          state_hash?: string
-          user_id?: string
-          verifier_encrypted?: string
-          expires_at?: string
+          created_at?: string
+          data?: Json
+          doc_id?: string
+          profile_id?: string
           updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -146,87 +206,27 @@ export type Database = {
         }
         Relationships: []
       }
-      accounts: {
+      trakt_oauth_states: {
         Row: {
-          created_at: string
-          email: string | null
-          provider: string
+          expires_at: string
+          state_hash: string
           updated_at: string
           user_id: string
-          username: string
+          verifier_encrypted: string
         }
         Insert: {
-          created_at?: string
-          email?: string | null
-          provider?: string
+          expires_at: string
+          state_hash: string
           updated_at?: string
           user_id: string
-          username: string
+          verifier_encrypted: string
         }
         Update: {
-          created_at?: string
-          email?: string | null
-          provider?: string
+          expires_at?: string
+          state_hash?: string
           updated_at?: string
           user_id?: string
-          username?: string
-        }
-        Relationships: []
-      }
-      list_items: {
-        Row: {
-          created_at: string
-          data: Json
-          doc_id: string
-          list: string
-          profile_id: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          data?: Json
-          doc_id: string
-          list: string
-          profile_id: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          data?: Json
-          doc_id?: string
-          list?: string
-          profile_id?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      title_states: {
-        Row: {
-          created_at: string
-          data: Json
-          doc_id: string
-          profile_id: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          data?: Json
-          doc_id: string
-          profile_id: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          data?: Json
-          doc_id?: string
-          profile_id?: string
-          updated_at?: string
-          user_id?: string
+          verifier_encrypted?: string
         }
         Relationships: []
       }
