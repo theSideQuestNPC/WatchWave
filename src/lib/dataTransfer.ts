@@ -259,6 +259,14 @@ export async function buildExport(uid: string): Promise<WatchWaveExport> {
   };
 }
 
+// Device copies of cloud-synced buckets. On reload, hydration merges these
+// back into the cloud, so "Replace" must wipe them along with the cloud rows.
+const DEVICE_BUCKET = /_p_[^_]+_(?:list|continue|history|progress|liked|titles)$/;
+export function deviceDataKeysToClear(keys: string[], uid: string): string[] {
+  const prefix = `pf_u_${uid}_p_`;
+  return keys.filter((k) => k.startsWith(prefix) && DEVICE_BUCKET.test(k.slice(`pf_u_${uid}`.length)));
+}
+
 export function exportFilename(date = new Date()): string {
   return `watchwave-backup-${date.toISOString().slice(0, 10)}.json`;
 }
@@ -303,6 +311,12 @@ export async function applyImport(
     if (del1.error) throw del1.error;
     const del2 = await supabase.from("title_states").delete().eq("user_id", uid);
     if (del2.error) throw del2.error;
+    const all: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k) all.push(k);
+    }
+    for (const k of deviceDataKeysToClear(all, uid)) localStorage.removeItem(k);
   }
 
   // Merge keeps what's already saved and only adds what's missing.

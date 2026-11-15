@@ -88,3 +88,22 @@ describe("data export/import", () => {
     expect(plan.titleStates[0].profileId).toBe("k");
   });
 });
+
+describe("replace import clears device lists", () => {
+  it("targets only this account's My List, likes, history, progress and title states", async () => {
+    const { deviceDataKeysToClear } = await import("../dataTransfer");
+    const keys = [
+      "pf_u_abc_p_p1_list",
+      "pf_u_abc_p_p1_liked",
+      "pf_u_abc_p_p2_history",
+      "pf_u_abc_p_p2_continue",
+      "pf_u_abc_p_p2_progress",
+      "pf_u_abc_p_p1_titles",
+      "pf_u_abc_p_p1_collections",
+      "pf_u_abc_active",
+      "pf_u_other_p_p1_list",
+      "pf_guest_p_p1_list",
+    ];
+    expect(deviceDataKeysToClear(keys, "abc")).toEqual(keys.slice(0, 6));
+  });
+});
