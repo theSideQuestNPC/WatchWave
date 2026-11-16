@@ -122,3 +122,32 @@ test("does not make a provider request for an anime link without a title", async
     globalThis.fetch = originalFetch;
   }
 });
+
+test("regular-browser title pages get the title's preview tags instead of the home ones", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalApiKey = process.env.TMDB_API_KEY;
+  process.env.TMDB_API_KEY = "server-only-test-key";
+  globalThis.fetch = async () =>
+    new Response(JSON.stringify({ title: "Fight Club", overview: "Soap.", poster_path: "/p.jpg" }), {
+      headers: { "content-type": "application/json" },
+    });
+  try {
+    const { withTitlePreviewTags } = await import("../socialPreview.server");
+    const page = new Response(
+      '<html><head><title>WatchWave</title><meta property="og:title" content="WatchWave — Home"/><meta property="og:image" content="https://x/home.png"/></head><body>app</body></html>',
+      { headers: { "content-type": "text/html; charset=utf-8" } },
+    );
+    const out = await withTitlePreviewTags(
+      new Request("https://watchwave.pro/title/movie/550", { headers: { "user-agent": "Mozilla/5.0" } }),
+      page,
+    );
+    const html = await out.text();
+    expect(html).toContain('<meta property="og:title" content="Fight Club — WatchWave">');
+    expect(html).toContain('<meta property="og:image" content="https://image.tmdb.org/t/p/w1280/p.jpg">');
+    expect(html).not.toContain("home.png");
+    expect(html).toContain("<body>app</body>");
+  } finally {
+    globalThis.fetch = originalFetch;
+    process.env.TMDB_API_KEY = originalApiKey;
+  }
+});

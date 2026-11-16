@@ -2,7 +2,7 @@ const SITE_ORIGIN = "https://watchwave.pro";
 const DEFAULT_IMAGE =
   "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/3cb6bff7-c831-40d7-8e45-c07cb89ee6de/id-preview-622fa131--cf8029c3-b083-4792-b166-2a05880b36c1.lovable.app-1783493318954.png";
 const SOCIAL_CRAWLER =
-  /telegrambot|discordbot|whatsapp|twitterbot|facebookexternalhit|facebot|slackbot|linkedinbot|pinterest|vkshare/i;
+  /telegrambot|discordbot|whatsapp|twitterbot|facebookexternalhit|facebot|meta-externalagent|slackbot|linkedinbot|pinterest|vkshare|skypeuripreview|microsoftpreview|teams|redditbot|embedly|iframely|applebot|googlebot|bingbot|duckduckbot|yandex|mastodon|bluesky|cardyb|snapchat|viber|line\/|kakaotalk|zalo|qwantify|tumblr|outbrain|bitlybot|preview/i;
 
 type Preview = {
   title: string;
@@ -276,7 +276,7 @@ async function previewForUrl(url: URL): Promise<Preview | null> {
   };
 }
 
-function renderPreviewPage(url: URL, preview: Preview): Response {
+function previewTags(url: URL, preview: Preview): string {
   const title = escapeHtml(preview.title);
   const description = escapeHtml(preview.description.slice(0, 500));
   const image = escapeHtml(preview.image);
@@ -289,12 +289,7 @@ function renderPreviewPage(url: URL, preview: Preview): Response {
         : preview.mediaType === "anime"
           ? "video.other"
           : "website";
-  const html = `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title}</title>
+  return `<title>${title}</title>
 <meta name="description" content="${description}">
 <link rel="canonical" href="${canonical}">
 <meta property="og:type" content="${openGraphType}">
@@ -307,7 +302,16 @@ function renderPreviewPage(url: URL, preview: Preview): Response {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${title}">
 <meta name="twitter:description" content="${description}">
-<meta name="twitter:image" content="${image}">
+<meta name="twitter:image" content="${image}">`;
+}
+
+function renderPreviewPage(url: URL, preview: Preview): Response {
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+${previewTags(url, preview)}
 </head>
 <body></body>
 </html>`;
@@ -327,4 +331,35 @@ export async function getSocialPreviewResponse(request: Request): Promise<Respon
   if (request.method !== "GET") return null;
   const preview = await previewForUrl(url);
   return preview ? renderPreviewPage(url, preview) : null;
+}
+
+
+/**
+ * Link-preview apps that don't announce themselves as bots (Signal, some
+ * iMessage/Teams fetches, chat apps using a browser user agent) get the normal
+ * app page. For shared title links, swap the generic home tags in that page
+ * for the title's own poster, name and description so every app shows the
+ * right thumbnail. Gives up quietly if the lookup is slow.
+ */
+export async function withTitlePreviewTags(request: Request, response: Response): Promise<Response> {
+  if (request.method !== "GET" || response.status !== 200) return response;
+  if (!(response.headers.get("content-type") ?? "").includes("text/html")) return response;
+  const url = new URL(request.url);
+  if (!/^\/title\/(movie|tv|anime)\/\d+$/.test(url.pathname)) return response;
+
+  const preview = await Promise.race([
+    previewForUrl(url).catch(() => null),
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), 2500)),
+  ]);
+  if (!preview) return response;
+
+  const html = await response.text();
+  const cleaned = html
+    .replace(/<title>[\s\S]*?<\/title>/gi, "")
+    .replace(/<meta\s+(?:property|name)="(?:og:[^"]*|twitter:[^"]*|description)"[^>]*>/gi, "")
+    .replace(/<link\s+rel="canonical"[^>]*>/gi, "");
+  const withTags = cleaned.replace(/<\/head>/i, `${previewTags(url, preview)}</head>`);
+  const headers = new Headers(response.headers);
+  headers.delete("content-length");
+  return new Response(withTags, { status: response.status, statusText: response.statusText, headers });
 }
