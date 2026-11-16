@@ -366,7 +366,7 @@ export function ContextActions() {
                   />
                   <MenuButton
                     Icon={Copy}
-                    label="Copy title link"
+                    label="Share link"
                     ambient={ambient}
                     onClick={() => void copyItemLink(menu.item!)}
                   />

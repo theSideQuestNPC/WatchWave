@@ -2144,7 +2144,7 @@ const TitleModalInner = memo(function TitleModalInner({
                   {hasResume ? (
                     <button
                       onClick={() => onPlay()}
-                      className="flex h-16 w-[280px] max-w-[calc(100vw-32px)] min-w-0 flex-none items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#E50914] px-6 text-lg font-bold text-white transition active:scale-[0.98] md:h-auto md:w-auto md:max-w-none md:gap-2.5 md:px-9 md:py-3 md:shadow-md md:text-lg"
+                      className="flex h-16 w-[280px] max-w-[calc(100vw-32px)] min-w-0 flex-none items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#E50914] px-6 text-lg font-bold text-white transition active:scale-[0.98] md:h-auto md:w-auto md:max-w-[340px] md:gap-2.5 md:px-9 md:py-3 md:shadow-md md:text-lg"
                     >
                       <RotateCcw size={22} className="shrink-0 md:size-5" />
                       <span className="min-w-0 truncate">{playLabel}</span>
@@ -2152,7 +2152,7 @@ const TitleModalInner = memo(function TitleModalInner({
                   ) : (
                     <button
                       onClick={() => onPlay()}
-                      className="flex h-16 w-[280px] max-w-[calc(100vw-32px)] min-w-0 flex-none items-center justify-center gap-2 overflow-hidden rounded-xl bg-white px-6 text-lg font-bold text-black transition active:scale-[0.98] md:h-auto md:w-auto md:max-w-none md:gap-2.5 md:px-9 md:py-3 md:text-lg"
+                      className="flex h-16 w-[280px] max-w-[calc(100vw-32px)] min-w-0 flex-none items-center justify-center gap-2 overflow-hidden rounded-xl bg-white px-6 text-lg font-bold text-black transition active:scale-[0.98] md:h-auto md:w-auto md:max-w-[340px] md:gap-2.5 md:px-9 md:py-3 md:text-lg"
                     >
                       <Play size={22} className="shrink-0 fill-black md:size-5" />
                       <span className="min-w-0 truncate">{playLabel}</span>
