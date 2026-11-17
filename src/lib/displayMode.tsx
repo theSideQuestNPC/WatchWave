@@ -4,6 +4,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { installSpatialNav } from "./spatialNav";
 import { isTabletViewport as detectTabletViewport } from "./deviceCategory";
+import { detectForcedTv } from "./tvMode";
 
 export type Mode = "auto" | "tv" | "desktop" | "tablet" | "mobile";
 export type ResolvedMode = Exclude<Mode, "auto">;
@@ -55,13 +56,16 @@ export function DisplayModeProvider({ children }: { children: ReactNode }) {
   const [tabletViewport, setTabletViewport] = useState(false);
   const [navigationStyle, setNavigationStyleState] = useState<NavigationStyle>("normal");
   const [needsPick, setNeedsPick] = useState(false);
+  const [forcedTv, setForcedTv] = useState(false);
   const resolvedRef = useRef<ResolvedMode>("desktop");
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     const stored = window.localStorage.getItem(KEY) as Mode | null;
+    const forced = detectForcedTv();
+    setForcedTv(forced);
     if (stored) setModeState(stored);
-    else setNeedsPick(true);
+    else if (!forced) setNeedsPick(true);
     const storedNavigationStyle = window.localStorage.getItem(NAVIGATION_STYLE_KEY);
     if (storedNavigationStyle === "normal" || storedNavigationStyle === "dock") {
       setNavigationStyleState(storedNavigationStyle);
@@ -74,7 +78,7 @@ export function DisplayModeProvider({ children }: { children: ReactNode }) {
       setTabletViewport(
         detectTabletViewport(window.screen.width, window.screen.height, navigator.maxTouchPoints),
       );
-      const next = mode === "auto" ? detectAuto() : mode;
+      const next = forcedTv ? "tv" : mode === "auto" ? detectAuto() : mode;
       if (next === resolvedRef.current) return;
 
       const scrollY = window.scrollY;
@@ -85,7 +89,7 @@ export function DisplayModeProvider({ children }: { children: ReactNode }) {
     compute();
     window.addEventListener("resize", compute);
     return () => window.removeEventListener("resize", compute);
-  }, [mode]);
+  }, [mode, forcedTv]);
 
   useEffect(() => {
     if (typeof document === "undefined") return;

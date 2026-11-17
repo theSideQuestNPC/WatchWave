@@ -12,6 +12,8 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 
 import appCss from "../styles.css?url";
 import { Navbar } from "@/components/Navbar";
+import { TvSidebar, isTvTopLevel } from "@/components/TvSidebar";
+import { focusTvSidebar, isTvBackKey } from "@/lib/spatialNav";
 import { Footer } from "@/components/Footer";
 import {
   useActiveProfile,
@@ -379,6 +381,7 @@ function RootChrome() {
   useEffect(() => {
     const rememberFocus = (event: FocusEvent) => {
       if (!tvModeRef.current || !(event.target instanceof HTMLElement)) return;
+      if (event.target.closest("[data-tv-sidebar]")) return;
       const identity = tvFocusIdentity(event.target);
       if (identity) tvFocusByPath.set(focusPathRef.current, identity);
     };
@@ -435,9 +438,16 @@ function RootChrome() {
   useEffect(() => {
     const onRemoteBack = (event: KeyboardEvent) => {
       if (displayMode !== "tv") return;
-      if (!["Escape", "Backspace", "BrowserBack", "GoBack"].includes(event.key)) return;
+      if (!isTvBackKey(event)) return;
 
       const active = document.activeElement;
+      if (
+        event.key === "Backspace" &&
+        active instanceof HTMLElement &&
+        (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.isContentEditable)
+      ) {
+        return;
+      }
       const dialogs = Array.from(
         document.querySelectorAll<HTMLElement>('[role="dialog"][aria-modal="true"]'),
       ).filter((element) => {
@@ -470,6 +480,12 @@ function RootChrome() {
       }
 
       event.preventDefault();
+      // Already in the sidebar: nothing to do. Top-level pages: Back opens the sidebar.
+      if (active instanceof HTMLElement && active.closest("[data-tv-sidebar]")) return;
+      if (isTvTopLevel(path)) {
+        focusTvSidebar();
+        return;
+      }
       const state = window.history.state as { __TSR_index?: unknown } | null;
       if (typeof state?.__TSR_index === "number" && state.__TSR_index > 0) {
         window.history.back();
@@ -479,7 +495,7 @@ function RootChrome() {
     };
     window.addEventListener("keydown", onRemoteBack);
     return () => window.removeEventListener("keydown", onRemoteBack);
-  }, [displayMode, navigate]);
+  }, [displayMode, navigate, path]);
 
   const bare =
     decision === "auth" ||
@@ -517,8 +533,9 @@ function RootChrome() {
 
       {decision === "allow" && (
         <>
-          {!bare && <Navbar />}
+          {!bare && (displayMode === "tv" ? <TvSidebar /> : <Navbar />)}
           <main
+            data-tv-content=""
             className={`min-h-screen pb-[104px] ${
               navigationStyle === "dock" ? "lg:pb-[104px]" : "lg:pb-0"
             }`}

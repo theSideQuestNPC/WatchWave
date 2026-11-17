@@ -1837,23 +1837,43 @@
 
 /* Display modes */
 html[data-mode="tv"] {
-  font-size: clamp(20px, 1.1vw + 12px, 28px);
-  scroll-padding: 7vh 6vw;
+  font-size: clamp(22px, 1.1vw + 12px, 30px);
+  scroll-padding: 8vh 5vw;
+}
+/* TV focus: one clear focused item, scaled with a white ring and soft glow. */
+html[data-mode="tv"]
+  :where(a[href], button, [role="button"], [tabindex]:not([tabindex="-1"])) {
+  transition:
+    scale 150ms ease-out,
+    box-shadow 150ms ease-out,
+    outline-color 150ms ease-out;
+}
+html[data-mode="tv"]
+  :where(a[href], button, [role="button"], [tabindex]:not([tabindex="-1"])):focus {
+  outline: 3px solid #ffffff !important;
+  outline-offset: 3px !important;
+  box-shadow:
+    0 0 24px 6px rgba(255, 255, 255, 0.28),
+    0 10px 30px rgba(0, 0, 0, 0.55) !important;
+  scale: 1.08;
+}
+html[data-mode="tv"] main[data-tv-content] {
+  padding-left: 72px;
+  padding-bottom: 5vh !important;
+}
+html[data-mode="tv"] .tv-sidebar-item:focus {
+  outline: none !important;
+  box-shadow: none !important;
+  scale: 1;
+  background-color: rgba(255, 255, 255, 0.14);
 }
 html[data-mode="tv"] body {
   letter-spacing: -0.005em;
 }
 html[data-mode="tv"] :focus-visible {
-  outline: 2px solid #ffffff !important;
-  outline-offset: 4px !important;
-  box-shadow:
-    0 0 0 6px rgba(229, 9, 20, 0.42),
-    0 8px 26px rgba(0, 0, 0, 0.58) !important;
-  transition:
-    transform 180ms ease-out,
-    box-shadow 180ms ease-out;
+  outline: 3px solid #ffffff !important;
+  outline-offset: 3px !important;
   z-index: 5;
-  position: relative;
 }
 html[data-mode="tv"] .collection-dialog :where(input, textarea):focus-visible,
 html[data-mode="tv"] .collection-edit :where(input, textarea):focus-visible {
@@ -1866,14 +1886,15 @@ html[data-mode="tv"] :where(button, a, input, select, textarea) {
 html[data-mode="tv"] [data-media-card] {
   width: clamp(340px, 25vw, 480px) !important;
   transition:
-    transform 180ms ease-out,
-    box-shadow 180ms ease-out !important;
+    scale 150ms ease-out,
+    box-shadow 150ms ease-out !important;
 }
 html[data-mode="tv"] [data-media-card][data-card-portrait="true"] {
   width: clamp(190px, 15vw, 260px) !important;
 }
-html[data-mode="tv"] [data-media-card]:focus-visible {
-  transform: scale(1.035) !important;
+html[data-mode="tv"] [data-media-card]:focus {
+  transform: none !important;
+  scale: 1.08;
   z-index: 50 !important;
 }
 html[data-mode="tv"] [data-media-card]:hover:not(:focus-visible) {
