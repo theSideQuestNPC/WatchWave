@@ -1,6 +1,8 @@
 const SITE_ORIGIN = "https://watchwave.pro";
 const DEFAULT_IMAGE =
-  "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/3cb6bff7-c831-40d7-8e45-c07cb89ee6de/id-preview-622fa131--cf8029c3-b083-4792-b166-2a05880b36c1.lovable.app-1783493318954.png";
+  "https://watchwave.pro/__l5e/assets-v1/6279482e-b3bd-466a-af2d-6c318a099ec7/watchwave-share.jpg";
+// Branded share card for Live TV and Sports pages.
+const LIVE_IMAGE = "https://watchwave.pro/__l5e/assets-v1/504b3d2a-19d3-4d49-a93f-ad33c816b082/watchwave-live-share.jpg";
 const SOCIAL_CRAWLER =
   /telegrambot|discordbot|whatsapp|twitterbot|facebookexternalhit|facebot|meta-externalagent|slackbot|linkedinbot|pinterest|vkshare|skypeuripreview|microsoftpreview|teams|redditbot|embedly|iframely|applebot|googlebot|bingbot|duckduckbot|yandex|mastodon|bluesky|cardyb|snapchat|viber|line\/|kakaotalk|zalo|qwantify|tumblr|outbrain|bitlybot|preview/i;
 
@@ -259,7 +261,10 @@ async function previewForUrl(url: URL): Promise<Preview | null> {
   }
 
   const page = PAGE_PREVIEWS[pathname];
-  if (page) return { ...page, image: DEFAULT_IMAGE };
+  if (page) {
+    const live = pathname === "/live" || pathname === "/sports";
+    return { ...page, image: live ? LIVE_IMAGE : DEFAULT_IMAGE };
+  }
   if (
     pathname.startsWith("/api/") ||
     pathname.startsWith("/_serverFn") ||

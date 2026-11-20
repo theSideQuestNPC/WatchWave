@@ -171,12 +171,12 @@ export const Route = createRootRoute({
       {
         property: "og:image",
         content:
-          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/3cb6bff7-c831-40d7-8e45-c07cb89ee6de/id-preview-622fa131--cf8029c3-b083-4792-b166-2a05880b36c1.lovable.app-1783493318954.png",
+          "https://watchwave.pro/__l5e/assets-v1/6279482e-b3bd-466a-af2d-6c318a099ec7/watchwave-share.jpg",
       },
       {
         name: "twitter:image",
         content:
-          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/3cb6bff7-c831-40d7-8e45-c07cb89ee6de/id-preview-622fa131--cf8029c3-b083-4792-b166-2a05880b36c1.lovable.app-1783493318954.png",
+          "https://watchwave.pro/__l5e/assets-v1/6279482e-b3bd-466a-af2d-6c318a099ec7/watchwave-share.jpg",
       },
       { name: "twitter:card", content: "summary_large_image" },
     ],
