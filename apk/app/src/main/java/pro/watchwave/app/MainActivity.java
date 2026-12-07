@@ -25,7 +25,9 @@ import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
 import android.webkit.JavascriptInterface;
 import android.webkit.URLUtil;
+import android.webkit.WebBackForwardList;
 import android.webkit.WebChromeClient;
+import android.webkit.WebHistoryItem;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -63,6 +65,7 @@ public final class MainActivity extends Activity {
     private int safeLeftPx;
     private int safeRightPx;
     private boolean insetsInjected;
+    private boolean backNavigationPending;
     private float downX;
     private float downY;
 
@@ -585,9 +588,8 @@ public final class MainActivity extends Activity {
         if (fullscreenView != null || webView == null) return;
         float dx = upX - downX;
         float dy = upY - downY;
-        if (downX < dp(24) && dx > dp(72) && Math.abs(dx) > Math.abs(dy) * 1.3f
-                && webView.canGoBack()) {
-            webView.goBack();
+        if (downX < dp(24) && dx > dp(72) && Math.abs(dx) > Math.abs(dy) * 1.3f) {
+            handleWebViewBack();
         } else if (downY < dp(120) && dy > dp(96) && Math.abs(dy) > Math.abs(dx) * 1.4f) {
             // WebView.getScrollY() is always 0 for a web page (the content
             // scrolls inside the document, not the view), so ask the page.
@@ -716,20 +718,60 @@ public final class MainActivity extends Activity {
     /**
      * Consumes one back press.
      *
-     * @return true when the press was handled inside the app (fullscreen video or WebView
-     *         history); false when the WebView is at its first page and the platform should
-     *         take over.
+     * @return true when the press was handled or queued for WebView handling.
      */
     private boolean handleWebViewBack() {
         if (fullscreenView != null) {
             exitFullscreen();
             return true;
         }
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
-            return true;
+        if (webView == null) return false;
+        if (backNavigationPending) return true;
+        backNavigationPending = true;
+        webView.evaluateJavascript(
+                "(function(){var e=new CustomEvent('watchwave:android-back',{cancelable:true});"
+                        + "return !window.dispatchEvent(e);})()",
+                handled -> {
+                    backNavigationPending = false;
+                    if (!"true".equals(handled)) goBackOrFinish();
+                });
+        return true;
+    }
+
+    private void goBackOrFinish() {
+        if (webView == null) {
+            finish();
+            return;
         }
-        return false;
+        WebBackForwardList history = webView.copyBackForwardList();
+        int currentIndex = history.getCurrentIndex();
+        for (int steps = 1; currentIndex - steps >= 0; steps++) {
+            WebHistoryItem item = history.getItemAtIndex(currentIndex - steps);
+            if (isProfilePickerUrl(item.getUrl())) continue;
+            webView.goBackOrForward(-steps);
+            return;
+        }
+        if (isHomeUrl(webView.getUrl())) {
+            finish();
+        } else {
+            webView.evaluateJavascript(
+                    "window.location.replace('" + HOME_URL + "')", null);
+        }
+    }
+
+    private boolean isProfilePickerUrl(String url) {
+        if (url == null) return false;
+        Uri uri = Uri.parse(url);
+        String path = uri.getPath();
+        return "/profiles".equals(path) || "/profiles/".equals(path);
+    }
+
+    private boolean isHomeUrl(String url) {
+        if (url == null) return false;
+        Uri uri = Uri.parse(url);
+        String path = uri.getPath();
+        return "watchwave.pro".equalsIgnoreCase(uri.getHost())
+                && (path == null || path.isEmpty() || "/".equals(path));
     }
 
     @Override

@@ -2582,12 +2582,13 @@ function ProfilePage() {
   // the route for one short beat so it can ease out first.
   const [closing, setClosing] = useState(false);
   const closingRef = useRef(false);
-  const closeSettings = useCallback(() => {
+  const closeSettings = useCallback((returnHome = false) => {
     if (closingRef.current) return;
     closingRef.current = true;
     setClosing(true);
     window.setTimeout(() => {
-      if (window.history.length > 1) window.history.back();
+      if (returnHome) void navigate({ to: "/", replace: true });
+      else if (window.history.length > 1) window.history.back();
       else void navigate({ to: "/" });
     }, 240);
   }, [navigate]);
@@ -2635,6 +2636,34 @@ function ProfilePage() {
       previousFocus?.focus();
     };
   }, [navigate, closeSettings]);
+
+  useEffect(() => {
+    const onAndroidBack = (event: Event) => {
+      if (event.defaultPrevented) return;
+      const otherDialogIsOpen = Array.from(
+        document.querySelectorAll<HTMLElement>('[role="dialog"][aria-modal="true"]'),
+      ).some((dialog) => {
+        if (dialog === dialogRef.current) return false;
+        const style = window.getComputedStyle(dialog);
+        return (
+          style.display !== "none" &&
+          style.visibility !== "hidden" &&
+          dialog.getClientRects().length > 0
+        );
+      });
+      if (otherDialogIsOpen) return;
+
+      event.preventDefault();
+      if (mobileDetail || query.trim()) {
+        setQuery("");
+        setMobileDetail(false);
+        return;
+      }
+      closeSettings(true);
+    };
+    window.addEventListener("watchwave:android-back", onAndroidBack);
+    return () => window.removeEventListener("watchwave:android-back", onAndroidBack);
+  }, [closeSettings, mobileDetail, query]);
 
   // Always start a freshly opened page at the top.
   useEffect(() => {
