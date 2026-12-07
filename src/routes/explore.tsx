@@ -39,7 +39,13 @@ const rowTitleStyle: CSSProperties = {
 export const Route = createFileRoute("/explore")({
   ssr: false,
   component: ExplorePage,
-  head: () => ({ meta: [{ title: "Explore Genres — WatchWave" }] }),
+  head: () => ({ meta: [{ title: "Explore Genres — WatchWave" },
+      { name: "description", content: "Explore movie, TV and anime genres on WatchWave." },
+      { property: "og:title", content: "Explore Genres — WatchWave" },
+      { property: "og:description", content: "Explore movie, TV and anime genres on WatchWave." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ] }),
 });
 
 interface GenreCard {

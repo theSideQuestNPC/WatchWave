@@ -112,7 +112,7 @@ function getUsernameBase(name: string, email: string) {
 function MockupSlot() {
   return (
     <div className="signup-mockup-slot">
-      <img src="/mockup.png" alt="WatchWave app mockup" loading="lazy" decoding="async" />
+      <img src="/images/mockup.png" alt="WatchWave app mockup" loading="lazy" decoding="async" />
     </div>
   );
 }
@@ -380,7 +380,7 @@ function SignupFlow() {
           <header className="signup-header">
             <Link to="/" aria-label="WatchWave home">
               {/* HALLOWEEN: spider logo (faded edges, sized for the image box) */}
-              <img src="/wlogonobg.png" alt="WatchWave" className="pointer-events-none" />
+              <img src="/assets/wlogonobg.png" alt="WatchWave" className="pointer-events-none" />
             </Link>
             <Link to="/auth" className="signup-signin">
               Sign in

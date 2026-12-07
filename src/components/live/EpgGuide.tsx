@@ -286,7 +286,7 @@ export function EpgGuide({
           <div ref={scrollerRef} className="epg-scroll min-w-0" onScroll={handleScroll}>
             <div className="relative" style={{ width: timelineWidth }}>
               <div
-                className="relative mb-2 h-12 rounded-[7px] bg-[#3d1f20]"
+                className="relative mb-2 h-12 rounded-[7px] bg-[#54272b]"
                 style={{ width: timelineWidth }}
               >
                 {ticks.map((tick) => {

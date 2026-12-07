@@ -2819,7 +2819,10 @@ html[data-mode="tv"] body [data-sonner-toaster] [data-sonner-toast] [data-descri
 }
 
 .ww-page-enter {
-  animation: ww-page-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* `backwards`, not `both`: retaining the final `translate: 0 0` keyframe
+     keeps a non-none translate on <main>, which becomes the containing block
+     for position:fixed descendants and breaks the live-player scroll PiP. */
+  animation: ww-page-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .ww-motion-enter,
@@ -2938,4 +2941,65 @@ html[data-mode="tv"] body [data-sonner-toaster] [data-sonner-toast] [data-descri
     translate: none;
     transition: none;
   }
+}
+
+/* ── Edge-to-edge safe areas ──────────────────────────────────────────────
+   Any surface that touches a screen edge reads these. Browsers fill them from
+   env(); the Android app shell overwrites them inline with the bars it measures
+   natively, so an installed APK keeps its exact values. */
+html {
+  /* Top clearance is for the Android app only; it sets this at runtime. */
+  --safe-top: 0px;
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+/* Android app shell only: the WebView must not rubber-band behind the bars. */
+html.android-app {
+  overscroll-behavior-y: none;
+}
+
+/* Page colour runs to every screen edge instead of stopping at the bars. */
+html.android-app,
+html.android-app body {
+  background-color: #141414;
+}
+
+/* The header keeps its own height and grows by the bar it now sits behind, so
+   the logo and controls drop below the status bar instead of under it. Scoped
+   to the <header> so the TV sidebar, which only borrows the class, is untouched. */
+header.wwave-header {
+  box-sizing: content-box;
+  padding-top: var(--safe-top, env(safe-area-inset-top, 0px));
+  padding-left: var(--safe-left, env(safe-area-inset-left, 0px));
+  padding-right: var(--safe-right, env(safe-area-inset-right, 0px));
+}
+
+/* Offset the shared page once on Android, including tablet-sized app windows.
+   Fixed settings has its own inset; title details and TV mode opt out at root. */
+html.android-app [data-mobile-safe-page] {
+  padding-top: var(--safe-top, 0px);
+}
+
+html.android-app [data-mobile-safe-page] .profile-picker-viewport {
+  height: calc(100dvh - var(--safe-top, 0px));
+}
+
+html.android-app [data-ww-dock] {
+  bottom: calc(var(--safe-bottom, env(safe-area-inset-bottom, 0px)) + 8px) !important;
+}
+
+/* Barely-there shade behind the status bar so white icons read on bright art.
+   The height is 0 wherever there is no bar, so this stays inert on desktop. */
+html::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--safe-top, env(safe-area-inset-top, 0px));
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0));
+  pointer-events: none;
+  z-index: 90;
 }

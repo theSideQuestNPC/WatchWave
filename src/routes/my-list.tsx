@@ -7,7 +7,13 @@ import type { MediaItem } from "@/lib/api";
 
 export const Route = createFileRoute("/my-list")({
   component: MyList,
-  head: () => ({ meta: [{ title: "My List — WatchWave" }] }),
+  head: () => ({ meta: [{ title: "My List — WatchWave" },
+      { name: "description", content: "View titles saved to your WatchWave My List." },
+      { property: "og:title", content: "My List — WatchWave" },
+      { property: "og:description", content: "View titles saved to your WatchWave My List." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ] }),
 });
 
 function toItem(title: TitleState): MediaItem {

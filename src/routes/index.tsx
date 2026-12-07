@@ -113,6 +113,42 @@ function getHomeTitleStates(): TitleState[] {
 
 const HEADING_FONT = '"League Spartan Variable", "Inter Variable", system-ui, sans-serif';
 
+// ── Hero billboard mix ──────────────────────────────────────
+// The hero used to be page 1 of the weekly trending list, so every visit
+// showed the same handful of brand-new titles. It now draws from three pools
+// (this week, today, all-time greats) and starts at a different point of that
+// pool on each visit, so there is always something to explore.
+const HERO_SLOTS = 7;
+// Everything at or before this year counts as an older classic for the mix.
+const HERO_CLASSIC_CUTOFF = 2010;
+const HERO_ROTATION_KEY = "ww.hero.rotation.v1";
+
+/** Two current titles for every older classic, so the billboard stays current
+ *  without turning into a list of this week's releases. */
+function mixHeroPool(fresh: MediaItem[], classics: MediaItem[]): MediaItem[] {
+  const pool: MediaItem[] = [];
+  let f = 0;
+  let c = 0;
+  while (f < fresh.length || c < classics.length) {
+    for (let i = 0; i < 2 && f < fresh.length; i += 1) pool.push(fresh[f++]);
+    if (c < classics.length) pool.push(classics[c++]);
+  }
+  return pool;
+}
+
+/** Reads the visit counter and bumps it, so each visit starts elsewhere in the
+ *  pool while a single visit keeps a stable billboard. */
+function readHeroRotation(): number {
+  if (typeof window === "undefined") return 0;
+  try {
+    const current = Number(window.sessionStorage.getItem(HERO_ROTATION_KEY) || "0") || 0;
+    window.sessionStorage.setItem(HERO_ROTATION_KEY, String(current + 1));
+    return current;
+  } catch {
+    return 0;
+  }
+}
+
 function ShelfSelect({
   prefix,
   value,
@@ -418,6 +454,7 @@ function Home() {
   const userCollections = useUserCollections();
   const experimentalFeatures = useExperimentalFeatures();
   const [, setMatchRevision] = useState(0);
+  const [heroRotation] = useState(readHeroRotation);
   // Coming back from a category page lands on the exact row the user left.
   useRestoreScrollPoint();
 
@@ -465,6 +502,23 @@ function Home() {
     retry: 1,
   });
 
+  // Today's trending picks — extra breadth on top of the weekly list.
+  const heroToday = useQuery({
+    queryKey: ["hero-today"],
+    queryFn: () => api.trending("day"),
+    staleTime: STALE_5M,
+    retry: 1,
+  });
+
+  // All-time greats. /movie/top_rated page 1 is full of 70s–2000s classics, so
+  // the hero can mix really old, well-loved films with this week's releases.
+  const heroClassics = useQuery({
+    queryKey: ["hero-classics"],
+    queryFn: () => api.topMovies(),
+    staleTime: 12 * 60 * 60 * 1000,
+    retry: 1,
+  });
+
   const top10 = useQuery({
     queryKey: ["top10-today"],
     // Today's Top 10 spans all three catalogs — movies, series and anime.
@@ -482,31 +536,60 @@ function Home() {
     retry: 1,
   });
 
-  // Interleave a few anime slides (with real YouTube trailers from MAL) into
-  // the movie/TV trending hero rotation so the billboard reflects all three
-  // catalogs, not just TMDB.
-  const heroItems = (() => {
-    const base = trending.data ?? [];
-    const anime = (heroAnime.data ?? []).slice(0, 3);
-    let merged: MediaItem[];
-    if (!anime.length) {
-      merged = [...base];
-    } else {
-      merged = [];
-      const step = Math.max(2, Math.floor(base.length / (anime.length + 1)));
-      let ai = 0;
-      for (let i = 0; i < base.length; i++) {
-        merged.push(base[i]);
-        if (ai < anime.length && (i + 1) % step === 0) merged.push(anime[ai++]);
+  // Build the billboard out of recent releases, older all-time greats and a
+  // couple of anime, then start at this visit's offset so the same few titles
+  // don't greet the user every time.
+  const heroItems = useMemo(() => {
+    const seen = new Set<string>();
+    const unique = (items: (MediaItem | undefined)[]): MediaItem[] => {
+      const out: MediaItem[] = [];
+      for (const it of items) {
+        if (!it || it.id == null || !it.type) continue;
+        const key = `${it.type}_${it.id}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push(it);
       }
-      while (ai < anime.length) merged.push(anime[ai++]);
+      return out;
+    };
+
+    let fresh = unique([...(trending.data ?? []), ...(heroToday.data ?? [])]);
+    const classics = unique(
+      (heroClassics.data ?? []).filter((it: MediaItem) => {
+        const year = Number(it.year);
+        return Number.isFinite(year) && year > 0 && year <= HERO_CLASSIC_CUTOFF;
+      }),
+    );
+    const anime = unique((heroAnime.data ?? []).slice(0, 2));
+
+    // Personalisation still biases *which* current titles surface (better
+    // matches come first in the pool) without freezing the first slide.
+    if (experimentalFeatures.enabled && experimentalFeatures.personalizedHero) {
+      fresh = fresh
+        .map((item, index) => ({ item, index, score: getMatchPercentile(item) }))
+        .sort((a, b) => b.score - a.score || a.index - b.index)
+        .map(({ item }) => item);
     }
-    if (!experimentalFeatures.enabled || !experimentalFeatures.personalizedHero) return merged;
-    return merged
-      .map((item, index) => ({ item, index, score: getMatchPercentile(item) }))
-      .sort((a, b) => b.score - a.score || a.index - b.index)
-      .map(({ item }) => item);
-  })();
+
+    const pool = mixHeroPool(fresh, classics);
+    if (anime.length) {
+      const step = Math.max(2, Math.floor(pool.length / (anime.length + 1)));
+      anime.forEach((entry, i) => pool.splice(Math.min(pool.length, (i + 1) * step), 0, entry));
+    }
+    if (!pool.length) return [];
+
+    // Step a few titles per visit (not one) so the billboard visibly changes.
+    const start = (heroRotation * 3) % pool.length;
+    return [...pool.slice(start), ...pool.slice(0, start)].slice(0, HERO_SLOTS);
+  }, [
+    trending.data,
+    heroToday.data,
+    heroClassics.data,
+    heroAnime.data,
+    heroRotation,
+    experimentalFeatures.enabled,
+    experimentalFeatures.personalizedHero,
+  ]);
 
   const profile = useActiveProfile();
   const cont = useContinueRow(profile?.id ?? null);

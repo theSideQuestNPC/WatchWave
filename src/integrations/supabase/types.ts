@@ -23,6 +23,7 @@ export type Database = {
           user_id: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -44,16 +45,17 @@ export type Database = {
       list_items: {
         Row: {
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           doc_id: string
           list: string
           profile_id: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           doc_id: string
           list: string
           profile_id: string
@@ -62,7 +64,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           doc_id?: string
           list?: string
           profile_id?: string
@@ -85,6 +87,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           access_token_encrypted: string
           access_token_expires_at?: string | null
@@ -123,6 +126,7 @@ export type Database = {
           user_code_hash: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           device_code_encrypted?: string | null
           expires_at: string
@@ -146,15 +150,16 @@ export type Database = {
       title_states: {
         Row: {
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           doc_id: string
           profile_id: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           doc_id: string
           profile_id: string
           updated_at?: string
@@ -162,7 +167,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           doc_id?: string
           profile_id?: string
           updated_at?: string
@@ -185,6 +190,7 @@ export type Database = {
           user_id: string
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           access_token_encrypted: string
           expires_at: string
@@ -223,6 +229,7 @@ export type Database = {
           user_id: string
           verifier_encrypted: string
         }
+        ComputedFields: never
         Insert: {
           expires_at: string
           state_hash: string
@@ -254,6 +261,7 @@ export type Database = {
           updated_at_ms: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar?: string
           created_at?: string
@@ -289,6 +297,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      import_watchwave_data: {
+        Args: {
+          p_list_items: Json
+          p_mode: string
+          p_profiles: Json
+          p_title_states: Json
+        }
+        Returns: undefined
+      }
       set_profile_pin: {
         Args: { p_pin: string; p_profile_id: string; p_user_id: string }
         Returns: undefined

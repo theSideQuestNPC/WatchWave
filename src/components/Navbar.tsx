@@ -195,13 +195,16 @@ export function Navbar() {
   const profile: ProfileSummary = active ?? legacy ?? { avatar: "popcorn", name: "My Profile" };
 
   // Separate refs for the mobile and desktop inputs; focusInput() picks the
-  // one that is actually visible.
+  // one that is actually visible. The mobile input only exists on the /search
+  // page; the desktop input is used for both the overlay (mobile + desktop)
+  // and the /search page desktop view. Try mobile first (for /search page),
+  // then fall back to desktop (overlay + /search desktop).
   const mobileInputRef = useRef<HTMLInputElement>(null);
   const desktopInputRef = useRef<HTMLInputElement>(null);
   const focusInput = () => {
     const mobile = mobileInputRef.current;
     const desktop = desktopInputRef.current;
-    const target = window.matchMedia("(max-width: 1023px)").matches ? (mobile ?? desktop) : desktop;
+    const target = mobile ?? desktop;
     target?.focus();
   };
 
@@ -280,11 +283,12 @@ export function Navbar() {
   useEffect(() => {
     if (onSearchResults) {
       setSearchOpen(true);
+      focusInput();
     } else {
       setSearchOpen(false);
       setQ("");
     }
-  }, [onSearchResults]);
+  }, [onSearchResults, path]);
 
   // input → URL (live search, 250ms debounce, no history entry per keystroke)
   useEffect(() => {
@@ -329,6 +333,7 @@ export function Navbar() {
     if (!value) return;
     addSearchHistory(value);
     setSearchOpen(true);
+    focusInput();
     navigate({ to: "/search", search: { q: value } as any });
   };
 
@@ -372,7 +377,7 @@ export function Navbar() {
       {/* ── Main header ─────────────────────────────────────── */}
       <header
         data-scrolled={scrolled}
-        className={`wwave-header fixed top-0 inset-x-0 z-[100] h-[80px] md:h-[68px] transition-[transform,opacity,visibility,background-color] duration-[400ms] ease-out ${
+        className={`wwave-header fixed top-0 inset-x-0 z-[100] h-[56px] md:h-[68px] transition-[transform,opacity,visibility,background-color] duration-[400ms] ease-out ${
           scrolled
             ? tabletViewport
               ? "-translate-y-full opacity-0 invisible pointer-events-none bg-transparent"
@@ -397,7 +402,7 @@ export function Navbar() {
             className="flex h-full shrink-0 items-center mr-1 translate-x-[10px] sm:-translate-y-[1px] md:mr-[calc(0.5rem+4px)]"
           >
             <img
-              src="/ww-mark.svg"
+              src="/assets/icon-128.png"
               alt="WatchWave"
               width={40}
               height={40}
@@ -405,7 +410,7 @@ export function Navbar() {
               draggable={false}
             />
             <img
-              src="/wlogonobg.png"
+              src="/assets/wlogonobg.png"
               alt="WatchWave"
               width={640}
               height={180}
@@ -424,7 +429,7 @@ export function Navbar() {
 
           {/* Mobile search opens from the dock and stays above the on-screen keyboard. */}
           <div
-            className={`fixed inset-x-0 top-[calc(84px+env(safe-area-inset-top))] z-[120] px-4 ${
+            className={`fixed inset-x-0 top-[calc(84px+var(--safe-top,0px))] z-[120] px-4 ${
               tabletViewport ? "" : "lg:hidden"
             }             ${onSearchResults ? "" : "hidden"}`}
           >
@@ -628,8 +633,10 @@ export function Navbar() {
                       return;
                     }
                     setSearchOpen(true);
+                    focusInput();
                   }}
-                  aria-label="Open search"
+                  aria-label={searchOpen && !onSearchResults ? "Close search" : "Open search"}
+                  aria-expanded={searchOpen && !onSearchResults}
                   className={`group grid flex-none aspect-square place-items-center text-white/80 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                     displayMode === "desktop" && !tabletMode
                       ? "h-[40px] w-[40px] rounded-none border-0 bg-transparent"
@@ -654,11 +661,19 @@ export function Navbar() {
                     height: tabletTopControlSize,
                   }}
                 >
-                  <Search
-                    strokeWidth={2}
-                    className={`transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-110 group-active:scale-90 motion-reduce:transition-none ${tabletMode ? "h-[18px] w-[18px]" : "h-[18px] w-[18px] lg:h-5 lg:w-5"}`}
-                    style={{ width: tabletTopIconSize, height: tabletTopIconSize }}
-                  />
+                  {searchOpen && !onSearchResults ? (
+                    <X
+                      strokeWidth={2}
+                      className="h-[20px] w-[20px]"
+                      style={{ width: tabletTopIconSize, height: tabletTopIconSize }}
+                    />
+                  ) : (
+                    <Search
+                      strokeWidth={2}
+                      className={`transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-110 group-active:scale-90 motion-reduce:transition-none ${tabletMode ? "h-[18px] w-[18px]" : "h-[18px] w-[18px] lg:h-5 lg:w-5"}`}
+                      style={{ width: tabletTopIconSize, height: tabletTopIconSize }}
+                    />
+                  )}
                 </button>
               )}
 
@@ -756,7 +771,7 @@ export function Navbar() {
               >
                 <button
                   type="button"
-                  onClick={tvMode ? () => setProfileOpen((open) => !open) : undefined}
+                  onClick={() => setProfileOpen((open) => !open)}
                   className="group flex items-center gap-1.5"
                   aria-label="Profile menu"
                   aria-expanded={profileOpen}
@@ -935,7 +950,10 @@ export function Navbar() {
       </header>
 
       <MobileBottomDock
-        onSearch={() => setSearchOpen(true)}
+        onSearch={() => {
+          setSearchOpen(true);
+          focusInput();
+        }}
         alwaysVisible={navigationStyle === "dock"}
       />
 
@@ -947,7 +965,7 @@ export function Navbar() {
             onClick={() => setSearchOpen(false)}
             className="fixed inset-0 z-[110] bg-black/55 backdrop-blur-[7px]"
           />
-          <div className="pointer-events-none fixed inset-x-0 top-[calc(84px+env(safe-area-inset-top))] z-[120] px-4 lg:inset-0 lg:flex lg:items-center lg:justify-center lg:pt-0">
+          <div className="pointer-events-none fixed inset-x-0 top-[calc(84px+var(--safe-top,0px))] z-[120] px-4 lg:inset-0 lg:flex lg:items-center lg:justify-center lg:pt-0">
             <form
               onSubmit={submit}
               className="pointer-events-auto mx-auto w-full max-w-[600px]"
@@ -1168,7 +1186,7 @@ export function Navbar() {
         >
           <div className="flex justify-between items-center px-[4%] h-[68px] shrink-0">
             <img
-              src="/wlogonobg.png"
+              src="/assets/wlogonobg.png"
               alt="WatchWave"
               width={190}
               height={70}

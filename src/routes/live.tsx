@@ -31,6 +31,10 @@ export const Route = createFileRoute("/live")({
         content:
           "Watch live TV and sports with a full channel guide, now-and-next schedules and every live channel in one place.",
       },
+      { property: "og:title", content: "Live TV & Sports — WatchWave" },
+      { property: "og:description", content: "Watch live TV and sports with a full channel guide, now-and-next schedules and every live channel in one place." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
 });
@@ -225,10 +229,10 @@ function LiveTv() {
                   onClick={() => setFilter(item.key)}
                   aria-pressed={active}
                   className={cn(
-                    // `!min-h-0` beats any global "44px touch target" rule so the chip can really be small.
-                    "inline-flex !min-h-0 !min-w-0 h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-4 text-[15px] font-bold leading-none transition-colors md:h-auto md:py-1.5 md:text-sm",
+                    // Proportional sizing matching the content text perfectly
+                    "inline-flex !min-h-0 !min-w-0 h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-4 text-sm font-semibold leading-none transition-colors",
                     active
-                      ? "bg-white text-black"
+                      ? "bg-white text-black font-bold"
                       : "bg-white/[0.07] text-white hover:bg-white/10 md:bg-transparent",
                   )}
                 >

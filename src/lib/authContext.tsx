@@ -64,6 +64,8 @@ export interface AppUser {
 interface AuthCtx {
   user: AppUser | null;
   loading: boolean;
+  startupError: string | null;
+  retryStartup: () => void;
   signUp: (email: string, password: string, username: string, remember?: boolean) => Promise<void>;
   /** Accepts an email address (username-only sign-in is unsupported). */
   signIn: (identifier: string, password: string, remember?: boolean) => Promise<void>;
@@ -133,6 +135,8 @@ async function ensureAccount(u: SbUser): Promise<{ username: string; isNew: bool
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AppUser | null>(null);
   const [loading, setLoading] = useState(true);
+  const [startupError, setStartupError] = useState<string | null>(null);
+  const [startupAttempt, setStartupAttempt] = useState(0);
   const [rememberMe, setRememberMeState] = useState<boolean>(true);
   const resolvingRef = useRef(false);
 
@@ -162,6 +166,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let unsub: (() => void) | undefined;
 
     const resolve = async (sbUser: SbUser | null) => {
+      setStartupError(null);
       if (!sbUser) {
         announceAuth({ kind: "none" });
         setUser(null);
@@ -200,22 +205,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // until the user explicitly signs out. We only mark the browser as alive
       // here (the heartbeat is still used elsewhere) and never force a sign-out
       // on startup — that was ending sessions far too eagerly.
-      browserWasRunningRecently();
-      beat();
+      try {
+        browserWasRunningRecently();
+        beat();
 
-      // Refresh the token if it's near expiry so a long-idle tab doesn't get
-      // bounced back to the sign-in screen.
-      const { data } = await supabase.auth.getSession();
-      let sbUser = data.session?.user ?? null;
-      if (!sbUser) {
-        try {
-          const { data: refreshed } = await supabase.auth.refreshSession();
-          sbUser = refreshed.session?.user ?? null;
-        } catch {
-          /* no valid refresh token */
+        // Refresh the token if it's near expiry so a long-idle tab doesn't get
+        // bounced back to the sign-in screen.
+        const { data, error } = await supabase.auth.getSession();
+        if (error) throw error;
+        let sbUser = data.session?.user ?? null;
+        if (!sbUser) {
+          try {
+            const { data: refreshed } = await supabase.auth.refreshSession();
+            sbUser = refreshed.session?.user ?? null;
+          } catch {
+            /* no valid refresh token */
+          }
         }
+        await resolve(sbUser);
+      } catch (error) {
+        console.error("[auth] Session restoration failed", error);
+        setStartupError(
+          "We couldn't check your saved sign-in. Please retry or open the sign-in page.",
+        );
+      } finally {
+        setLoading(false);
       }
-      await resolve(sbUser);
 
       const sub = supabase.auth.onAuthStateChange((event, session) => {
         if (event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") return;
@@ -244,7 +259,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("focus", beat);
       window.removeEventListener("pagehide", beat);
     };
-  }, []);
+  }, [startupAttempt]);
+
+  const retryStartup: AuthCtx["retryStartup"] = () => {
+    setStartupError(null);
+    setLoading(true);
+    setStartupAttempt((attempt) => attempt + 1);
+  };
 
   async function applyPersistence(remember: boolean) {
     try {
@@ -545,6 +566,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         user,
         loading,
+        startupError,
+        retryStartup,
         signUp,
         signIn,
         signInWithGoogle,

@@ -300,7 +300,8 @@ export function GenreRow() {
         {!atStart && (
           <button
             onClick={() => scroll("left")}
-            className="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/70 text-white flex items-center justify-center md:opacity-0 md:group-hover:opacity-100 transition-opacity hover:bg-black/90"
+            aria-label="Scroll genres left"
+            className="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/70 text-white flex items-center justify-center md:invisible md:opacity-0 md:group-hover:visible md:group-hover:opacity-100 focus-visible:visible focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white/80 transition-opacity hover:bg-black/90"
           >
             <ChevronLeft size={24} />
           </button>
@@ -308,7 +309,8 @@ export function GenreRow() {
         {!atEnd && (
           <button
             onClick={() => scroll("right")}
-            className="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/70 text-white flex items-center justify-center md:opacity-0 md:group-hover:opacity-100 transition-opacity hover:bg-black/90"
+            aria-label="Scroll genres right"
+            className="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/70 text-white flex items-center justify-center md:invisible md:opacity-0 md:group-hover:visible md:group-hover:opacity-100 focus-visible:visible focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white/80 transition-opacity hover:bg-black/90"
           >
             <ChevronRight size={24} />
           </button>

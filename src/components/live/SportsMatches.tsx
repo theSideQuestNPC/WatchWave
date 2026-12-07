@@ -847,6 +847,7 @@ function StreamPlayer({ stream, onClose }: { stream: StreamFreeStream; onClose: 
       role="dialog"
       aria-modal="true"
       aria-label={`${stream.name} live stream`}
+      data-presence-poster={stream.thumbnail_url || undefined}
       className="fixed inset-0 z-[200] flex items-center justify-center bg-black/85 p-4 sm:p-6"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();

@@ -3,9 +3,10 @@
 import { useEffect } from "react";
 import { X, Monitor, Smartphone, Tv } from "lucide-react";
 
+// Pinned to the published v2.2.1 release assets.
 export const APP_LINKS = {
-  desktop: "https://github.com/theSideQuestNPC/WatchWave/releases/download/V1.9.3/WatchWave_Setup.exe",
-  android: "https://github.com/theSideQuestNPC/WatchWave/releases/download/V1.9.3/WatchWave.apk",
+  desktop: "https://github.com/theSideQuestNPC/WatchWave/releases/download/v2.2.1/WatchWave-Setup-latest-v2.2.1.exe",
+  android: "https://github.com/theSideQuestNPC/WatchWave/releases/download/v2.2.1/WatchWave.apk",
 };
 
 export function AppDownloadModal({ open, onClose }: { open: boolean; onClose: () => void }) {

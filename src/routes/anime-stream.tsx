@@ -275,7 +275,7 @@ function DetailsModal({ animeId, onClose }: { animeId: string; onClose: () => vo
   void spoilerTick;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 overflow-y-auto p-4 sm:p-8">
+    <div className="fixed inset-0 z-50 bg-black/80 overflow-y-auto p-4 pt-[calc(1rem+var(--safe-top,0px))] sm:p-8 sm:pt-[calc(2rem+var(--safe-top,0px))]">
       <div className="mx-auto max-w-4xl rounded-2xl bg-card border border-border p-4 sm:p-6 relative">
         <button
           onClick={onClose}

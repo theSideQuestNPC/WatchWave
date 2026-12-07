@@ -80,7 +80,7 @@ export function ChannelPanel({
         role="dialog"
         aria-modal="true"
         aria-labelledby="channel-panel-title"
-        className="channel-panel absolute right-0 top-0 flex h-full w-full max-w-[430px] flex-col overflow-y-auto border-l border-white/10 bg-[#0e0e0e] text-white shadow-[-24px_0_70px_rgba(0,0,0,0.75)]"
+        className="channel-panel absolute right-0 top-0 flex h-full pt-[var(--safe-top,0px)] w-full max-w-[430px] flex-col overflow-y-auto border-l border-white/10 bg-[#0e0e0e] text-white shadow-[-24px_0_70px_rgba(0,0,0,0.75)]"
       >
         <div className="relative overflow-hidden border-b border-white/10 px-5 pb-5 pt-5">
           <span

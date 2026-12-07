@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { channelLogo, type LiveChannel } from "@/lib/liveTv";
 import { cn } from "@/lib/utils";
@@ -138,16 +138,27 @@ function useCleanedLogos(logos: Record<string, string>): Record<string, CleanedL
   return cleaned;
 }
 
+/** Fisher–Yates over a copy, seeded by Math.random once per mount. */
+function shuffleKeys(keys: string[]): string[] {
+  const out = [...keys];
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
 function LogoGrid({
-  keys,
+  order,
   cleaned,
   mono,
 }: {
-  keys: string[];
+  /** Logos in shuffled order; cells cycle through it so no row or column repeats a league. */
+  order: string[];
   cleaned: Record<string, CleanedLogo>;
   mono: boolean;
 }) {
-  if (!keys.length) return null;
+  if (!order.length) return null;
   return (
     <div
       className="grid"
@@ -157,7 +168,7 @@ function LogoGrid({
       }}
     >
       {Array.from({ length: GRID_CELLS }, (_, index) => {
-        const key = keys[(index * 5 + Math.floor(index / 7)) % keys.length];
+        const key = order[index % order.length];
         const logo = cleaned[key];
         return (
           <div key={index} className="grid place-items-center p-2">
@@ -204,6 +215,10 @@ export function LogoWall({
   const cleaned = useCleanedLogos(logos);
   const colorRef = useRef<HTMLDivElement>(null);
   const keys = Object.keys(logos).filter((key) => cleaned[key]);
+  // Shuffle once per logo set (and mount) so the wall isn't banded into columns
+  // of the same league. Both layers share this order, so the colour reveal stays
+  // aligned with the monochrome wall underneath.
+  const order = useMemo(() => shuffleKeys(keys), [keys.join("|")]);
 
   useEffect(() => {
     const el = colorRef.current;
@@ -331,14 +346,14 @@ export function LogoWall({
       }}
     >
       <div className="absolute inset-0">
-        <LogoGrid keys={keys} cleaned={cleaned} mono />
+        <LogoGrid order={order} cleaned={cleaned} mono />
       </div>
       <div
         ref={colorRef}
         className="absolute inset-0"
         style={{ maskImage: NO_MASK, WebkitMaskImage: NO_MASK }}
       >
-        <LogoGrid keys={keys} cleaned={cleaned} mono={false} />
+        <LogoGrid order={order} cleaned={cleaned} mono={false} />
       </div>
     </div>
   );

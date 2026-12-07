@@ -36,6 +36,10 @@ export const Route = createFileRoute("/onboarding")({
       { title: "Welcome — WatchWave" },
       { name: "description", content: "Set up your WatchWave profile." },
       { name: "robots", content: "noindex" },
+      { property: "og:title", content: "Welcome — WatchWave" },
+      { property: "og:description", content: "Set up your WatchWave profile." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
 });
@@ -357,7 +361,7 @@ function OnboardingPage() {
         <div className="max-w-2xl mx-auto flex items-center justify-between px-4 sm:px-6 h-16">
           <span className="flex h-full shrink-0 items-center">
             <img
-              src="/ww-mark.svg"
+              src="/assets/icon-128.png"
               alt="WatchWave"
               width={40}
               height={40}

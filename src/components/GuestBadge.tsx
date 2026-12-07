@@ -23,7 +23,7 @@ export function GuestBadge() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label="Guest mode — learn more"
-        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-semibold hover:bg-amber-500/25 focus-visible:ring-2 focus-visible:ring-amber-300"
+        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/20 text-white/80 text-xs font-semibold hover:bg-white/15 hover:text-white focus-visible:ring-2 focus-visible:ring-white/40"
       >
         <UserRound size={12} strokeWidth={2.5} />
         <span className="tracking-wider">Guest</span>

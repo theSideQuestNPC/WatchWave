@@ -7,7 +7,13 @@ import { Row, makeRowFetcher, rowId, ROW_STALE_MS, type FetchPage } from "@/comp
 
 export const Route = createFileRoute("/movies")({
   component: Movies,
-  head: () => ({ meta: [{ title: "Movies — WatchWave" }] }),
+  head: () => ({ meta: [{ title: "Movies — WatchWave" },
+      { name: "description", content: "Discover movies and personalized movie recommendations on WatchWave." },
+      { property: "og:title", content: "Movies — WatchWave" },
+      { property: "og:description", content: "Discover movies and personalized movie recommendations on WatchWave." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ] }),
 });
 
 // ── Row data layer ─────────────────────────────────────────────────────────

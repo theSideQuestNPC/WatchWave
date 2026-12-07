@@ -13,7 +13,13 @@ import { useTitleModalActions } from "@/lib/titleModalContext";
 export const Route = createFileRoute("/title/$type/$id")({
   ssr: false,
   component: TitleDeepLink,
-  head: () => ({ meta: [{ title: "WatchWave" }] }),
+  head: () => ({ meta: [{ title: "Title details — WatchWave" },
+      { name: "description", content: "View title details, cast, ratings and watch options on WatchWave." },
+      { property: "og:title", content: "Title details — WatchWave" },
+      { property: "og:description", content: "View title details, cast, ratings and watch options on WatchWave." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ] }),
 });
 
 const KINDS = new Set(["movie", "tv", "anime"]);

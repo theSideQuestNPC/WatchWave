@@ -13,7 +13,13 @@ import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/notifications")({
   component: NotificationsPage,
-  head: () => ({ meta: [{ title: "Notifications — WatchWave" }] }),
+  head: () => ({ meta: [{ title: "Notifications — WatchWave" },
+      { name: "description", content: "See your WatchWave title updates and notifications." },
+      { property: "og:title", content: "Notifications — WatchWave" },
+      { property: "og:description", content: "See your WatchWave title updates and notifications." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ] }),
 });
 
 const NF_FONT = '"Inter Variable", system-ui, sans-serif';

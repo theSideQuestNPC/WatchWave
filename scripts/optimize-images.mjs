@@ -2,11 +2,11 @@
 // scripts/optimize-images.mjs
 // Generate right-sized WebP versions of the boot-splash logos.
 //
-// The source PNGs are exported at full canvas size (logo-1024.png is 326 KiB)
-// but the splash renders them at a few hundred px at most, so shipping the
-// full-size art costs ~480 KiB for no visible benefit. Targets below are 2x the
-// largest CSS clamp each logo is rendered at (see BootSplash.tsx) so they stay
-// crisp on large screens without the oversized payload.
+// Source PNGs are exported at full canvas size, but each logo is rendered at a
+// few hundred px at most, so shipping the full-size art costs hundreds of KiB
+// for no visible benefit. Targets below are 2x the largest CSS clamp each logo
+// is rendered at, so they stay crisp on large screens without the oversized
+// payload. The brand icons live in public/assets/.
 //
 // The outputs are committed to /public so the dev server always has them
 // (prebuild only runs on `npm run build`); the prebuild hook re-syncs them.
@@ -21,8 +21,7 @@ const PUBLIC = path.join(ROOT, "public");
 
 /** [source PNG, output WebP, target width in px] */
 const JOBS = [
-  ["logo-1024.png", "logo-640.webp", 640], // clamp(9rem, 40vw, 20rem) = 320px @2x
-  ["rift-logo.png", "rift-480.webp", 480], // clamp(7rem, 28vw, 15rem) = 240px @2x
+  ["logos/rift.png", "logos/rift-480.webp", 480], // clamp(7rem, 28vw, 15rem) = 240px @2x
 ];
 
 let sharp;

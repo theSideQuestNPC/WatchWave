@@ -65,9 +65,8 @@ export type LiveGuide = {
   generatedAt?: string;
 };
 
-const ZLIVE_BASE = process.env.NODE_ENV === "development" ? "/zlive-api" : "https://zlive.st";
-export const LIVE_EPG_URL = `${ZLIVE_BASE}/embed/epg.json`;
-export const LIVE_MANIFEST_URL = `${ZLIVE_BASE}/embed/manifest.json`;
+export const LIVE_EPG_URL = "/api/public/live-feed?feed=epg";
+export const LIVE_MANIFEST_URL = "/api/public/live-feed?feed=manifest";
 export const LIVE_EMBED_BASE = "https://zlive.st/embed";
 export const EPG_PW_API_BASE = "https://epg.pw/api/epg.json";
 
@@ -716,12 +715,22 @@ export function getStreamFreePlayableSources(sources: SourceVariant[] | undefine
 }
 
 export function getStreamFreeLiveSources(
-  stream: Pick<StreamFreeStream, "live_sources"> & Partial<Pick<StreamFreeStream, "sources">>,
+  stream: Pick<StreamFreeStream, "live_sources" | "sources" | "match_timestamp">,
 ) {
   const liveSources = stream.live_sources?.length
     ? stream.live_sources
     : stream.sources?.filter((source) => source.live);
-  return getStreamFreePlayableSources(liveSources);
+  if (liveSources?.length) return getStreamFreePlayableSources(liveSources);
+
+  // Fallback: if the stream has playable sources and its match time is within
+  // ±4 hours of now, treat it as live even when upstream doesn't flag live_sources.
+  const now = Date.now();
+  const matchTime = (stream.match_timestamp ?? 0) * 1000;
+  const inLiveWindow = Math.abs(matchTime - now) < 4 * 60 * 60 * 1000;
+  if (inLiveWindow) {
+    return getStreamFreePlayableSources(stream.sources);
+  }
+  return [];
 }
 
 export interface StreamFreeStreamsResponse {
@@ -731,8 +740,8 @@ export interface StreamFreeStreamsResponse {
 
 export interface StreamFreeSourcesResponse {
   stream_key: string;
-  sources: Array<{ quality: string; url: string }>;
-  live_sources?: Array<{ quality: string; url: string }> | null;
+  sources: SourceVariant[];
+  live_sources?: SourceVariant[] | null;
 }
 
 export interface StreamFreeCategoriesResponse {
@@ -748,7 +757,21 @@ export async function fetchStreamFreeStreams(category?: string): Promise<StreamF
   if (!Array.isArray(response.streams)) {
     throw new Error("StreamFree streams response is missing its streams list");
   }
-  return response.streams;
+  // The list endpoint no longer embeds playback sources; each stream's
+  // /sources entry carries them (plus the live flag), so fetch per key.
+  return Promise.all(
+    response.streams.map(async (stream) => {
+      try {
+        const detail = await fetchStreamFreeSources(stream.stream_key);
+        if (detail?.sources?.length) {
+          return { ...stream, sources: detail.sources, live_sources: detail.live_sources };
+        }
+      } catch {
+        // A missing detail leaves the stream without playable sources.
+      }
+      return { ...stream, sources: stream.sources ?? [] };
+    }),
+  );
 }
 
 export async function fetchStreamFreeStream(streamKey: string): Promise<StreamFreeStream | null> {
@@ -777,10 +800,54 @@ export async function fetchStreamFreeCategories(): Promise<string[]> {
 
 export const LIVE_GUIDE_STALE_TIME_MS = 15 * 60 * 1000;
 
+/**
+ * zlive answers 503 `{"error":"epg warming up"}` while it rebuilds its guide.
+ * Asking again before it is done only fills the console with failed requests,
+ * so a 503 parks the endpoint for ten minutes; the manifest and epg.pw still
+ * fill the grid in the meantime.
+ */
+const EPG_COOLDOWN_MS = 10 * 60 * 1000;
+const EPG_COOLDOWN_KEY = "zlive-epg-cooling-until";
+// zlive's EPG endpoint has been returning 503 ("epg warming up") consistently,
+// so start in cooldown to avoid a guaranteed failed request on first load; we
+// retry periodically and pick it up if it ever recovers. Persisted so reloads
+// do not re-trigger the 503 (and its console/network noise).
+function readEpgCoolingUntil(): number {
+  try {
+    if (typeof window === "undefined") return 0;
+    const raw = window.localStorage.getItem(EPG_COOLDOWN_KEY);
+    const value = raw ? Number(raw) : 0;
+    return Number.isFinite(value) ? value : 0;
+  } catch {
+    return 0;
+  }
+}
+function writeEpgCoolingUntil(value: number): void {
+  try {
+    if (typeof window === "undefined") return;
+    window.localStorage.setItem(EPG_COOLDOWN_KEY, String(value));
+  } catch {
+    // ignore storage failures (private mode, etc.)
+  }
+}
+let epgCoolingUntil = Math.max(readEpgCoolingUntil(), Date.now() + EPG_COOLDOWN_MS);
+writeEpgCoolingUntil(epgCoolingUntil);
+
 export async function fetchLiveGuide(): Promise<LiveGuide> {
+  const epg =
+    Date.now() < epgCoolingUntil
+      ? Promise.reject(new Error("live EPG endpoint is cooling down"))
+      : fetchJson<EpgPayload>(`${LIVE_EPG_URL}&full=1`).catch((error: unknown) => {
+          if (/\(503\)/.test((error as Error).message)) {
+            epgCoolingUntil = Date.now() + EPG_COOLDOWN_MS;
+            writeEpgCoolingUntil(epgCoolingUntil);
+          }
+          throw error;
+        });
+
   // The full endpoint returns every channel's schedule in a single request.
   const [epgResult, manifestResult] = await Promise.allSettled([
-    fetchJson<EpgPayload>(`${LIVE_EPG_URL}?full=1`),
+    epg,
     fetchJson<ManifestPayload>(LIVE_MANIFEST_URL),
   ]);
 
@@ -862,18 +929,21 @@ async function addEpgPwPrimary(channels: LiveChannel[], now: number): Promise<Li
 
           if (!response.ok) return;
 
-          const data = await response.json();
+          const data = (await response.json()) as {
+            epg_list?: { start_date: string; title: string; desc: string }[];
+          } | null;
 
-          if (data && data.epg_list && Array.isArray(data.epg_list)) {
-            const currentProg = data.epg_list.find((prog: any) => {
+          const list = data?.epg_list;
+          if (list && Array.isArray(list)) {
+            const currentProg = list.find((prog) => {
               const start = Date.parse(prog.start_date);
-              const nextProg = data.epg_list[data.epg_list.indexOf(prog) + 1];
+              const nextProg = list[list.indexOf(prog) + 1];
               const end = nextProg ? Date.parse(nextProg.start_date) : start + 2 * 60 * 60 * 1000;
               return now >= start && now < end;
             });
 
             if (currentProg) {
-              const nextProg = data.epg_list[data.epg_list.indexOf(currentProg) + 1];
+              const nextProg = list[list.indexOf(currentProg) + 1];
               const prog: EpgProgramme = {
                 title: currentProg.title || channel.name,
                 desc: currentProg.desc,

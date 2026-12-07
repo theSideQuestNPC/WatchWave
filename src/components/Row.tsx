@@ -470,6 +470,8 @@ export const Row = memo(function Row({
               select-none whitespace-nowrap
               opacity-0 -translate-x-2 pointer-events-none
               group-hover/row:opacity-100 group-hover/row:translate-x-0 group-hover/row:pointer-events-auto
+              focus-visible:opacity-100 focus-visible:translate-x-0 focus-visible:pointer-events-auto
+              [@media(pointer:coarse)]:opacity-100 [@media(pointer:coarse)]:translate-x-0 [@media(pointer:coarse)]:pointer-events-auto
               hover:text-white transition-all duration-300 ease-out
             "
               style={{

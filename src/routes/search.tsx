@@ -20,6 +20,7 @@ import {
   type Filters,
 } from "@/lib/searchFilters";
 import { useCardStyle } from "@/lib/cardStyle";
+import { useDisplayMode } from "@/lib/displayMode";
 
 export const Route = createFileRoute("/search")({
   validateSearch: (s: Record<string, unknown>) => ({ q: typeof s.q === "string" ? s.q : "" }),
@@ -277,10 +278,31 @@ function Search() {
   const filters = useDebounced(rawFilters, 200);
   const [mounted, setMounted] = useState(false);
   const { cardStyle } = useCardStyle();
+  const { resolved: displayMode } = useDisplayMode();
+  const tvMode = displayMode === "tv";
+  const [tvQuery, setTvQuery] = useState(q);
+  const lastTvUrlQ = useRef(q);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // TV mode has no navbar search input. Keep this page's box in sync with
+  // shared links and Back/Forward, and debounce remote-keyboard typing.
+  useEffect(() => {
+    if (!tvMode || q === lastTvUrlQ.current) return;
+    lastTvUrlQ.current = q;
+    setTvQuery(q);
+  }, [q, tvMode]);
+
+  useEffect(() => {
+    if (!tvMode || tvQuery === lastTvUrlQ.current) return;
+    const timeout = window.setTimeout(() => {
+      lastTvUrlQ.current = tvQuery;
+      void navigate({ to: "/search", search: { q: tvQuery }, replace: true });
+    }, 250);
+    return () => window.clearTimeout(timeout);
+  }, [navigate, tvMode, tvQuery]);
 
   // ── Paged search (movies/TV + anime) ─────────────────────────
   // Results accumulate page by page. The previous bucket stays on screen until
@@ -572,7 +594,9 @@ function Search() {
         </h1>
         <p style={{ color: "#bdbdbd", fontSize: "0.82rem", fontWeight: 500 }}>
           {!q
-            ? "Type in the search bar above to find movies, TV shows and anime."
+            ? tvMode
+              ? "Type in the search box to find movies, TV shows and anime."
+              : "Type in the search bar above to find movies, TV shows and anime."
             : isLoading
               ? "Searching across movies, TV shows and anime…"
               : `${filtered.length} title${filtered.length !== 1 ? "s" : ""} match your filters${
@@ -582,6 +606,38 @@ function Search() {
                 }`}
         </p>
       </div>
+
+      {tvMode && (
+        <form
+          className="mx-[14px] mb-8 flex max-w-4xl items-center gap-4 rounded-lg border border-border bg-card p-3 pl-5 focus-within:ring-4 focus-within:ring-ring"
+          onSubmit={(event) => {
+            event.preventDefault();
+            lastTvUrlQ.current = tvQuery;
+            void navigate({ to: "/search", search: { q: tvQuery }, replace: true });
+          }}
+        >
+          <SearchIcon className="shrink-0 text-muted-foreground" size={30} aria-hidden="true" />
+          <label htmlFor="tv-search-query" className="sr-only">
+            Search movies, TV shows and anime
+          </label>
+          <input
+            id="tv-search-query"
+            data-tv-focus-key="search-query"
+            type="search"
+            value={tvQuery}
+            onChange={(event) => setTvQuery(event.target.value)}
+            placeholder="Search movies, TV shows and anime"
+            autoComplete="off"
+            className="min-w-0 flex-1 bg-transparent text-2xl text-foreground outline-none placeholder:text-muted-foreground"
+          />
+          <button
+            type="submit"
+            className="rounded-md bg-primary px-7 py-3 text-xl font-bold text-primary-foreground"
+          >
+            Search
+          </button>
+        </form>
+      )}
 
       {/* ── Did you mean (spelling correction) ────────────── */}
       {q && !isLoading && correction && correction.toLowerCase() !== q.trim().toLowerCase() && (

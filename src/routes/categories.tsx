@@ -56,6 +56,10 @@ export const Route = createFileRoute("/categories")({
         content:
           "Browse WatchWave's genres, services, productions, nostalgia, franchises and awards.",
       },
+      { property: "og:title", content: "Categories — WatchWave" },
+      { property: "og:description", content: "Browse WatchWave's genres, services, productions, nostalgia, franchises and awards." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
 });

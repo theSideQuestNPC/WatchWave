@@ -28,6 +28,7 @@ const Analytics = lazy(() =>
   import("@vercel/analytics/react").then((m) => ({ default: m.Analytics })),
 );
 import { notify } from "@/lib/notify";
+import { installAndroidTopFallback } from "@/lib/safeAreaFallback";
 import { isPermissionDenied } from "@/lib/errors";
 const SignInPrompt = lazy(() =>
   import("@/components/SignInPrompt").then((m) => ({ default: m.SignInPrompt })),
@@ -67,6 +68,24 @@ function tvFocusIdentity(element: HTMLElement): string | null {
   if (element.getAttribute("href")) return `href:${element.getAttribute("href")}`;
   if (element.getAttribute("aria-label")) return `label:${element.getAttribute("aria-label")}`;
   return null;
+}
+
+/**
+ * Vercel's script posts to `/_vercel/insights/view`, which only exists on a
+ * Vercel deployment; rendering it on a local build logs a 404 on every load.
+ */
+function VercelAnalytics() {
+  const [enabled, setEnabled] = useState(false);
+  useEffect(() => {
+    // The app is hosted on Cloud, not Vercel. Only opt in on a Vercel host.
+    setEnabled(import.meta.env.PROD && window.location.hostname.endsWith(".vercel.app"));
+  }, []);
+  if (!enabled) return null;
+  return (
+    <Suspense fallback={null}>
+      <Analytics />
+    </Suspense>
+  );
 }
 
 function TitleModalMount() {
@@ -146,7 +165,7 @@ export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: "WatchWave — Home" },
       {
         name: "description",
@@ -194,8 +213,10 @@ export const Route = createRootRoute({
     links: [
       { rel: "preload", href: appCss, as: "style" },
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", type: "image/svg+xml", href: "/ww-mark.svg" },
-      { rel: "icon", type: "image/png", href: "/favicon.png" },
+      { rel: "icon", href: "/assets/icon.ico", sizes: "any" },
+      { rel: "icon", type: "image/png", sizes: "32x32", href: "/assets/icon-32.png" },
+      { rel: "icon", type: "image/png", sizes: "192x192", href: "/assets/icon-192.png" },
+      { rel: "apple-touch-icon", sizes: "180x180", href: "/assets/icon-180.png" },
       { rel: "preconnect", href: "https://image.tmdb.org" },
       { rel: "dns-prefetch", href: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev" },
       { rel: "dns-prefetch", href: "https://vidbolt.pro" },
@@ -227,17 +248,25 @@ function RootShell({ children }: { children: React.ReactNode }) {
 const PUBLIC_PATHS = new Set(["/privacy", "/terms", "/disclaimer", "/faq", "/reset-password"]);
 
 type GateDecision =
-  "allow" | "wait" | "home-skeleton" | "auth" | "to-auth" | "to-profiles" | "to-onboarding";
+  | "allow"
+  | "wait"
+  | "home-skeleton"
+  | "auth"
+  | "auth-error"
+  | "to-auth"
+  | "to-profiles"
+  | "to-onboarding";
 
 function useGateDecision(path: string): GateDecision {
   const profile = useActiveProfile();
-  const { user, loading } = useAuth();
+  const { user, loading, startupError } = useAuth();
   const routerLoading = useRouterState({ select: (state) => state.isLoading });
   const [hydrating, setHydrating] = useState(() => isHydrating());
   const [clientReady, setClientReady] = useState(false);
 
   useEffect(() => {
     setClientReady(true);
+    installAndroidTopFallback();
   }, []);
 
   useEffect(() => {
@@ -253,6 +282,7 @@ function useGateDecision(path: string): GateDecision {
 
   if (path === "/auth" || path.startsWith("/signup/") || PUBLIC_PATHS.has(path)) return "allow";
   if (!clientReady) return "home-skeleton";
+  if (startupError) return "auth-error";
   if (routerLoading && !hasPickedProfileInRuntime()) return "home-skeleton";
 
   if (path === "/profiles" || path === "/onboarding") {
@@ -338,7 +368,7 @@ function ProfilePickerSkeleton() {
         <div className="flex h-full w-full max-w-6xl flex-col md:max-w-[560px] md:justify-self-start md:pl-[7vw]">
           <div className="mb-2 shrink-0 pl-9 md:pl-1">
             <img
-              src="/wlogonobg.png"
+              src="/assets/wlogonobg.png"
               alt="WATCHWAVE"
               className="watchwave-wordmark-image profile-picker-wordmark"
             />
@@ -360,6 +390,36 @@ function ProfilePickerSkeleton() {
           </div>
         </div>
       </div>
+    </main>
+  );
+}
+
+function AuthStartupError() {
+  const { retryStartup } = useAuth();
+  return (
+    <main className="grid min-h-screen place-items-center bg-black px-6 text-white">
+      <section role="alert" className="w-full max-w-md text-center">
+        <h1 className="text-2xl font-bold">Couldn't verify your sign-in</h1>
+        <p className="mt-3 text-sm leading-6 text-white/65">
+          Your saved sign-in wasn't cleared. Retry the check, or open the sign-in page if you want
+          to use another account.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <button
+            type="button"
+            onClick={retryStartup}
+            className="rounded-lg bg-white px-5 py-2.5 font-semibold text-black transition-colors hover:bg-white/85"
+          >
+            Retry
+          </button>
+          <Link
+            to="/auth"
+            className="rounded-lg border border-white/20 px-5 py-2.5 font-semibold text-white transition-colors hover:bg-white/10"
+          >
+            Sign in
+          </Link>
+        </div>
+      </section>
     </main>
   );
 }
@@ -499,6 +559,7 @@ function RootChrome() {
 
   const bare =
     decision === "auth" ||
+    decision === "auth-error" ||
     decision === "to-auth" ||
     decision === "wait" ||
     decision === "home-skeleton" ||
@@ -524,18 +585,20 @@ function RootChrome() {
         </Suspense>
       )}
       {decision === "auth" && (
-        <main className="min-h-screen">
+        <main data-mobile-safe-page="" className="min-h-screen">
           <Suspense fallback={null}>
             <LazyAuthPage />
           </Suspense>
         </main>
       )}
+      {decision === "auth-error" && <AuthStartupError />}
 
       {decision === "allow" && (
         <>
           {!bare && (displayMode === "tv" ? <TvSidebar /> : <Navbar />)}
           <main
             data-tv-content=""
+            data-mobile-safe-page={displayMode !== "tv" && !path.startsWith("/title/") ? "" : undefined}
             className={`min-h-screen pb-[104px] ${
               navigationStyle === "dock" ? "lg:pb-[104px]" : "lg:pb-0"
             }`}
@@ -565,9 +628,7 @@ function RootChrome() {
       )}
 
       <Toaster theme="dark" position="bottom-right" richColors closeButton />
-      <Suspense fallback={null}>
-        <Analytics />
-      </Suspense>
+      <VercelAnalytics />
     </>
   );
 }
