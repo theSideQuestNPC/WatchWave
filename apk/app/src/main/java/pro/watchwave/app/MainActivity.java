@@ -25,7 +25,9 @@ import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
 import android.webkit.JavascriptInterface;
 import android.webkit.URLUtil;
+import android.webkit.WebBackForwardList;
 import android.webkit.WebChromeClient;
+import android.webkit.WebHistoryItem;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -38,13 +40,9 @@ import android.util.Rational;
 
 public final class MainActivity extends Activity {
     private static final String HOME_URL = "https://watchwave.pro/";
-    /**
-     * The site's own ambient brown (DEFAULT_CHROME_AMBIENT). Painted on the window so the launch
-     * and every rotation show the app's colour instead of a black flash behind the transparent
-     * system bars.
-     */
-    private static final int PAGE_BACKGROUND = 0xFF54272B;
-    private static final float STATUS_BAR_FALLBACK_CSS_PX = 28f;
+    private static final int PAGE_BACKGROUND = 0xFF000000;
+    private static final float STATUS_BAR_CLEARANCE_REDUCTION_CSS_PX = 5f;
+    private static final float STATUS_BAR_FALLBACK_CSS_PX = 23f;
     /** Content is laid out behind both bars; nothing is pushed away from the screen edges. */
     private static final int EDGE_TO_EDGE_FLAGS = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
             | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
@@ -52,6 +50,7 @@ public final class MainActivity extends Activity {
     private FrameLayout root;
     private WebView webView;
     private ProgressBar progressBar;
+    private View loadingCover;
     private View fullscreenView;
     private View errorView;
     private ConnectivityManager.NetworkCallback networkCallback;
@@ -66,6 +65,7 @@ public final class MainActivity extends Activity {
     private int safeLeftPx;
     private int safeRightPx;
     private boolean insetsInjected;
+    private boolean backNavigationPending;
     private float downX;
     private float downY;
 
@@ -80,7 +80,7 @@ public final class MainActivity extends Activity {
             + "document.documentElement.classList.add('android-app');"
             + "var sid='watchwave-android-safe-area';"
             + "if(!document.getElementById(sid)){var st=document.createElement('style');st.id=sid;"
-            + "st.textContent='html.android-app header.wwave-header{box-sizing:content-box;padding-top:var(--safe-top,28px)!important}html.android-app [data-mobile-safe-page]{padding-top:var(--safe-top,28px)!important}html.android-app [data-mobile-safe-page] .profile-picker-viewport{height:calc(100dvh - var(--safe-top,28px))!important}html.android-app [aria-labelledby=settings-title]{padding-top:var(--safe-top,28px)!important}';"
+            + "st.textContent='html.android-app header.wwave-header{box-sizing:content-box;padding-top:var(--safe-top,23px)!important}html.android-app [data-mobile-safe-page]{padding-top:var(--safe-top,23px)!important}html.android-app [data-mobile-safe-page] .profile-picker-viewport{height:calc(100dvh - var(--safe-top,23px))!important}html.android-app [aria-labelledby=settings-title]{padding-top:var(--safe-top,23px)!important}';"
             + "(document.head||document.documentElement).appendChild(st);}"
             + "if(window.__watchwaveNativeHooks)return;window.__watchwaveNativeHooks=true;"
             + "var sync=function(e){try{var x=e&&e.target;if(x&&(x.tagName==='VIDEO'||x.tagName==='AUDIO'))Android.setMediaState(!x.paused&&!x.ended,x.tagName==='VIDEO');}catch(err){}};"
@@ -107,9 +107,10 @@ public final class MainActivity extends Activity {
                 return super.dispatchTouchEvent(event);
             }
         };
-        // Only shows before the page paints; the WebView covers it everywhere else.
+        // Keep the edge-to-edge launch surface dark until the page paints.
         root.setBackgroundColor(PAGE_BACKGROUND);
         webView = new WebView(this);
+        webView.setBackgroundColor(Color.BLACK);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -139,6 +140,8 @@ public final class MainActivity extends Activity {
                 mediaPlaying = true;
                 startMediaService();
                 webView.setVisibility(View.INVISIBLE);
+                if (progressBar != null) progressBar.setVisibility(View.GONE);
+                if (loadingCover != null) loadingCover.setVisibility(View.GONE);
                 root.addView(view, new FrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
                 view.bringToFront();
@@ -154,12 +157,7 @@ public final class MainActivity extends Activity {
             @Override
             public void onProgressChanged(WebView view, int newProgress) {
                 if (progressBar == null) return;
-                if (newProgress >= 100) {
-                    progressBar.setVisibility(View.GONE);
-                } else {
-                    progressBar.setVisibility(View.VISIBLE);
-                    progressBar.setProgress(newProgress);
-                }
+                progressBar.setVisibility(newProgress >= 100 ? View.GONE : View.VISIBLE);
             }
         });
         webView.setWebViewClient(new WebViewClient() {
@@ -182,14 +180,15 @@ public final class MainActivity extends Activity {
             @Override
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 hideLoadError();
+                if (loadingCover != null) loadingCover.setVisibility(View.VISIBLE);
                 if (progressBar != null) {
-                    progressBar.setProgress(0);
                     progressBar.setVisibility(View.VISIBLE);
                 }
             }
 
             @Override
             public void onPageFinished(WebView view, String url) {
+                if (loadingCover != null) loadingCover.setVisibility(View.GONE);
                 if (progressBar != null) progressBar.setVisibility(View.GONE);
                 view.evaluateJavascript(INJECT_PAGE_SCRIPT, null);
                 injectSafeInsets();
@@ -204,9 +203,16 @@ public final class MainActivity extends Activity {
         });
         root.addView(webView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        loadingCover = new View(this);
+        loadingCover.setBackgroundColor(Color.BLACK);
+        root.addView(loadingCover, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         progressBar = createProgressBar();
-        root.addView(progressBar, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(3)));
+        FrameLayout.LayoutParams progressParams = new FrameLayout.LayoutParams(
+                dp(28), dp(28), Gravity.RIGHT | Gravity.BOTTOM);
+        progressParams.rightMargin = dp(16);
+        progressParams.bottomMargin = dp(16) + safeBottomPx;
+        root.addView(progressBar, progressParams);
         setContentView(root);
         installInsetListener();
         registerNetworkMonitor();
@@ -225,8 +231,8 @@ public final class MainActivity extends Activity {
 
     /**
      * True edge-to-edge: the window is laid out behind both system bars, the bars are fully
-     * transparent so the page shows through them, and the window itself carries the app's brown
-     * so launch and rotation never flash black.
+     * transparent so the page shows through them, and the window stays black until the WebView
+     * has finished loading the page.
      */
     private void enableEdgeToEdge() {
         Window window = getWindow();
@@ -363,7 +369,9 @@ public final class MainActivity extends Activity {
         float density = getResources().getDisplayMetrics().density;
         if (density <= 0f) density = 1f;
         float safeTopCssPx = barsHidden ? 0f
-                : safeTopPx > 0 ? safeTopPx / density : STATUS_BAR_FALLBACK_CSS_PX;
+                : safeTopPx > 0
+                        ? Math.max(0f, safeTopPx / density - STATUS_BAR_CLEARANCE_REDUCTION_CSS_PX)
+                        : STATUS_BAR_FALLBACK_CSS_PX;
         String js = "(function(){var r=document.documentElement;if(!r)return;"
                 + "r.classList.add('android-app');"
                 + "var s=r.style;"
@@ -380,24 +388,27 @@ public final class MainActivity extends Activity {
         return String.format(java.util.Locale.US, "%.2fpx", Math.max(0f, value));
     }
 
-    /** Keeps the thin loading bar clear of the status bar now that it draws behind it. */
+    /** Keeps the loading spinner above the bottom system inset. */
     private void offsetProgressBar() {
         if (progressBar == null) return;
         ViewGroup.LayoutParams params = progressBar.getLayoutParams();
         if (params instanceof FrameLayout.LayoutParams) {
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) params;
-            if (lp.topMargin != safeTopPx) {
-                lp.topMargin = safeTopPx;
+            int bottomMargin = dp(16) + safeBottomPx;
+            if (lp.bottomMargin != bottomMargin) {
+                lp.bottomMargin = bottomMargin;
                 progressBar.setLayoutParams(lp);
             }
         }
     }
 
     private ProgressBar createProgressBar() {
-        ProgressBar bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        bar.setMax(100);
-        bar.setProgressDrawable(createProgressDrawable());
-        bar.setVisibility(View.GONE);
+        ProgressBar bar = new ProgressBar(this, null, android.R.attr.progressBarStyleSmall);
+        bar.setIndeterminate(true);
+        bar.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(
+                Color.rgb(230, 230, 235)));
+        bar.setContentDescription("Loading WatchWave");
+        bar.setVisibility(View.VISIBLE);
         return bar;
     }
 
@@ -551,20 +562,6 @@ public final class MainActivity extends Activity {
         }
     }
 
-    private android.graphics.drawable.Drawable createProgressDrawable() {
-        GradientDrawable track = new GradientDrawable();
-        track.setColor(Color.rgb(26, 26, 30));
-        GradientDrawable fill = new GradientDrawable();
-        fill.setColor(Color.rgb(236, 8, 8));
-        android.graphics.drawable.LayerDrawable layers = new android.graphics.drawable.LayerDrawable(
-                new android.graphics.drawable.Drawable[]{track, fill});
-        layers.setLayerHeight(0, dp(3));
-        layers.setLayerHeight(1, dp(3));
-        layers.setId(0, android.R.id.background);
-        layers.setId(1, android.R.id.progress);
-        return layers;
-    }
-
     private void enqueueDownload(String url, String userAgent, String contentDisposition, String mimeType) {
         try {
             DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
@@ -591,9 +588,8 @@ public final class MainActivity extends Activity {
         if (fullscreenView != null || webView == null) return;
         float dx = upX - downX;
         float dy = upY - downY;
-        if (downX < dp(24) && dx > dp(72) && Math.abs(dx) > Math.abs(dy) * 1.3f
-                && webView.canGoBack()) {
-            webView.goBack();
+        if (downX < dp(24) && dx > dp(72) && Math.abs(dx) > Math.abs(dy) * 1.3f) {
+            handleWebViewBack();
         } else if (downY < dp(120) && dy > dp(96) && Math.abs(dy) > Math.abs(dx) * 1.4f) {
             // WebView.getScrollY() is always 0 for a web page (the content
             // scrolls inside the document, not the view), so ask the page.
@@ -722,20 +718,60 @@ public final class MainActivity extends Activity {
     /**
      * Consumes one back press.
      *
-     * @return true when the press was handled inside the app (fullscreen video or WebView
-     *         history); false when the WebView is at its first page and the platform should
-     *         take over.
+     * @return true when the press was handled or queued for WebView handling.
      */
     private boolean handleWebViewBack() {
         if (fullscreenView != null) {
             exitFullscreen();
             return true;
         }
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
-            return true;
+        if (webView == null) return false;
+        if (backNavigationPending) return true;
+        backNavigationPending = true;
+        webView.evaluateJavascript(
+                "(function(){var e=new CustomEvent('watchwave:android-back',{cancelable:true});"
+                        + "return !window.dispatchEvent(e);})()",
+                handled -> {
+                    backNavigationPending = false;
+                    if (!"true".equals(handled)) goBackOrFinish();
+                });
+        return true;
+    }
+
+    private void goBackOrFinish() {
+        if (webView == null) {
+            finish();
+            return;
         }
-        return false;
+        WebBackForwardList history = webView.copyBackForwardList();
+        int currentIndex = history.getCurrentIndex();
+        for (int steps = 1; currentIndex - steps >= 0; steps++) {
+            WebHistoryItem item = history.getItemAtIndex(currentIndex - steps);
+            if (isProfilePickerUrl(item.getUrl())) continue;
+            webView.goBackOrForward(-steps);
+            return;
+        }
+        if (isHomeUrl(webView.getUrl())) {
+            finish();
+        } else {
+            webView.evaluateJavascript(
+                    "window.location.replace('" + HOME_URL + "')", null);
+        }
+    }
+
+    private boolean isProfilePickerUrl(String url) {
+        if (url == null) return false;
+        Uri uri = Uri.parse(url);
+        String path = uri.getPath();
+        return "/profiles".equals(path) || "/profiles/".equals(path);
+    }
+
+    private boolean isHomeUrl(String url) {
+        if (url == null) return false;
+        Uri uri = Uri.parse(url);
+        String path = uri.getPath();
+        return "watchwave.pro".equalsIgnoreCase(uri.getHost())
+                && (path == null || path.isEmpty() || "/".equals(path));
     }
 
     @Override

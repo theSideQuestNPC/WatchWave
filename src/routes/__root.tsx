@@ -39,7 +39,11 @@ const installGlobalErrorTracking = () =>
   import("@/lib/errorTracking").then((m) => m.installGlobalErrorTracking());
 const installAdGuard = () => import("@/lib/adGuard").then((m) => m.installAdGuard());
 import { TopProgressBar } from "@/components/TopProgressBar";
-import { TitleModalProvider, useTitleModalState } from "@/lib/titleModalContext";
+import {
+  TitleModalProvider,
+  useTitleModalActions,
+  useTitleModalState,
+} from "@/lib/titleModalContext";
 import { TitleModal } from "@/components/TitleModal";
 import { ContinuousAmbient, ContinuousAmbientScope } from "@/components/ContinuousAmbient";
 import { ContextActions } from "@/components/ContextActions";
@@ -427,6 +431,8 @@ function AuthStartupError() {
 function RootChrome() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
+  const { close: closeTitleModal } = useTitleModalActions();
+  const { active: titleModal } = useTitleModalState();
   const { resolved: displayMode, navigationStyle } = useDisplayMode();
   const { user } = useAuth();
   const LEGAL =
@@ -488,6 +494,53 @@ function RootChrome() {
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    const onAndroidBack = (event: Event) => {
+      if (event.defaultPrevented) return;
+      if (titleModal) {
+        event.preventDefault();
+        closeTitleModal();
+        return;
+      }
+
+      const dialogs = Array.from(
+        document.querySelectorAll<HTMLElement>('[role="dialog"][aria-modal="true"]'),
+      ).filter((element) => {
+        const style = window.getComputedStyle(element);
+        return (
+          style.display !== "none" &&
+          style.visibility !== "hidden" &&
+          element.getClientRects().length > 0
+        );
+      });
+      const dialog = dialogs
+        .sort(
+          (a, b) =>
+            Number.parseInt(window.getComputedStyle(a).zIndex || "0", 10) -
+            Number.parseInt(window.getComputedStyle(b).zIndex || "0", 10),
+        )
+        .at(-1);
+      if (!dialog) return;
+
+      event.preventDefault();
+      const active = document.activeElement;
+      const target = active instanceof HTMLElement && dialog.contains(active) ? active : dialog;
+      const escape = new KeyboardEvent("keydown", {
+        key: "Escape",
+        bubbles: true,
+        cancelable: true,
+      });
+      target.dispatchEvent(escape);
+      if (!escape.defaultPrevented) {
+        dialog.querySelector<HTMLElement>(
+          'button[aria-label*="Close" i], button[aria-label*="Cancel" i]',
+        )?.click();
+      }
+    };
+    window.addEventListener("watchwave:android-back", onAndroidBack);
+    return () => window.removeEventListener("watchwave:android-back", onAndroidBack);
+  }, [closeTitleModal, titleModal]);
 
   useEffect(() => {
     if (path === "/" || path === "/profile") setHasVisitedHome(true);
