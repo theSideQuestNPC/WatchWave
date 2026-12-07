@@ -1,0 +1,49 @@
+appId: pro.watchwave.desktop
+productName: WatchWave
+copyright: Copyright © WatchWave
+asar: true
+
+directories:
+  output: dist
+  buildResources: build
+
+files:
+  - dist-electron/**
+  - build/icon.png
+  - package.json
+
+win:
+  target: nsis
+  icon: build/icon.png
+  # Must match the website's download link
+  # (AppDownloadModal → releases/.../WatchWave_Setup.exe), otherwise the
+  # "Download our apps" button 404s after a release upload.
+  artifactName: "WatchWave_Setup.${ext}"
+
+# Keep appId/productName fixed: NSIS derives the upgrade GUID from them, so the
+# downloaded Setup always replaces the previous install instead of adding a
+# second WatchWave to Apps & features. A fixed install directory (no "choose
+# folder" step) is what keeps upgrades on the same path.
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: WatchWave
+  uninstallDisplayName: WatchWave
+  deleteAppDataOnUninstall: false
+  runAfterFinish: true
+  include: build/installer.nsh
+
+mac:
+  target: dmg
+  icon: build/icon.png
+  category: public.app-category.entertainment
+  artifactName: "${productName}-${version}-mac.${ext}"
+
+linux:
+  target: AppImage
+  icon: build/icon.png
+  category: AudioVideo
+  artifactName: "${productName}-${version}-linux.${ext}"

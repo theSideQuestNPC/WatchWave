@@ -215,14 +215,14 @@ function syncCloud(collections: UserCollection[], removedIds: string[] = []) {
         profile_id: profileId,
         list: "collections",
         doc_id: collection.id,
-        data: { ...collection, sortOrder } as unknown as Json,
+        data: { ...collection, sortOrder } as unknown as NonNullable<Json>,
       }));
       const deletionTombstones = removedIds.map((id) => ({
         user_id: userId,
         profile_id: profileId,
         list: "collections",
         doc_id: `deleted:${id}`,
-        data: { deleted: true, collectionId: id, deletedAt: Date.now() } as unknown as Json,
+        data: { deleted: true, collectionId: id, deletedAt: Date.now() } as unknown as NonNullable<Json>,
       }));
       upserts.push(...deletionTombstones);
       if (upserts.length) {

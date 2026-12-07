@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { SportsMatches } from "@/components/live/SportsMatches";
+import { DEFAULT_CHROME_AMBIENT } from "@/lib/continuousAmbient";
 
 export const Route = createFileRoute("/sports")({
   component: SportsPage,
@@ -12,6 +13,10 @@ export const Route = createFileRoute("/sports")({
         name: "description",
         content: "Browse live sports streams and upcoming matches on WatchWave.",
       },
+      { property: "og:title", content: "Live Sports — WatchWave" },
+      { property: "og:description", content: "Browse live sports streams and upcoming matches on WatchWave." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
 });
@@ -25,7 +30,10 @@ function SportsPage() {
   }, []);
 
   return (
-    <main className="ww-page-enter min-h-screen bg-[#1e1e22] pt-[88px] text-white md:pt-[76px]">
+    <main
+      className="ww-page-enter min-h-screen pt-[88px] text-white md:pt-[76px]"
+      style={{ backgroundColor: DEFAULT_CHROME_AMBIENT }}
+    >
       <SportsMatches now={now} />
     </main>
   );

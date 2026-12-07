@@ -3,7 +3,13 @@ import { useEffect } from "react";
 import { useAuth } from "@/lib/authContext";
 
 export const Route = createFileRoute("/dashboard")({
-  head: () => ({ meta: [{ title: "Dashboard — WatchWave" }] }),
+  head: () => ({ meta: [{ title: "Dashboard — WatchWave" },
+      { name: "description", content: "View your WatchWave account overview." },
+      { property: "og:title", content: "Dashboard — WatchWave" },
+      { property: "og:description", content: "View your WatchWave account overview." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ] }),
   component: Dashboard,
 });
 

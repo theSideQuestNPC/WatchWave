@@ -18,7 +18,13 @@ export const Route = createFileRoute("/collections")({
     collection: typeof search.collection === "string" ? search.collection : undefined,
   }),
   component: CollectionsPage,
-  head: () => ({ meta: [{ title: "Collections — WatchWave" }] }),
+  head: () => ({ meta: [{ title: "Collections — WatchWave" },
+      { name: "description", content: "Organize your favourite WatchWave titles into collections." },
+      { property: "og:title", content: "Collections — WatchWave" },
+      { property: "og:description", content: "Organize your favourite WatchWave titles into collections." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ] }),
 });
 
 function itemAsMedia(item: {

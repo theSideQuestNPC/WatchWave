@@ -213,6 +213,10 @@ const POPOUT_SCALE = 1.25;
 const HOVER_DEBOUNCE_MS = 50; // short settle so a fast sweep doesn't open every card
 const HOVER_PANEL_WIDTH = 400;
 const HOVER_PANEL_GAP = 1;
+// Height of the ambient progress strip under the artwork (pt-[11px] + 3px bar +
+// pb-1). The strip stays mounted so the row never changes height; the hover
+// panel subtracts this so it still meets the artwork's bottom edge.
+const PROGRESS_STRIP_PX = 18;
 const NF_FONT = '"League Spartan Variable", "Inter Variable", system-ui, sans-serif';
 
 // Hover-engine tuning
@@ -504,8 +508,6 @@ export const MediaCard = memo(function MediaCard({
   // Anime items carry type "tv"/"movie" plus an isAnime flag after the TMDB
   // migration, so the badge has to come from the flag rather than the type.
   const itemIsAnime = item.isAnime ?? item.type === "anime";
-  const mediaTypeTag = tag ?? (itemIsAnime ? "ANIME" : item.type === "movie" ? "MOVIE" : "TV");
-
   const isEpisodic = item.type === "tv" || item.type === "anime" || itemIsAnime;
   const isTvCard = item.type === "tv";
   const titleState = useTitleState(item.type, item.id);
@@ -1046,7 +1048,10 @@ export const MediaCard = memo(function MediaCard({
         // Ranked numerals sit behind the art (z0); keep idle cards at z1 so
         // neighbors can softly cover the digit. Hover still lifts above all.
         zIndex: isHovered ? 50 : 1,
-        transformOrigin: transformOrigin,
+        // For ranked cards, keep transformOrigin stable ("center center") to prevent
+        // the card from shifting up/down on hover when transformOrigin changes.
+        // For non-ranked cards, use the dynamic transformOrigin for proper panel alignment.
+        transformOrigin: isRanked ? "center center" : transformOrigin,
         // Idle cards stay untransformed so the rank glyph isn't clipped by a
         // transformed containing block inside the row's overflow-x scroller.
         transform: isHovered ? `scale(${POPOUT_SCALE})` : "none",
@@ -1198,7 +1203,7 @@ export const MediaCard = memo(function MediaCard({
             style={{ fontFamily: NF_FONT }}
           >
             <span
-              className={`whitespace-nowrap ${roundedStatusTag ? "rounded-tl-md" : ""} font-bold text-[0.7rem] md:text-[0.8rem] leading-none px-2 md:px-2.5 py-[3px] ${
+              className={`whitespace-nowrap ${roundedStatusTag ? "rounded-tl-md" : ""} font-bold text-[0.3rem] md:text-[0.35rem] leading-none px-1 md:px-1.5 py-[1px] ${
                 tag === "COMING SOON"
                   ? "bg-black text-white"
                   : tag === "UNRELEASED"
@@ -1214,7 +1219,7 @@ export const MediaCard = memo(function MediaCard({
               {formatBadgeLabel(tag)}
             </span>
             <span
-              className={`whitespace-nowrap ${roundedStatusTag ? "rounded-tr-md" : ""} font-bold text-[0.7rem] md:text-[0.8rem] leading-none px-2 md:px-2.5 py-[3px] bg-white text-black`}
+              className={`whitespace-nowrap ${roundedStatusTag ? "rounded-tr-md" : ""} font-bold text-[0.3rem] md:text-[0.35rem] leading-none px-1 md:px-1.5 py-[1px] bg-white text-black`}
               style={{
                 textRendering: "optimizeLegibility",
                 WebkitFontSmoothing: "antialiased",
@@ -1223,34 +1228,6 @@ export const MediaCard = memo(function MediaCard({
             >
               {tag === "COMING SOON" || tag === "UNRELEASED" ? "Soon" : "Watch"}
             </span>
-          </div>
-        )}
-
-        {/* Title overlay (logo if one exists, else text). Skipped when the art
-            already has the title: a titled TMDB backdrop or a hand-picked override. */}
-        {!usePortrait && (!enBackdropUrl || imageFailed) && !overrideUrl && (
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent pt-10 px-3 pb-3 pointer-events-none">
-            {logoUrl ? (
-              <img
-                src={logoUrl}
-                alt={item.title}
-                loading="lazy"
-                draggable={false}
-                className="max-h-12 md:max-h-16 max-w-[80%] object-contain object-left drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]"
-              />
-            ) : (
-              <p
-                className="line-clamp-2 text-white text-lg md:text-2xl leading-[0.95]"
-                style={{
-                  fontFamily: NF_FONT,
-                  fontWeight: 700,
-                  textShadow: "0 2px 8px rgba(0,0,0,0.9), 0 1px 3px rgba(0,0,0,0.8)",
-                  letterSpacing: "0.01em",
-                }}
-              >
-                {item.title}
-              </p>
-            )}
           </div>
         )}
 
@@ -1265,7 +1242,7 @@ export const MediaCard = memo(function MediaCard({
               }}
               data-tv-action="continue-remove"
               aria-label="Remove from Continue Watching"
-              className="absolute top-2 right-2 z-10 grid place-items-center w-7 h-7 shrink-0 aspect-square rounded-full bg-black/70 hover:bg-black text-white border border-white/25 hover:border-white opacity-0 group-hover:opacity-100 transition"
+              className="absolute top-2 right-2 z-10 grid place-items-center w-7 h-7 shrink-0 aspect-square rounded-full bg-black/70 hover:bg-black text-white border border-white/25 hover:border-white opacity-0 group-hover:opacity-100 transition-colors duration-200"
             >
               <X size={14} strokeWidth={3} />
             </button>
@@ -1279,8 +1256,18 @@ export const MediaCard = memo(function MediaCard({
         )}
       </div>
 
-      {hasContinueProgress && !isHovered && (
-        <div className="flex w-full flex-col items-center pt-[11px] pb-1 pointer-events-none">
+      {/* Keep this strip MOUNTED while hovered (just invisible): unmounting it
+          shortened the whole row by its height and made the shelves below jump
+          up by ~18px whenever a card with progress was hovered. Its height is
+          PROGRESS_STRIP_PX, which the hover panel subtracts (below) so the
+          invisible band never shows up as a gap above the panel. */}
+      {hasContinueProgress && (
+        <div
+          aria-hidden={isHovered || undefined}
+          className={`flex w-full flex-col items-center pt-[11px] pb-1 pointer-events-none transition-opacity duration-150 ${
+            isHovered ? "opacity-0" : "opacity-100"
+          }`}
+        >
           <div
             className="h-[3px] w-[82%] overflow-hidden rounded-full bg-white/30"
             aria-label={`Playback progress ${Math.round(progressPct)} percent`}
@@ -1305,7 +1292,9 @@ export const MediaCard = memo(function MediaCard({
           data-tv-card-panel=""
           style={{
             position: "absolute",
-            top: sideHover ? 0 : "100%",
+            // Sit right under the artwork, not under the card box: the invisible
+            // progress strip below the art is still in flow, so subtract it.
+            top: sideHover ? 0 : `calc(100% - ${hasContinueProgress ? PROGRESS_STRIP_PX : 0}px)`,
             left: sideHover
               ? hoverSide === "right"
                 ? "100%"
@@ -1556,7 +1545,7 @@ export const MediaCard = memo(function MediaCard({
           {!continueMode && (
             <div className="flex items-center gap-0.5 text-xs font-semibold text-white">
               <img
-                src="/ww-mark.svg"
+                src="/assets/icon-64.png"
                 alt="WatchWave"
                 width={32}
                 height={32}
@@ -1575,11 +1564,8 @@ export const MediaCard = memo(function MediaCard({
           )}
 
           <div className="flex items-center gap-1.5 whitespace-nowrap text-[0.68rem] font-bold text-white">
-            <span className="rounded-[2px] bg-white px-1.5 py-0.5 text-[0.58rem] font-black leading-none text-black">
-              {mediaTypeTag}
-            </span>
             {item.certification && (
-              <span className="rounded-[2px] bg-[#4a4a4a] px-1.5 py-0.5 text-[0.62rem] font-black leading-none text-white">
+              <span className="rounded-[2px] bg-[#4a4a4a] px-0.5 py-0 text-[6px] font-black leading-none text-white">
                 {item.certification}
               </span>
             )}

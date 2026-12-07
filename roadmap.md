@@ -1,0 +1,10 @@
+# Cleanup and privacy review
+- [x] Harden backup validation, account isolation and replace-import safety; 15 tests plus signed-in Replace/Export and failed-transaction checks pass.
+- [x] Fix the reported analytics hydration mismatch; route live-feed reads through a fixed-origin endpoint. External feed currently returns 404; restoration depends on the provider.
+- [x] Remove two proven orphan modules; preserve all image/icon assets and packaging tools.
+- [x] Check owner-only database policies and privileged-function boundaries; remove anonymous grants and user grants on integration tables; blank credential examples. Hosted runtime environment remains platform-managed.
+- [ ] Full security certification and provider credential rotation are not completed: historical provider keys require replacement by their issuer; broader auditing exceeds this bounded pass.
+
+# Public-folder cleanup
+- [x] Group loose media and simplify filenames; preserve asset logos, icon sizes and saved avatar paths.
+- [x] Verify moved media and updated references: all 83 files retain identical contents and serve successfully; signup image renders; build passes.

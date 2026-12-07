@@ -577,7 +577,7 @@ export function AuthPage() {
           >
             <img
               // HALLOWEEN: spider logo (faded edges, sized for the image box)
-              src="/wlogonobg.png"
+              src="/assets/wlogonobg.png"
               alt="WATCHWAVE"
               className="watchwave-wordmark-image auth-wordmark-image pointer-events-none"
               draggable={false}

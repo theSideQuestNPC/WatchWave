@@ -3,8 +3,11 @@ const DEFAULT_IMAGE =
   "https://watchwave.pro/__l5e/assets-v1/6279482e-b3bd-466a-af2d-6c318a099ec7/watchwave-share.jpg";
 // Branded share card for Live TV and Sports pages.
 const LIVE_IMAGE = "https://watchwave.pro/__l5e/assets-v1/504b3d2a-19d3-4d49-a93f-ad33c816b082/watchwave-live-share.jpg";
+// Only intercept dedicated social-card fetchers. In-app browser tokens (Line,
+// Snapchat, KakaoTalk, Teams, etc.) belong to real people too, and search bots
+// must receive the complete SSR document rather than metadata with an empty body.
 const SOCIAL_CRAWLER =
-  /telegrambot|discordbot|whatsapp|twitterbot|facebookexternalhit|facebot|meta-externalagent|slackbot|linkedinbot|pinterest|vkshare|skypeuripreview|microsoftpreview|teams|redditbot|embedly|iframely|applebot|googlebot|bingbot|duckduckbot|yandex|mastodon|bluesky|cardyb|snapchat|viber|line\/|kakaotalk|zalo|qwantify|tumblr|outbrain|bitlybot|preview/i;
+  /telegrambot|discordbot|whatsapp|twitterbot|facebookexternalhit|facebot|meta-externalagent|slackbot|linkedinbot|pinterest|vkshare|skypeuripreview|microsoftpreview|redditbot|embedly|iframely|mastodon|bluesky|cardyb|tumblr|outbrain|bitlybot/i;
 
 type Preview = {
   title: string;
@@ -349,6 +352,14 @@ export async function getSocialPreviewResponse(request: Request): Promise<Respon
 export async function withTitlePreviewTags(request: Request, response: Response): Promise<Response> {
   if (request.method !== "GET" || response.status !== 200) return response;
   if (!(response.headers.get("content-type") ?? "").includes("text/html")) return response;
+  // A real browser navigation gets the original streamed SSR response. Only
+  // metadata-less preview fetches need the provider lookup and body rewrite.
+  if (
+    request.headers.get("sec-fetch-dest") === "document" &&
+    request.headers.get("sec-fetch-mode") === "navigate"
+  ) {
+    return response;
+  }
   const url = new URL(request.url);
   if (!/^\/title\/(movie|tv|anime)\/\d+$/.test(url.pathname)) return response;
 

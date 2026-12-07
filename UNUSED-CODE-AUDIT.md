@@ -1,5 +1,16 @@
 # Unused-code audit
 
+## 2026-12-05 bounded cleanup and privacy pass
+
+- Removed two confirmed unreferenced modules: `src/lib/hubMarkup.ts` and the obsolete Next-style `src/app/api/download/route.ts`. The active TanStack download route remains.
+- Preserved all images, icons, asset pointers, avatar trees and packaging tools.
+- Replaced multi-request backup imports with one owner-scoped database transaction; added strict settings allow-list, private-field filtering, collection support and device completion/tombstone cleanup.
+- Verified 15 backup tests, 18 live-guide/recovery/PIN/sanitization regressions, signed-in settings Replace/Export, rollback after invalid rows, and inaccessible foreign-account rows. Latest automatic build passed.
+- Fixed analytics initial-render mismatch and unsupported-host analytics requests.
+- Same-origin live-feed requests no longer depend on provider CORS; the provider's manifest currently returns 404, so the endpoint returns a safe 502.
+- Credential values were blanked in `.env.example`; the platform requires the managed `.env` to stay tracked. Historical provider credentials cannot be revoked by source cleanup and should be rotated through their issuer.
+- This is a bounded review, not a security certification or full dependency/deep scan.
+
 Date: 2026-11-12
 
 ## Summary

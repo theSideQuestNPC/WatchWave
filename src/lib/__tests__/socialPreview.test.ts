@@ -123,7 +123,7 @@ test("does not make a provider request for an anime link without a title", async
   }
 });
 
-test("regular-browser title pages get the title's preview tags instead of the home ones", async () => {
+test("metadata-less title preview fetches get the title's tags instead of the home ones", async () => {
   const originalFetch = globalThis.fetch;
   const originalApiKey = process.env.TMDB_API_KEY;
   process.env.TMDB_API_KEY = "server-only-test-key";
@@ -149,5 +149,56 @@ test("regular-browser title pages get the title's preview tags instead of the ho
   } finally {
     globalThis.fetch = originalFetch;
     process.env.TMDB_API_KEY = originalApiKey;
+  }
+});
+
+test("in-app browsers and search engines receive the app instead of a blank preview", async () => {
+  const userAgents = [
+    "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36 Line/13.1.0",
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Snapchat/12.0",
+    "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36 KAKAOTALK",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36 Teams/1.7",
+    "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+    "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
+  ];
+
+  for (const userAgent of userAgents) {
+    expect(
+      await getSocialPreviewResponse(
+        new Request("https://watchwave.pro/movies", { headers: { "user-agent": userAgent } }),
+      ),
+    ).toBeNull();
+  }
+});
+
+test("normal title navigation returns the streamed app without a metadata lookup", async () => {
+  const originalFetch = globalThis.fetch;
+  let fetchCalled = false;
+  globalThis.fetch = async () => {
+    fetchCalled = true;
+    return new Response("unexpected", { status: 500 });
+  };
+
+  try {
+    const { withTitlePreviewTags } = await import("../socialPreview.server");
+    const page = new Response("<html><head></head><body>app</body></html>", {
+      headers: { "content-type": "text/html; charset=utf-8" },
+    });
+    const out = await withTitlePreviewTags(
+      new Request("https://watchwave.pro/title/movie/550", {
+        headers: {
+          "user-agent": "Mozilla/5.0",
+          "sec-fetch-dest": "document",
+          "sec-fetch-mode": "navigate",
+        },
+      }),
+      page,
+    );
+
+    expect(out).toBe(page);
+    expect(fetchCalled).toBe(false);
+    expect(await out.text()).toBe("<html><head></head><body>app</body></html>");
+  } finally {
+    globalThis.fetch = originalFetch;
   }
 });

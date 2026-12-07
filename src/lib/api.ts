@@ -2128,6 +2128,20 @@ export interface StreamProvider {
 }
 
 /** VidVault supports Movies and TV Shows (not anime-only). */
+// 4KHDHub detail-page URL builder — mirrors the vidvault.to helper shape.
+export function khdhubUrl(
+  type: "movie" | "tv",
+  id: string | number,
+  opts?: { season?: number; episode?: number },
+): string {
+  const numericId = String(id);
+  const tail =
+    type === "tv"
+      ? `/${opts?.season ?? 1}/${opts?.episode ?? 1}`
+      : "";
+  return `https://4khdhub.one/${type}/${numericId}${tail}`;
+}
+
 export function vidVaultUrl(
   type: "movie" | "tv",
   id: number | string,

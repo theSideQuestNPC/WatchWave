@@ -6,6 +6,7 @@ import { markPlayerOpen } from "@/lib/adGuard";
 import { usePlayerPreferences } from "@/lib/playerPreferences";
 import { useAuth } from "@/lib/authContext";
 import { isVidriftNextupPlay } from "@/lib/vidriftMessages";
+import { withVidriftInterface } from "@/lib/vidriftInterface";
 
 type Health = "ok" | "bad" | undefined;
 type NextEpisodeInfo = {
@@ -78,8 +79,8 @@ export function PlayerOverlay({
   const isFrameLoaded = loadedIdentity === identity;
   // Vidrift changes episodes internally. Do not replace its iframe on each report.
   if (frameSession.current?.identity !== identity) {
-    // Vidrift-native Back arrow (exit=1 -> vidrift:exit) and UI size:
-    // 1.4 on computers/tablets, 1 on phones.
+    // Vidrift-native Back arrow (exit=1 -> vidrift:exit); the interface
+    // helper applies the requested scale, font, casing, and download button.
     const u = new URL(streamUrl);
     u.searchParams.set("exit", "1");
     if (preferences.autoplay) u.searchParams.delete("autoplay");
@@ -92,8 +93,7 @@ export function PlayerOverlay({
       u.searchParams.delete("hide");
     }
     const phone = typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
-    u.searchParams.set("uiScale", phone ? "1" : "1.4");
-    frameSession.current = { identity, url: u.toString() };
+    frameSession.current = { identity, url: withVidriftInterface(u.toString(), phone) };
   }
   const iframeSrc = frameSession.current.url;
   const iframeOrigin = new URL(iframeSrc).origin;

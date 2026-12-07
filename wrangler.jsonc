@@ -1,4 +1,5 @@
 {
+  "nodeVersion": "22",
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "watchwave",
   "compatibility_date": "2025-09-24",

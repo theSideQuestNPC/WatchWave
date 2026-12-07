@@ -291,7 +291,7 @@ function LiveStreamVideo({
           />
         ) : (
           <img
-            src="/wlogonobg.png"
+            src="/assets/wlogonobg.png"
             alt=""
             className="max-h-12 max-w-36 object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]"
             draggable={false}
@@ -330,14 +330,14 @@ function LiveStreamVideo({
               className="h-4 w-4 bg-current"
               style={{
                 maskImage: muted
-                  ? "url('/stream-muted-icon.png')"
-                  : "url('/stream-unmuted-icon.png')",
+                  ? "url('/icons/stream-muted-icon.png')"
+                  : "url('/icons/stream-unmuted-icon.png')",
                 maskPosition: "center",
                 maskRepeat: "no-repeat",
                 maskSize: "contain",
                 WebkitMaskImage: muted
-                  ? "url('/stream-muted-icon.png')"
-                  : "url('/stream-unmuted-icon.png')",
+                  ? "url('/icons/stream-muted-icon.png')"
+                  : "url('/icons/stream-unmuted-icon.png')",
                 WebkitMaskPosition: "center",
                 WebkitMaskRepeat: "no-repeat",
                 WebkitMaskSize: "contain",

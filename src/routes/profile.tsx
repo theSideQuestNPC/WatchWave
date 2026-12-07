@@ -19,6 +19,7 @@ import {
   Download,
   FlaskConical,
   GripVertical,
+  Headphones,
   KeyRound,
   LayoutGrid,
   Info,
@@ -2200,6 +2201,283 @@ function AccountPanel() {
 }
 
 /* ------------------------------------------------------------------ */
+/*  Discord Rich Presence (desktop shell only)                         */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The desktop shell owns Discord RPC in its main process. The site only shows
+ * this panel when that bridge exists, and persists the same localStorage key
+ * the shell's presence tracker reads (`ww_discord_presence_v1`).
+ */
+type DiscordPresenceSettings = {
+  enabled: boolean;
+  anonymous: boolean;
+  showPoster: boolean;
+  showEpisodeNumber: boolean;
+  showTime: "off" | "elapsed" | "remaining";
+  showButton: boolean;
+  hideWhenPausedMinutes: number;
+  alwaysAnonymousLiveSports: boolean;
+  idleTimeoutMinutes: number;
+};
+
+const DISCORD_PRESENCE_KEY = "ww_discord_presence_v1";
+const DISCORD_PRESENCE_DEFAULTS: DiscordPresenceSettings = {
+  enabled: true,
+  anonymous: true,
+  showPoster: true,
+  showEpisodeNumber: true,
+  showTime: "elapsed",
+  showButton: true,
+  hideWhenPausedMinutes: 0,
+  alwaysAnonymousLiveSports: true,
+  idleTimeoutMinutes: 0,
+};
+
+/**
+ * Mirror the desktop default RPC so the page renders the same starting state
+ * users see after a fresh install: RPC on, anonymous on live/sports, never idle.
+ */
+export const DISCORD_DEFAULT_PRESENCE: Omit<DiscordPresenceSettings, "enabled"> = {
+  anonymous: true,
+  showPoster: true,
+  showEpisodeNumber: true,
+  showTime: "elapsed",
+  showButton: true,
+  hideWhenPausedMinutes: 0,
+  alwaysAnonymousLiveSports: true,
+  idleTimeoutMinutes: 0,
+};
+
+const DISCORD_TIME_OPTIONS: { id: DiscordPresenceSettings["showTime"]; label: string }[] = [
+  { id: "elapsed", label: "Elapsed" },
+  { id: "remaining", label: "Remaining" },
+  { id: "off", label: "Off" },
+];
+
+type PresenceBridge = {
+  getStatus: () => Promise<{ connected: boolean }>;
+  clear: () => Promise<void>;
+  onStatus: (callback: (status: { connected: boolean }) => void) => () => void;
+  /** Present only on newer desktop builds; older ones ignore settings. */
+  patch?: (settings: {
+    anonymous: boolean;
+    alwaysAnonymousLiveSports: boolean;
+    idleTimeoutMinutes: number;
+  }) => Promise<void>;
+};
+
+function discordBridge(): PresenceBridge | null {
+  if (typeof window === "undefined") return null;
+  const presence = (window as unknown as { watchwave?: { presence?: PresenceBridge } }).watchwave
+    ?.presence;
+  return presence && typeof presence.onStatus === "function" ? presence : null;
+}
+
+function numberInRange(value: unknown, fallback: number, max = 240): number {
+  const number = typeof value === "number" && Number.isFinite(value) ? Math.round(value) : fallback;
+  return Math.min(max, Math.max(0, number));
+}
+
+function readDiscordSettings(): DiscordPresenceSettings {
+  if (typeof window === "undefined") return { ...DISCORD_PRESENCE_DEFAULTS };
+  try {
+    const raw = window.localStorage.getItem(DISCORD_PRESENCE_KEY);
+    if (!raw) return { ...DISCORD_PRESENCE_DEFAULTS };
+    const saved = JSON.parse(raw) as Record<string, unknown>;
+    const bool = (key: keyof DiscordPresenceSettings) =>
+      typeof saved[key] === "boolean"
+        ? (saved[key] as boolean)
+        : (DISCORD_PRESENCE_DEFAULTS[key] as boolean);
+    const time = saved.showTime;
+    return {
+      enabled: bool("enabled"),
+      anonymous: bool("anonymous"),
+      showPoster: bool("showPoster"),
+      showEpisodeNumber: bool("showEpisodeNumber"),
+      showTime:
+        time === "off" || time === "elapsed" || time === "remaining"
+          ? time
+          : DISCORD_PRESENCE_DEFAULTS.showTime,
+      showButton: bool("showButton"),
+      hideWhenPausedMinutes: numberInRange(
+        saved.hideWhenPausedMinutes,
+        DISCORD_PRESENCE_DEFAULTS.hideWhenPausedMinutes,
+      ),
+      alwaysAnonymousLiveSports: bool("alwaysAnonymousLiveSports"),
+      idleTimeoutMinutes: numberInRange(
+        saved.idleTimeoutMinutes,
+        DISCORD_PRESENCE_DEFAULTS.idleTimeoutMinutes,
+      ),
+    };
+  } catch {
+    return { ...DISCORD_PRESENCE_DEFAULTS };
+  }
+}
+
+function writeDiscordSettings(next: DiscordPresenceSettings): void {
+  try {
+    window.localStorage.setItem(DISCORD_PRESENCE_KEY, JSON.stringify(next));
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+function DiscordPanel() {
+  const bridge = discordBridge();
+  const [settings, setSettings] = useState<DiscordPresenceSettings>(readDiscordSettings);
+  const [connected, setConnected] = useState(false);
+
+  useEffect(() => {
+    if (!bridge) return;
+    const unsubscribe = bridge.onStatus((status) => setConnected(status.connected));
+    void bridge
+      .getStatus()
+      .then((status) => setConnected(status.connected))
+      .catch(() => undefined);
+    return () => unsubscribe();
+  }, [bridge]);
+
+  if (!bridge) {
+    return (
+      <Section
+        title="Discord"
+        description="Rich Presence is available in the WatchWave desktop app, where Discord runs alongside it."
+      >
+        <Row label="Status" description="Open the WatchWave desktop app to turn this on." />
+      </Section>
+    );
+  }
+
+  const update = (patch: Partial<DiscordPresenceSettings>) => {
+    const next = { ...settings, ...patch };
+    setSettings(next);
+    writeDiscordSettings(next);
+    if (patch.enabled === false) {
+      void bridge.clear();
+    } else if (bridge && settings.enabled) {
+      void bridge.patch?.({
+        anonymous: next.anonymous,
+        alwaysAnonymousLiveSports: next.alwaysAnonymousLiveSports,
+        idleTimeoutMinutes: next.idleTimeoutMinutes,
+      });
+    }
+  };
+
+  return (
+    <div data-ww-discord-settings="" className="contents">
+      <Section
+        title="Discord"
+        description="Shows your WatchWave activity on your Discord profile. Discord must be running on this PC; titles playing inside the video player only appear once the site reports them."
+      >
+        <Row label="Connection" description="Whether the desktop app can talk to Discord.">
+          <span className={`text-sm font-bold ${connected ? "text-white" : "text-[#9b9b9b]"}`}>
+            {connected ? "Connected" : "Not connected"}
+          </span>
+        </Row>
+        <Row label="Rich presence" description="Show your WatchWave activity on Discord.">
+          <Toggle
+            label="Rich presence"
+            checked={settings.enabled}
+            onChange={(enabled) => update({ enabled })}
+          />
+        </Row>
+        <Row
+          label="Anonymous mode"
+          description="Hide what you're watching; only the WatchWave logo is shown."
+        >
+          <Toggle
+            label="Anonymous mode"
+            checked={settings.anonymous}
+            onChange={(anonymous) => update({ anonymous })}
+          />
+        </Row>
+        <Row
+          label="Show title poster"
+          description="Use the title's poster art as the Discord image."
+        >
+          <Toggle
+            label="Show title poster"
+            checked={settings.showPoster}
+            onChange={(showPoster) => update({ showPoster })}
+          />
+        </Row>
+        <Row
+          stack
+          label="Time display"
+          description="Show how long you've been watching, or time left."
+        >
+          <ChoiceButtons
+            label="Time display"
+            value={settings.showTime}
+            onChange={(showTime) => update({ showTime })}
+            options={DISCORD_TIME_OPTIONS}
+          />
+        </Row>
+        <Row label="WatchWave button" description="Add a button that opens watchwave.pro.">
+          <Toggle
+            label="WatchWave button"
+            checked={settings.showButton}
+            onChange={(showButton) => update({ showButton })}
+          />
+        </Row>
+        <Row
+          label="Always anonymous on live & sports"
+          description="Never show live or sports titles to other people."
+        >
+          <Toggle
+            label="Always anonymous on live & sports"
+            checked={settings.alwaysAnonymousLiveSports}
+            onChange={(alwaysAnonymousLiveSports) => update({ alwaysAnonymousLiveSports })}
+          />
+        </Row>
+        <Row
+          stack
+          label="Hide when paused"
+          description="Clear presence after being paused this long (0 = never)."
+        >
+          <input
+            type="number"
+            min={0}
+            max={240}
+            value={settings.hideWhenPausedMinutes}
+            onChange={(event) =>
+              update({
+                hideWhenPausedMinutes: numberInRange(Number(event.target.value), 0),
+              })
+            }
+            aria-label="Hide when paused minutes"
+            className={`${fieldClass} w-24`}
+          />
+          <span className="text-sm font-semibold text-[#9b9b9b]">min</span>
+        </Row>
+        <Row
+          stack
+          label="Idle timeout"
+          description="Clear presence after this much inactivity (0 = never)."
+        >
+          <input
+            type="number"
+            min={0}
+            max={240}
+            value={settings.idleTimeoutMinutes}
+            onChange={(event) =>
+              update({
+                idleTimeoutMinutes: numberInRange(Number(event.target.value), 0),
+              })
+            }
+            aria-label="Idle timeout minutes"
+            className={`${fieldClass} w-24`}
+            defaultValue={0}
+          />
+          <span className="text-sm font-semibold text-[#9b9b9b]">min</span>
+        </Row>
+      </Section>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /*  Page shell                                                         */
 /* ------------------------------------------------------------------ */
 
@@ -2210,6 +2488,7 @@ type Tab =
   | "appearance"
   | "content"
   | "experimentals"
+  | "discord"
   | "about"
   | "account";
 
@@ -2223,6 +2502,12 @@ const TABS: { id: Tab; label: string; Icon: typeof User }[] = [
   { id: "about", label: "About", Icon: Info },
   { id: "account", label: "Account", Icon: User },
 ];
+
+const DISCORD_TAB: { id: Tab; label: string; Icon: typeof User } = {
+  id: "discord",
+  label: "Discord",
+  Icon: Headphones,
+};
 
 const SEARCH_INDEX: { tab: Tab; label: string }[] = [
   { tab: "profile", label: "Profile name" },
@@ -2262,10 +2547,30 @@ const SEARCH_INDEX: { tab: Tab; label: string }[] = [
   { tab: "experimentals", label: "Surprise Me" },
   { tab: "experimentals", label: "Spoiler shield" },
   { tab: "experimentals", label: "Finish planner" },
+  { tab: "discord", label: "Discord Rich Presence" },
+  { tab: "discord", label: "Discord anonymous mode" },
+  { tab: "discord", label: "Discord time display" },
+  { tab: "discord", label: "Discord idle timeout" },
 ];
 
 function ProfilePage() {
   const [tab, setTab] = useState<Tab>("profile");
+  // The Discord tab only exists inside the desktop shell, which exposes the
+  // presence bridge before the page runs.
+  const [hasDiscordBridge, setHasDiscordBridge] = useState(false);
+  useEffect(() => {
+    const available = !!discordBridge();
+    setHasDiscordBridge(available);
+    // Tell the desktop shell's legacy settings injector that this build has
+    // its own Discord tab, so it must not add a second one.
+    if (available && typeof window !== "undefined") {
+      (window as unknown as { __wwDiscordSettingsNative?: boolean }).__wwDiscordSettingsNative = true;
+    }
+  }, []);
+  const tabs = useMemo(
+    () => (hasDiscordBridge ? [...TABS, DISCORD_TAB] : TABS),
+    [hasDiscordBridge],
+  );
   const [query, setQuery] = useState("");
   // Mobile only: false = show the list of tabs, true = show the opened tab's page.
   const [mobileDetail, setMobileDetail] = useState(false);
@@ -2360,11 +2665,18 @@ function ProfilePage() {
 
   const q = query.trim().toLowerCase();
   const results = useMemo(
-    () => (q ? SEARCH_INDEX.filter((entry) => entry.label.toLowerCase().includes(q)) : []),
-    [q],
+    () =>
+      q
+        ? SEARCH_INDEX.filter(
+            (entry) =>
+              (hasDiscordBridge || entry.tab !== "discord") &&
+              entry.label.toLowerCase().includes(q),
+          )
+        : [],
+    [q, hasDiscordBridge],
   );
 
-  const tabLabel = (id: Tab) => TABS.find((t) => t.id === id)?.label ?? "";
+  const tabLabel = (id: Tab) => tabs.find((t) => t.id === id)?.label ?? "";
 
   const openTab = (id: Tab) => {
     setTab(id);
@@ -2391,16 +2703,17 @@ function ProfilePage() {
         if (event.target === event.currentTarget) closeSettings();
       }}
     >
+      {hasDiscordBridge && <span data-ww-discord-settings-support="" hidden />}
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="settings-title"
         tabIndex={-1}
-        className="mx-auto flex h-dvh max-h-dvh w-full flex-col overflow-hidden border border-white/[0.06] bg-[#171717] text-white outline-none md:h-[min(820px,calc(100dvh-48px))] md:max-h-[calc(100dvh-48px)] md:w-[min(1240px,96vw)] md:rounded-2xl"
+        className="mx-auto flex h-dvh max-h-dvh w-full flex-col overflow-hidden pt-[var(--safe-top,0px)] border border-white/[0.06] bg-[#171717] text-white outline-none md:h-[min(820px,calc(100dvh-48px))] md:max-h-[calc(100dvh-48px)] md:w-[min(1240px,96vw)] md:rounded-2xl"
         style={{ fontFamily: SETTINGS_FONT, letterSpacing: "-0.01em" }}
       >
-        <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-white/[0.06] pl-4 pr-3 md:h-16 md:border-b-0 md:pl-6 md:pr-4">
+        <header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-white/[0.06] pl-4 pr-3 md:h-16 md:border-b-0 md:pl-6 md:pr-4">
           <div className="flex min-w-0 items-center gap-1">
             {mobileShowsPage && (
               <button
@@ -2456,7 +2769,7 @@ function ProfilePage() {
               aria-label="Settings sections"
               className={`mt-3 flex-col md:mt-2 md:flex md:flex-1 ${q ? "hidden" : "flex"}`}
             >
-              {TABS.map(({ id, label, Icon }) => {
+              {tabs.map(({ id, label, Icon }) => {
                 const active = !q && tab === id;
                 return (
                   <button
@@ -2523,6 +2836,7 @@ function ProfilePage() {
                 {tab === "appearance" && <AppearancePanel />}
                 {tab === "content" && <ContentPanel />}
                 {tab === "experimentals" && <ExperimentalPanel />}
+                {tab === "discord" && <DiscordPanel />}
                 {tab === "about" && <AboutPanel />}
               </div>
             )}

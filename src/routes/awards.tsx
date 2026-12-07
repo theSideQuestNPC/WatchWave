@@ -10,7 +10,13 @@ export const Route = createFileRoute("/awards")({
     award: typeof search.award === "string" ? search.award : "",
   }),
   component: AwardsPage,
-  head: () => ({ meta: [{ title: "Browse by Awards — WatchWave" }] }),
+  head: () => ({ meta: [{ title: "Browse by Awards — WatchWave" },
+      { name: "description", content: "Discover award-winning movies and series on WatchWave." },
+      { property: "og:title", content: "Browse by Awards — WatchWave" },
+      { property: "og:description", content: "Discover award-winning movies and series on WatchWave." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ] }),
 });
 
 function AwardsPage() {

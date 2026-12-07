@@ -161,21 +161,24 @@ export async function fetchTrailerData(item: MediaItem): Promise<TrailerData | u
     }
 
     // ── KinoCheck (live-action movies/tv) — adds extra candidates. ──
-    if (item.type !== "anime") {
-      try {
-        const endpoint = item.type === "tv" ? "shows" : "movies";
-        const res = await fetch(
-          `https://api.kinocheck.com/${endpoint}?tmdb_id=${item.id}&language=en&categories=Trailer&limit=1`,
-        );
-        if (res.ok) {
-          const data = await res.json();
-          const id = data?.trailer?.youtube_video_id;
-          if (id) add([id]);
-        }
-      } catch {
-        // ignore
-      }
-    }
+    // Skipped: the endpoint is currently returning 429/rate-limited pages for
+    // these lookups, so it stops being a useful extra candidate source.
+    // Re-enable by restoring the fetch below when it answers again.
+    // if (item.type !== "anime") {
+    //   try {
+    //     const endpoint = item.type === "tv" ? "shows" : "movies";
+    //     const res = await fetch(
+    //       `https://api.kinocheck.com/${endpoint}?tmdb_id=${item.id}&language=en&categories=Trailer&limit=1`,
+    //     );
+    //     if (res.ok) {
+    //       const data = await res.json();
+    //       const id = data?.trailer?.youtube_video_id;
+    //       if (id) add([id]);
+    //     }
+    //   } catch {
+    //     // ignore
+    //   }
+    // }
 
     return await build(collected);
   } catch {

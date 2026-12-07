@@ -9,7 +9,13 @@ import { filterKids, isKidsProfile } from "@/lib/kidsMode";
 
 export const Route = createFileRoute("/anime")({
   component: Anime,
-  head: () => ({ meta: [{ title: "Anime — WatchWave" }] }),
+  head: () => ({ meta: [{ title: "Anime — WatchWave" },
+      { name: "description", content: "Browse anime series and films on WatchWave." },
+      { property: "og:title", content: "Anime — WatchWave" },
+      { property: "og:description", content: "Browse anime series and films on WatchWave." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ] }),
 });
 
 // ── Row data layer ─────────────────────────────────────────────────────────

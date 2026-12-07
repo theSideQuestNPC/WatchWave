@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { clientKey, consumeRateLimit } from "@/lib/rateLimit";
 
 /** Verify a profile PIN. Hash/salt never leave the server. */
 export const verifyProfilePin = createServerFn({ method: "POST" })
@@ -107,6 +109,14 @@ export const setProfilePinFn = createServerFn({ method: "POST" })
 export const checkUsernameAvailability = createServerFn({ method: "POST" })
   .validator((data: unknown) => z.object({ username: z.string().min(1).max(32) }).parse(data))
   .handler(async ({ data }) => {
+    const request = getRequest();
+    const verdict = consumeRateLimit(
+      `username-availability:${request ? clientKey(request) : "unknown"}`,
+      20,
+      60_000,
+    );
+    if (!verdict.ok) return { available: false };
+
     try {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { data: free, error } = await supabaseAdmin.rpc("username_available", {
@@ -114,11 +124,11 @@ export const checkUsernameAvailability = createServerFn({ method: "POST" })
       });
       if (error) {
         console.error("[username_available]", error.message);
-        return { available: null as boolean | null };
+        return { available: false };
       }
-      return { available: free === (true as boolean | null) };
+      return { available: free === true };
     } catch (e) {
       console.error("[username_available] failed", e);
-      return { available: null as boolean | null };
+      return { available: false };
     }
   });

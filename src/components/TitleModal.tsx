@@ -48,7 +48,6 @@ import { PlayerOverlay } from "@/components/PlayerOverlay";
 import { health } from "@/lib/healthCache";
 import { withStartTime, providerSupportsSeek } from "@/lib/api";
 import { useQuery, prefetchQuery } from "@/lib/dataFetch";
-import { getRottenTomatoesScore, SCORE_STALE_TIME, type CriticsScore } from "@/lib/ratings";
 import { storage, formatTimestamp } from "@/lib/storage";
 import { setInWatchlist, useReactionState, useTitleState, isOnMyList } from "@/lib/titleState";
 import { getMatchPercentile } from "@/lib/recommendationEngine";
@@ -69,6 +68,7 @@ import { Row } from "@/components/Row";
 import { useTrailerPlayback } from "@/lib/useTrailerPlayback";
 import { usePlayerPreferences } from "@/lib/playerPreferences";
 import { CollectionPicker } from "@/components/CollectionPicker";
+import { quietYouTubeHandlers } from "@/lib/trailerPlayback";
 
 type TmdbEpisode = {
   episode_number: number;
@@ -822,6 +822,7 @@ const TitleModalInner = memo(function TitleModalInner({
   const { open: openModal, endWarp } = useTitleModalActions();
   const { active } = useTitleModalState();
   const { preferences } = usePlayerPreferences();
+  const activeTitle = active;
   const isMobileView = useIsMobileView();
   const spoilerShieldActive = useSpoilerShieldActive();
   const finishPlannerActive = useFinishPlannerActive();
@@ -863,12 +864,26 @@ const TitleModalInner = memo(function TitleModalInner({
   const [epRetry, setEpRetry] = useState(0);
   const [storageTick, setStorageTick] = useState(0);
   const [tvEpsExpanded, setTvEpsExpanded] = useState(false);
+  const modalRef = useRef<HTMLDivElement | null>(null);
   const heroFrameRef = useRef<HTMLIFrameElement | null>(null);
   const heroRegionRef = useRef<HTMLDivElement | null>(null);
   const trailerAllowed = useTrailerPlayback(
+    modalRef,
+    !!activeTitle,
+    true,
     heroRegionRef,
     playing || downloadOpen || overviewOpen || animState === "exiting",
   );
+  useEffect(() => {
+    if (!trailerAllowed) return;
+    const restore = quietYouTubeHandlers();
+    return restore;
+  }, [trailerAllowed]);
+  useEffect(() => {
+    if (!trailerAllowed) return;
+    const restore = quietYouTubeHandlers();
+    return restore;
+  }, [trailerAllowed]);
   useEffect(() => {
     if (!trailerAllowed) setHeroMuted(true);
   }, [trailerAllowed]);
@@ -1125,16 +1140,6 @@ const TitleModalInner = memo(function TitleModalInner({
     enabled: isAnime && !!(animeQ.data?.title_english || animeQ.data?.title),
     staleTime: 24 * 60 * 60 * 1000,
   });
-
-  // Critics score — details page only. Never prefetched from cards or hovers, and
-  // skipped for anime, which has no TMDB/IMDb id on this screen.
-  const criticsQ = useQuery<CriticsScore>({
-    queryKey: ["critics", type, tid],
-    queryFn: () => getRottenTomatoesScore(tid, type === "movie" ? "movie" : "tv"),
-    enabled: !isAnime && (type === "movie" || type === "tv") && !!data,
-    staleTime: SCORE_STALE_TIME,
-  });
-  const criticsScore = criticsQ.data?.score ?? null;
 
   // TMDB logo
   const logoPath: string | undefined =
@@ -1770,7 +1775,13 @@ const TitleModalInner = memo(function TitleModalInner({
   // Desktop keeps the original horizontal row.
   const epRowBase =
     "group/ep grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-2 rounded-[4px] border-b border-white/10 px-1 py-4 transition hover:bg-white/[0.06] md:flex md:items-center md:gap-5 md:px-4";
-  const epNumClass = "hidden w-8 shrink-0 text-center text-2xl text-white/50 md:block";
+  // Long-running shows reach four-digit episode numbers. The column keeps the
+  // number at full size and grows with the digits instead of squeezing a wide
+  // number into the two-digit slot; tabular figures keep the digits aligned.
+  const epNumClass = (n: number) =>
+    `hidden shrink-0 whitespace-nowrap text-center tabular-nums text-2xl text-white/50 md:block ${
+      n > 99 ? "min-w-14 px-1.5" : "w-8"
+    }`;
   const epThumbBtn = (disabled: boolean) =>
     `group relative col-span-2 aspect-video w-full overflow-hidden rounded bg-black/40 md:col-span-1 md:w-[180px] md:shrink-0 ${disabled ? "cursor-not-allowed opacity-50" : ""}`;
   const epIconBtn =
@@ -1850,6 +1861,7 @@ const TitleModalInner = memo(function TitleModalInner({
         data-media-title={finishPlannerActive ? (item?.title ?? "") : undefined}
         data-media-overview={finishPlannerActive ? (item?.overview ?? "") : undefined}
         data-media-poster={finishPlannerActive ? (item?.poster ?? "") : undefined}
+        data-presence-poster={item?.poster ?? undefined}
         data-media-backdrop={finishPlannerActive ? (item?.backdrop ?? "") : undefined}
         data-media-year={finishPlannerActive ? (item?.year ?? "") : undefined}
         data-media-rating={finishPlannerActive ? (item?.rating ?? "") : undefined}
@@ -2380,7 +2392,7 @@ const TitleModalInner = memo(function TitleModalInner({
                         className="flex flex-wrap items-center gap-x-1 gap-y-0.5 font-bold text-lg text-[#E50914]"
                       >
                         <img
-                          src="/ww-mark.svg"
+                          src="/assets/icon-64.png"
                           alt="WatchWave"
                           onError={(e) => {
                             e.currentTarget.style.display = "none";
@@ -2400,28 +2412,6 @@ const TitleModalInner = memo(function TitleModalInner({
                           />
                           {item.rating.toFixed(1)}
                         </span>
-                      </span>
-                    )}
-                    {criticsScore != null && (
-                      <span className="flex items-center gap-1.5 text-white/80">
-                        {/* Outline tomato glyph (not the RT mark): red body + calyx. */}
-                        <svg
-                          viewBox="0 0 200 200"
-                          width={18}
-                          height={18}
-                          className="shrink-0 h-[18px] w-[18px] md:h-6 md:w-6"
-                          aria-hidden="true"
-                          focusable="false"
-                          fill="#E50914"
-                          stroke="#E50914"
-                          strokeWidth={6}
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <path d="M 122,58 C 158,68 176,92 176,120 C 176,160 144,182 100,182 C 56,182 24,160 24,120 C 24,92 42,68 78,58" />
-                          <path d="M 86,48 C 83,24 93,7 106,4 C 119,8 117,29 113,48 L 142,40 L 122,58 L 144,75 L 109,66 L 100,85 L 91,66 L 56,75 L 78,58 L 58,40 Z" />
-                        </svg>
-                        Critics {criticsScore}%
                       </span>
                     )}
                     {item.year && <span className="text-white/80">{item.year}</span>}
@@ -2519,7 +2509,7 @@ const TitleModalInner = memo(function TitleModalInner({
                         n === (savedProgress?.episode ?? -1);
                       return (
                         <div key={n} className={`${epRowBase} ${isCurrent ? "bg-[#333]" : ""}`}>
-                          <span className={epNumClass}>{n}</span>
+                          <span className={epNumClass(n)}>{n}</span>
 
                           <button
                             onClick={() => !isUnreleased && onPlay({ season, episode: n })}
@@ -2571,7 +2561,7 @@ const TitleModalInner = memo(function TitleModalInner({
                               {epStamp(season, n, { isTvEp: true, runtimeMins: ep.runtime })}
                             </span>
                             {isUnreleased && ep.air_date && (
-                              <span className="mt-1 inline-block rounded border border-amber-500/50 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-amber-400">
+                              <span className="mt-1 inline-block rounded border border-white/25 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-white/70">
                                 Airs {new Date(ep.air_date).toLocaleDateString()}
                               </span>
                             )}
@@ -2763,7 +2753,7 @@ const TitleModalInner = memo(function TitleModalInner({
                       </div>
                     </div>
                     {nextAiringEp?.airingAt && (
-                      <span className="mb-3 inline-block text-[10px] font-bold tracking-wider text-amber-400 border border-amber-500/50 rounded px-1.5 py-0.5">
+                      <span className="mb-3 inline-block text-[10px] font-bold tracking-wider text-white/70 border border-white/25 rounded px-1.5 py-0.5">
                         Next: EP {nextEpNum} — {formatAiring(nextAiringEp.airingAt)}
                         {typeof nextAiringEp.timeUntilAiring === "number"
                           ? ` (${formatCountdown(nextAiringEp.timeUntilAiring)})`
@@ -2803,7 +2793,7 @@ const TitleModalInner = memo(function TitleModalInner({
                             key={epNum}
                             className={`${epRowBase} ${isCurrent ? "bg-[#333]" : ""}`}
                           >
-                            <span className={epNumClass}>{epNum}</span>
+                            <span className={epNumClass(epNum)}>{epNum}</span>
 
                             <button
                               onClick={() => !isUnreleased && onPlay({ episode: epNum })}
@@ -2856,7 +2846,7 @@ const TitleModalInner = memo(function TitleModalInner({
                                 {epStamp(0, epNum, { isTvEp: false })}
                               </span>
                               {isUnreleased && nextAiringEp?.airingAt && epNum === nextEpNum && (
-                                <span className="mt-1 inline-block rounded border border-amber-500/50 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-amber-400">
+                                <span className="mt-1 inline-block rounded border border-white/25 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-white/70">
                                   Airs {formatAiring(nextAiringEp.airingAt)}
                                   {typeof nextAiringEp.timeUntilAiring === "number"
                                     ? ` — ${formatCountdown(nextAiringEp.timeUntilAiring)}`
@@ -3126,7 +3116,6 @@ const TitleModalInner = memo(function TitleModalInner({
         title={item?.title || ""}
         season={dlSeason}
         episode={dlEpisode}
-        sourceUrl={dlSourceUrl}
       />
       <CollectionPicker
         item={item}

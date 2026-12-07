@@ -80,6 +80,11 @@ export default defineConfig({
       exclude: ["@sqlite.org/sqlite-wasm"],
     },
     server: {
+      // The desktop shell loads http://localhost:8080 by default (see
+      // watchwave/electron/config.ts), so the dev server must serve that port.
+      // During local testing we pin it explicitly to avoid the "port in use"
+      // shuffle that used to land on a stale runner.
+      port: 8080,
       proxy: {
         "/streamed-api": {
           target: "https://streamed.pk",

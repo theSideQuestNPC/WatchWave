@@ -34,7 +34,7 @@ export const AWARD_CATEGORIES: AwardCategory[] = [
   {
     id: "Golden Globe",
     name: "Golden Globe",
-    logo: "/golden-globe-logo.png",
+    logo: "/logos/golden-globe.png",
     logoInset: "3% 29% 27%",
     logoBlendMode: "normal",
   },
@@ -47,13 +47,13 @@ export const AWARD_CATEGORIES: AwardCategory[] = [
   {
     id: "Cannes",
     name: "Cannes",
-    logo: "/cannes-logo.png",
+    logo: "/logos/cannes.png",
     logoInset: "12% 18% 30%",
   },
   {
     id: "Sundance",
     name: "Sundance",
-    logo: "/sundance-logo.png",
+    logo: "/logos/sundance.png",
     logoInset: "12% 16% 30%",
   },
   {

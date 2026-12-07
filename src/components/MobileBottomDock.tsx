@@ -119,6 +119,7 @@ export function MobileBottomDock({
 
   return (
     <div
+      data-ww-dock=""
       className={`fixed inset-x-0 bottom-[calc(7px+env(safe-area-inset-bottom))] z-[95] flex justify-center ${
         tabletViewport || alwaysVisible ? "" : "lg:hidden"
       }`}

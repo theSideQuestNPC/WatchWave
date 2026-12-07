@@ -4,6 +4,7 @@
 // =============================================================
 
 import { Play, Info, VolumeX, Volume2, Plus, Check } from "lucide-react";
+import { quietYouTubeHandlers } from "@/lib/trailerPlayback";
 import {
   useEffect,
   useRef,
@@ -146,7 +147,7 @@ export function HeroActions({
             />
           </>
         )}
-        {isUnreleasedMovie ? "Coming Soon" : "Play"}
+        {isUnreleasedMovie ? `Coming Soon` : `Play`}
       </button>
 
       <div className="contents sm:flex sm:flex-none sm:items-center sm:gap-3">
@@ -255,6 +256,11 @@ export function Hero({ items }: { items: MediaItem[] }) {
   const heroCardRef = useRef<HTMLDivElement | null>(null);
   const { active: activeTitle } = useTitleModalState();
   const trailerAllowed = useTrailerPlayback(heroCardRef, !!activeTitle);
+  useEffect(() => {
+    if (!trailerAllowed) return;
+    const restore = quietYouTubeHandlers();
+    return restore;
+  }, [trailerAllowed]);
   useEffect(() => {
     setMuted(preferences.trailersStartMuted);
   }, [preferences.trailersStartMuted]);
@@ -421,7 +427,7 @@ export function Hero({ items }: { items: MediaItem[] }) {
     send();
     const iv = window.setInterval(send, 1500);
     return () => window.clearInterval(iv);
-  }, [trailerAllowed, trailerPlaying, safeIndex, altIdx]);
+    }, [trailerAllowed, trailerPlaying, safeIndex, altIdx]);
 
   // Rotate past a slide whose trailer never reports playback — a geo-blocked,
   // deleted, or otherwise broken embed must not freeze the carousel. Trailers
@@ -954,12 +960,14 @@ export function Hero({ items }: { items: MediaItem[] }) {
                   aria-selected={i === safeIndex}
                   aria-label={`Show ${s.title}`}
                   onClick={() => goToSlide(i)}
-                  className="grid h-12 w-11 place-items-center sm:h-auto sm:w-auto sm:py-1.5"
+                  className="grid h-12 w-11 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:h-auto sm:w-auto sm:py-1.5"
                 >
                   <span
-                    className="block h-1 w-7 rounded-full transition-colors duration-500 sm:h-[3px] sm:w-8"
+                    className={`block h-1 rounded-full transition-all duration-500 sm:h-[3px] ${
+                      i === safeIndex ? "w-8 sm:w-10" : "w-7 sm:w-8"
+                    }`}
                     style={{
-                      background: i === safeIndex ? "#ffffff" : "rgba(255,255,255,0.7)",
+                      background: i === safeIndex ? "#ffffff" : "rgba(255,255,255,0.55)",
                     }}
                   />
                 </button>

@@ -1,5 +1,4 @@
 # Architecture rules
-- Details-page Rotten Tomatoes lookups use IMDb IDs through the server-side OMDb connector with daily caching; never send provider credentials to the browser or fabricate missing scores.
 - Password recovery uses Cloud Auth recovery OTP verification before password updates; never unlock the password form from generic sign-in events or an existing session. Domain allow-list, email templates and OTP lifetime are hosted settings, not custom token storage.
 - Catalog shelves defer offscreen mounts and discovery queries, window long horizontal lists, and omit hover-panel scroll padding on touch devices to keep interaction work bounded.
 - Playback renders a single native provider iframe without app chrome or automatic provider fallbacks; preserve trusted progress/resume messages and keep the iframe stable during internal episode changes.
@@ -7,5 +6,12 @@
 - Playback initializes watch status only when unset; identical title-state patches are no-ops and throttles are account/profile scoped, preventing automatic exit flushes from being treated as rapid user actions.
 - Trailer surfaces use useTrailerPlayback to unmount embeds when obscured, offscreen, tab-hidden, or main playback is open; iframe removal stops audio even before YouTube commands are ready.
 - Sign-up PIN edits use a form-lifetime saved-PIN reference and the signupPin helper; never persist raw PINs or bypass server current-PIN checks, so revisiting the step remains safe and repeatable.- Simkl uses the OAuth 2.0 device flow (`/oauth2/device` + `/oauth2/token`) with encrypted device codes and refresh tokens; its client ID is registered as a V2 app, so the legacy `/oauth/pin` endpoint is rejected.
-- Data export/import covers all profiles' cloud rows plus a filtered allow-list of settings; PINs, auth sessions, integration tokens and transient keys never leave the account.
+- Data export/import uses an explicit settings allow-list and strips nested private fields; only the verified current account may transfer data, preventing other-account device settings from leaking.
+- Backup imports use the security-invoker import_watchwave_data transaction with auth.uid() ownership; clear device buckets only after success so failed replacements cannot destroy saved data.
+- Analytics must opt in after hydration only on supported hosting origins; server and initial client trees must remain identical.
 - TV mode (forced by ?tv=1, localStorage tvMode=1 or TV user agents via src/lib/tvMode.ts) swaps the Navbar for TvSidebar and relies on the single focus manager in src/lib/spatialNav.ts; the sidebar handles its own keys and content navigation never targets it, so new TV focus behavior belongs there rather than in per-component key handlers.
+
+- Group public media under logos/, images/, icons/ and videos/ with descriptive kebab-case names; preserve assets/ icon variants and persisted avatar URLs to avoid breaking packaging and saved profiles.
+- Serve bundled font files from public/fonts/ with their licenses and root-relative CSS URLs so preview and published pages do not depend on package-path URL resolution.
+- Mobile status-bar clearance belongs to the root data-mobile-safe-page wrapper (excluding title routes and TV); fixed settings owns its inset and viewport-sized profile content subtracts it to avoid double spacing.
+- Top status-bar clearance (--safe-top) applies only in the Android APK, detected by the android-app class the shell injects (its user agent has the WebView marker stripped, so UA checks cannot identify it) via src/lib/safeAreaFallback.ts, using env() or a 28px fallback; the website, including other WebViews, keeps 0 because the owner wants no extra top space there.

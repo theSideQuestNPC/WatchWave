@@ -5,29 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1794590837662,
-      "tag": "0000_trakt_integration",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1794590840846,
-      "tag": "0001_simkl_integration",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1794590849214,
-      "tag": "0002_integration_tables_server_grants",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1794592542302,
-      "tag": "0003_simkl_oauth2_device_flow",
+      "when": 1796463928706,
+      "tag": "0000_atomic_private_backup_import",
       "breakpoints": true
     }
   ]

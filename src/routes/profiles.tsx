@@ -68,6 +68,10 @@ export const Route = createFileRoute("/profiles")({
     meta: [
       { title: "Who's Watching? — WatchWave" },
       { name: "description", content: "Select or create a WatchWave profile." },
+      { property: "og:title", content: "Who's Watching? — WatchWave" },
+      { property: "og:description", content: "Select or create a WatchWave profile." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: ProfilesPage,
@@ -571,13 +575,13 @@ function TvLayout({
         className="pointer-events-none absolute inset-y-0 hidden bg-black md:block"
         style={{ left: "calc(45% - 6px)", width: "8px" }}
       />
-      <div className="relative z-10 h-dvh overflow-hidden grid place-items-center px-4 py-6 md:py-10">
+      <div className="profile-picker-viewport relative z-10 h-dvh overflow-hidden grid place-items-center px-4 py-6 md:py-10">
         <div
           className={`flex h-full w-full flex-col ${manage || !hasProfiles || isGuest ? "max-w-6xl" : "max-w-6xl md:max-w-[560px] md:justify-self-start md:pl-[7vw]"}`}
         >
           <div className="mb-2 shrink-0 pl-9 md:pl-1">
             <img
-              src="/wlogonobg.png"
+              src="/assets/wlogonobg.png"
               alt="WATCHWAVE"
               className="watchwave-wordmark-image profile-picker-wordmark pointer-events-none"
             />
