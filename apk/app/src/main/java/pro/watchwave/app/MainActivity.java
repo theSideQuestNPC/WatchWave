@@ -66,6 +66,7 @@ public final class MainActivity extends Activity {
     private int safeRightPx;
     private boolean insetsInjected;
     private boolean backNavigationPending;
+    private long pageLoadGeneration;
     private float downX;
     private float downY;
 
@@ -80,7 +81,7 @@ public final class MainActivity extends Activity {
             + "document.documentElement.classList.add('android-app');"
             + "var sid='watchwave-android-safe-area';"
             + "if(!document.getElementById(sid)){var st=document.createElement('style');st.id=sid;"
-            + "st.textContent='html.android-app header.wwave-header{box-sizing:content-box;padding-top:var(--safe-top,23px)!important}html.android-app [data-mobile-safe-page]{padding-top:var(--safe-top,23px)!important}html.android-app [data-mobile-safe-page] .profile-picker-viewport{height:calc(100dvh - var(--safe-top,23px))!important}html.android-app [aria-labelledby=settings-title]{padding-top:var(--safe-top,23px)!important}';"
+            + "st.textContent='html.android-app header.wwave-header{box-sizing:content-box;padding-top:var(--safe-top,23px)!important}html.android-app [data-mobile-safe-page]{padding-top:var(--safe-top,23px)!important}html.android-app [data-mobile-safe-page] .profile-picker-viewport{height:calc(100dvh - var(--safe-top,23px))!important}html.android-app [aria-labelledby=settings-title]{padding-top:var(--safe-top,23px)!important}html.android-app [data-top-progress-bar],html.android-app [aria-hidden][class~=\"fixed\"][class~=\"top-0\"][class~=\"left-0\"][class~=\"right-0\"][class~=\"h-[3px]\"]{display:none!important}';"
             + "(document.head||document.documentElement).appendChild(st);}"
             + "if(window.__watchwaveNativeHooks)return;window.__watchwaveNativeHooks=true;"
             + "var sync=function(e){try{var x=e&&e.target;if(x&&(x.tagName==='VIDEO'||x.tagName==='AUDIO'))Android.setMediaState(!x.paused&&!x.ended,x.tagName==='VIDEO');}catch(err){}};"
@@ -157,7 +158,10 @@ public final class MainActivity extends Activity {
             @Override
             public void onProgressChanged(WebView view, int newProgress) {
                 if (progressBar == null) return;
-                progressBar.setVisibility(newProgress >= 100 ? View.GONE : View.VISIBLE);
+                boolean covered = loadingCover != null
+                        && loadingCover.getVisibility() == View.VISIBLE;
+                progressBar.setVisibility(newProgress >= 100 && !covered
+                        ? View.GONE : View.VISIBLE);
             }
         });
         webView.setWebViewClient(new WebViewClient() {
@@ -179,6 +183,7 @@ public final class MainActivity extends Activity {
 
             @Override
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                pageLoadGeneration++;
                 hideLoadError();
                 if (loadingCover != null) loadingCover.setVisibility(View.VISIBLE);
                 if (progressBar != null) {
@@ -188,10 +193,18 @@ public final class MainActivity extends Activity {
 
             @Override
             public void onPageFinished(WebView view, String url) {
-                if (loadingCover != null) loadingCover.setVisibility(View.GONE);
-                if (progressBar != null) progressBar.setVisibility(View.GONE);
-                view.evaluateJavascript(INJECT_PAGE_SCRIPT, null);
-                injectSafeInsets();
+                long generation = pageLoadGeneration;
+                view.evaluateJavascript(INJECT_PAGE_SCRIPT, ignored -> {
+                    if (view != webView || generation != pageLoadGeneration) return;
+                    injectSafeInsets();
+                    view.postVisualStateCallback(generation,
+                            new WebView.VisualStateCallback() {
+                                @Override
+                                public void onComplete(long requestId) {
+                                    hidePageLoadingCover(generation);
+                                }
+                            });
+                });
             }
         });
         webView.setDownloadListener(new DownloadListener() {
@@ -400,6 +413,12 @@ public final class MainActivity extends Activity {
                 progressBar.setLayoutParams(lp);
             }
         }
+    }
+
+    private void hidePageLoadingCover(long generation) {
+        if (webView == null || generation != pageLoadGeneration) return;
+        if (loadingCover != null) loadingCover.setVisibility(View.GONE);
+        if (progressBar != null) progressBar.setVisibility(View.GONE);
     }
 
     private ProgressBar createProgressBar() {
@@ -729,8 +748,28 @@ public final class MainActivity extends Activity {
         if (backNavigationPending) return true;
         backNavigationPending = true;
         webView.evaluateJavascript(
-                "(function(){var e=new CustomEvent('watchwave:android-back',{cancelable:true});"
-                        + "return !window.dispatchEvent(e);})()",
+                "(function(){"
+                        + "var e=new CustomEvent('watchwave:android-back',{cancelable:true});"
+                        + "if(!window.dispatchEvent(e))return true;"
+                        + "var settings=document.querySelector('[aria-labelledby=\"settings-title\"]');"
+                        + "if(settings){"
+                        + "var back=settings.querySelector('button[aria-label=\"Back to settings\"]');"
+                        + "if(back&&back.getClientRects().length){back.click();return true;}"
+                        + "window.location.replace('" + HOME_URL + "');return true;}"
+                        + "var dialogs=Array.from(document.querySelectorAll("
+                        + "'[role=\"dialog\"][aria-modal=\"true\"]')).filter(function(d){"
+                        + "return d.getClientRects().length>0;});"
+                        + "if(dialogs.length){dialogs.sort(function(a,b){"
+                        + "return parseInt(getComputedStyle(a).zIndex||'0',10)-"
+                        + "parseInt(getComputedStyle(b).zIndex||'0',10);});"
+                        + "var d=dialogs[dialogs.length-1],a=document.activeElement;"
+                        + "var t=a&&d.contains(a)?a:d;"
+                        + "var k=new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true});"
+                        + "t.dispatchEvent(k);"
+                        + "if(!k.defaultPrevented){var c=d.querySelector("
+                        + "'button[aria-label*=\"Close\" i],button[aria-label*=\"Cancel\" i]');"
+                        + "if(c)c.click();}return true;}"
+                        + "return false;})()",
                 handled -> {
                     backNavigationPending = false;
                     if (!"true".equals(handled)) goBackOrFinish();
