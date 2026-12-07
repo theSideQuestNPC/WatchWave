@@ -37,7 +37,11 @@ export function TopProgressBar() {
   if (!visible) return null;
 
   return (
-    <div aria-hidden className="fixed top-0 left-0 right-0 z-[9999] h-[3px] pointer-events-none">
+    <div
+      aria-hidden
+      data-top-progress-bar=""
+      className="fixed top-0 left-0 right-0 z-[9999] h-[3px] pointer-events-none"
+    >
       <div
         className="h-full bg-[var(--brand,#e50914)] transition-all duration-300 ease-out"
         style={{ width: `${progress}%` }}
