@@ -35,7 +35,7 @@
 .hero-ivy-frame {
   --hero-ivy-height: max(82vh, 640px);
   position: absolute;
-  z-index: 0;
+  z-index: auto;
   top: 76px;
   left: 4%;
   right: 4%;
@@ -48,29 +48,36 @@
   display: block;
   max-width: none;
   object-fit: fill;
+  opacity: 0.98;
+  filter: saturate(1.06) contrast(0.94);
   pointer-events: none;
 }
 
-.hero-ivy-frame__edge--top,
 .hero-ivy-frame__edge--bottom {
-  left: -90px;
-  width: calc(100% + 180px);
-  height: 180px;
+  left: -80px;
+  width: calc(100% + 160px);
+  height: 160px;
 }
 
 .hero-ivy-frame__edge--top {
-  top: -90px;
+  top: -48px;
+  left: -60px;
+  width: calc(100% + 120px);
+  height: 96px;
+  z-index: 4;
+  object-fit: cover;
+  object-position: center;
 }
 
 .hero-ivy-frame__edge--bottom {
-  bottom: -90px;
+  bottom: -80px;
   transform: rotate(180deg);
 }
 
 .hero-ivy-frame__edge--side {
   top: 50%;
   width: var(--hero-ivy-height);
-  height: 180px;
+  height: clamp(78px, 8vh, 94px);
 }
 
 .hero-ivy-frame__edge--left {
@@ -83,22 +90,15 @@
   transform: translate(-50%, -50%) rotate(90deg);
 }
 
-.hero-ivy-frame__wire {
-  position: absolute;
-  inset: -1px;
-  border: 2px solid rgb(23 20 15 / 90%);
-  border-radius: 20px;
-}
-
 .hero-ivy-frame__bulb {
   position: absolute;
   z-index: 1;
-  width: 10px;
-  height: 14px;
+  width: 9px;
+  height: 12px;
   border: 1px solid rgb(26 20 12 / 70%);
   border-radius: 50% 50% 45% 45%;
   background-color: currentColor;
-  box-shadow: 0 0 7px currentColor;
+  box-shadow: 0 0 4px currentColor;
   transform: translate(-50%, -50%);
   animation: hero-ivy-light-pulse 1.8s ease-in-out infinite alternate;
 }
@@ -117,12 +117,12 @@
 
 @keyframes hero-ivy-light-pulse {
   from {
-    opacity: 0.72;
-    box-shadow: 0 0 3px currentColor;
+    opacity: 0.78;
+    box-shadow: 0 0 2px currentColor;
   }
   to {
     opacity: 1;
-    box-shadow: 0 0 9px currentColor;
+    box-shadow: 0 0 6px currentColor;
   }
 }
 

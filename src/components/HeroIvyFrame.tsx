@@ -20,14 +20,14 @@ function createFrameLights(): FrameLight[] {
     index += 1;
   };
 
-  for (let position = 0; position < 16; position += 1) {
-    const left = 5 + (position / 15) * 90;
+  for (let position = 0; position < 12; position += 1) {
+    const left = 6 + (position / 11) * 88;
     add(left, -0.8);
     add(left, 100.8);
   }
 
-  for (let position = 1; position < 9; position += 1) {
-    const top = 5 + (position / 9) * 90;
+  for (let position = 1; position < 7; position += 1) {
+    const top = 5 + (position / 7) * 90;
     add(-0.5, top);
     add(100.5, top);
   }
@@ -64,7 +64,6 @@ export function HeroIvyFrame() {
         alt=""
         draggable={false}
       />
-      <span className="hero-ivy-frame__wire" />
       {FRAME_LIGHTS.map((light, index) => (
         <span
           key={index}

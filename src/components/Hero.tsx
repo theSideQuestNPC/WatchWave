@@ -731,7 +731,7 @@ export function Hero({ items }: { items: MediaItem[] }) {
 
       {experimentalFeatures.enabled &&
         experimentalFeatures.christmasMode &&
-        trailerVisible &&
+        trailerAllowed &&
         trailerKey &&
         !isMobileView && <HeroIvyFrame />}
 
