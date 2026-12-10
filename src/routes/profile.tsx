@@ -1134,7 +1134,7 @@ function HomeRowsSettings() {
     const index = preferences.order.indexOf(id);
     const targetIndex = index + direction;
     if (index < 0 || targetIndex < 0 || targetIndex >= preferences.order.length) return;
-    if (preferences.order[targetIndex] === "continueWatching") return;
+    if (isPinned(preferences.order[targetIndex])) return;
     const order = [...preferences.order];
     [order[index], order[targetIndex]] = [order[targetIndex], order[index]];
     save({ ...preferences, order });
@@ -1210,7 +1210,7 @@ function HomeRowsSettings() {
               aria-label={`Move ${row.label} up`}
               title="Move up"
               disabled={
-                pinned || index === 0 || preferences.order[index - 1] === "continueWatching"
+                pinned || index === 0 || isPinned(preferences.order[index - 1])
               }
               onClick={() => moveRow(id, -1)}
             >
@@ -1424,6 +1424,17 @@ function ExperimentalPanel() {
           label="Enable experimental features"
           checked={features.enabled}
           onChange={(checked) => update({ enabled: checked })}
+        />
+      </Row>
+      <Row
+        label="Christmas mode"
+        description="Show seasonal snow and decorations. Christmas logos stay visible when this is off."
+      >
+        <Toggle
+          label="Christmas mode"
+          checked={features.christmasMode}
+          disabled={!features.enabled}
+          onChange={(checked) => update({ christmasMode: checked })}
         />
       </Row>
       <Row
@@ -2006,6 +2017,7 @@ function AccountPanel() {
       const rowsRestored = resetHomeRowPreferences();
       const featuresRestored = updateExperimentalFeatures({
         enabled: true,
+        christmasMode: true,
         surpriseMe: true,
         personalizedHero: true,
         spoilerShield: false,

@@ -9,6 +9,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { type MediaItem } from "@/lib/api";
 import { setTop10 } from "@/lib/top10";
 import { MediaCard } from "@/components/MediaCard";
+import { HolidayRowTitle } from "@/components/HolidayRowTitle";
 
 // ─────────────────────────────────────────────────────────────
 // Constants — horizontal 16:9 cards
@@ -72,7 +73,9 @@ export function Top10Row({ title, items }: { title: string; items: MediaItem[] }
     >
       {/* ── Row Title Header ── */}
       <div className="flex items-center gap-3 px-[4%] mb-4">
-        <h3 className="pf-shelf-title">{title}</h3>
+        <h3 className="pf-shelf-title">
+          <HolidayRowTitle>{title}</HolidayRowTitle>
+        </h3>
 
         <span
           className="

@@ -2,6 +2,7 @@ import { useRef, useState, useEffect } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { HorizontalScrollFade } from "@/components/HorizontalScrollFade";
+import { HolidayRowTitle } from "@/components/HolidayRowTitle";
 
 interface GenreCard {
   id: number;
@@ -273,7 +274,7 @@ export function GenreRow() {
             margin: 0,
           }}
         >
-          Genre Waves
+          <HolidayRowTitle>Genre Waves</HolidayRowTitle>
         </h3>
         <Link
           to="/explore"

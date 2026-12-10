@@ -75,7 +75,38 @@ import { useDisplayMode } from "@/lib/displayMode";
 import { pickTitleLogoUrl } from "@/lib/titleLogo";
 
 export type CardBadge =
-  "NEW EPISODE" | "NEW SEASON" | "NEW" | "RECENTLY ADDED" | "COMING SOON" | "UNRELEASED" | "TOP 10";
+  | "NEW EPISODE"
+  | "NEW SEASON"
+  | "NEW"
+  | "RECENTLY ADDED"
+  | "COMING SOON"
+  | "UNRELEASED"
+  | "TOP 10";
+
+function createSnowCapPath(seedText: string): string {
+  let seed = 2166136261;
+  for (let index = 0; index < seedText.length; index += 1) {
+    seed = Math.imul(seed ^ seedText.charCodeAt(index), 16777619) >>> 0;
+  }
+
+  const random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 0x100000000;
+  };
+  const segments = 12;
+  const heights = Array.from({ length: segments + 1 }, () => 8 + random() * 8);
+  let path = `M0 0H100V${heights[segments].toFixed(2)}`;
+
+  for (let index = segments; index > 0; index -= 1) {
+    const x = (index / segments) * 100;
+    const previousX = ((index - 1) / segments) * 100;
+    const controlX = (x + previousX) / 2;
+    const controlY = Math.max(3, Math.min(heights[index], heights[index - 1]) - 1 - random() * 2.5);
+    path += `Q${controlX.toFixed(2)} ${controlY.toFixed(2)} ${previousX.toFixed(2)} ${heights[index - 1].toFixed(2)}`;
+  }
+
+  return `${path}L0 0Z`;
+}
 
 // Hand-picked horizontal (16:9) art lives in lib/cardPreload (BACKDROP_OVERRIDES)
 // so the preloader and the card always agree on the exact URL.
@@ -252,14 +283,18 @@ const MATCH_TTL_MS = 60_000; // how long a computed Match % is reused
 //     while the mouse was moving. It now only checks when the pointer is still.
 // ═══════════════════════════════════════════════════════════════════
 type PointerPos = { x: number; y: number; known: boolean; t: number };
-const pointer: PointerPos =
-  typeof window !== "undefined"
-    ? ((window as any).__pfPointer ??= { x: -1, y: -1, known: false, t: 0 })
-    : { x: -1, y: -1, known: false, t: 0 };
+type PointerWindow = Window & {
+  __pfPointer?: PointerPos;
+  __pfPointerBound?: boolean;
+};
+const pointerWindow: PointerWindow | undefined = typeof window !== "undefined" ? window : undefined;
+const pointer: PointerPos = pointerWindow
+  ? (pointerWindow.__pfPointer ??= { x: -1, y: -1, known: false, t: 0 })
+  : { x: -1, y: -1, known: false, t: 0 };
 
-if (typeof window !== "undefined" && !(window as any).__pfPointerBound) {
-  (window as any).__pfPointerBound = true;
-  window.addEventListener(
+if (pointerWindow && !pointerWindow.__pfPointerBound) {
+  pointerWindow.__pfPointerBound = true;
+  pointerWindow.addEventListener(
     "pointermove",
     (e: PointerEvent) => {
       pointer.x = e.clientX;
@@ -301,7 +336,10 @@ function pointerIsOver(el: Element | null): boolean {
 
 /** Run `fn` when the browser is idle (falls back to a short timeout). */
 function whenIdle(fn: () => void): () => void {
-  const w = window as any;
+  const w = window as Window & {
+    requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
+    cancelIdleCallback?: (handle: number) => void;
+  };
   if (typeof w.requestIdleCallback === "function") {
     const id = w.requestIdleCallback(fn, { timeout: 400 });
     return () => w.cancelIdleCallback?.(id);
@@ -475,6 +513,10 @@ export const MediaCard = memo(function MediaCard({
   const { cardStyle } = useCardStyle();
   const { resolved: displayMode } = useDisplayMode();
   const tvMode = displayMode === "tv";
+  const snowCapPath = useMemo(
+    () => createSnowCapPath(`${item.type}:${item.id}`),
+    [item.id, item.type],
+  );
   const usePortrait = !forceLandscape && !continueMode && cardStyle === "vertical";
   const tag = autoBadge(item, badge);
   const roundedStatusTag = tag === "RECENTLY ADDED" || tag === "COMING SOON";
@@ -594,7 +636,7 @@ export const MediaCard = memo(function MediaCard({
   const isLiked = !!titleState?.liked;
   const likeKind = titleState?.likeKind;
   const isDisliked = !!titleState?.disliked;
-  const dislikeKind = (titleState as any)?.dislikeKind as "normal" | "disgust" | undefined;
+  const dislikeKind = titleState?.dislikeKind;
 
   // ─────────────────────────────────────────────────────────────
   // HOVER STATE — single-owner, cursor-verified
@@ -924,7 +966,7 @@ export const MediaCard = memo(function MediaCard({
     return () => roRef.current?.disconnect();
   }, [isRanked, isDouble, r]);
 
-  const logoQ = useQuery<any>({
+  const logoQ = useQuery<Awaited<ReturnType<typeof api.cardArt>>>({
     queryKey: ["card-art", item.type, item.id],
     queryFn: () => api.cardArt(item.type as "movie" | "tv", item.id),
     enabled: isVisible && isTmdb && !!item.id && !usePortrait,
@@ -963,7 +1005,7 @@ export const MediaCard = memo(function MediaCard({
 
   // Hover-only data waits for a real dwell (hoverSettled), not the first frame.
   const needsGenreFetch = (!cont.genres || cont.genres.length === 0) && isTmdb;
-  const genreQ = useQuery<any>({
+  const genreQ = useQuery<{ genres: { id: number; name: string }[] }>({
     queryKey: ["tmdb-genres", item.type],
     queryFn: async () => {
       const endpoint = item.type === "movie" ? "genre/movie/list" : "genre/tv/list";
@@ -979,7 +1021,9 @@ export const MediaCard = memo(function MediaCard({
 
   let displayGenres: string[] = cont.genres?.filter(Boolean).slice(0, 3) ?? [];
   if (displayGenres.length === 0 && cont.genre_ids && genreQ.data?.genres) {
-    const genreMap = new Map<number, string>(genreQ.data.genres.map((g: any) => [g.id, g.name]));
+    const genreMap = new Map<number, string>(
+      genreQ.data.genres.map((genre) => [genre.id, genre.name]),
+    );
     displayGenres = cont.genre_ids
       .map((id) => genreMap.get(id))
       .filter((name): name is string => Boolean(name))
@@ -1153,6 +1197,16 @@ export const MediaCard = memo(function MediaCard({
             {item.title}
           </div>
         )}
+
+        <svg
+          aria-hidden="true"
+          data-card-snow=""
+          className="pointer-events-none absolute inset-x-0 top-0 z-[8] h-3 w-full"
+          viewBox="0 0 100 18"
+          preserveAspectRatio="none"
+        >
+          <path d={snowCapPath} fill="#f5f8fc" stroke="#dce8f5" strokeWidth="0.7" />
+        </svg>
 
         {isHovered && hoverSettled && trailerKey && trailerReady && (
           <div

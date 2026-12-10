@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import { useContext, useEffect, useRef, useState } from "react";
 import { AppDownloadModal } from "@/components/AppDownloadModal";
+import { WatchWaveLogo } from "@/components/WatchWaveLogo";
 import { NotificationsBell } from "@/components/NotificationsBell";
 import { DesktopNavLinks } from "@/components/DesktopNavLinks";
 import { MobileBottomDock } from "@/components/MobileBottomDock";
@@ -410,13 +411,13 @@ export function Navbar() {
               draggable={false}
             />
             <img
-              src="/assets/wlogonobg.png"
+              src="/logos/watchwave-christmas-wordmark-wide.png"
               alt="WatchWave"
-              width={640}
-              height={180}
-              className="hidden sm:block sm:h-[100px] lg:h-[105px] w-auto max-w-none object-contain md:mr-1 pointer-events-none"
+              width={1314}
+              height={490}
+              className="hidden sm:block sm:h-[58px] md:h-[62px] lg:h-[66px] w-auto max-w-none object-contain md:mr-1 pointer-events-none"
               style={{
-                height: tabletMode ? "clamp(82px, calc(74px + 2vmin), 98px)" : undefined,
+                height: tabletMode ? "clamp(56px, calc(52px + 1vmin), 68px)" : undefined,
               }}
               draggable={false}
             />
@@ -1185,13 +1186,9 @@ export function Navbar() {
           }`}
         >
           <div className="flex justify-between items-center px-[4%] h-[68px] shrink-0">
-            <img
-              src="/assets/wlogonobg.png"
+            <WatchWaveLogo
               alt="WatchWave"
-              width={190}
-              height={70}
-              className="h-[70px] w-[200px] -ml-12 mt-4 object-contain"
-              draggable={false}
+              className="h-[58px] w-12 object-contain"
             />
             <button onClick={() => setMenu(false)} className="text-white" aria-label="Close menu">
               <X size={26} />

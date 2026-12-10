@@ -8,7 +8,7 @@
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import { useQuery } from "@/lib/dataFetch";
@@ -45,9 +45,11 @@ import { useHomeRowPreferences } from "@/lib/homeRowPreferences";
 import { useUserCollections } from "@/lib/userCollections";
 import { getMatchPercentile } from "@/lib/recommendationEngine";
 import { useExperimentalFeatures } from "@/lib/experimentalFeatures";
+import { isRecentHeroItem, selectPersonalizedHeroItems } from "@/lib/heroSelection";
 
 // Cache home data for 5 minutes so navigating back feels instant
 const STALE_5M = 5 * 60 * 1000;
+const CHRISTMAS_MOVIE_KEYWORD_ID = 207317; // TMDB's Christmas keyword
 
 export const Route = createFileRoute("/")({
   ssr: false,
@@ -416,6 +418,35 @@ function DiscoveryRow({ definition }: { definition: (typeof ROW_DEFS)[number] })
   );
 }
 
+function HolidayMovieRow() {
+  const activeProfile = useActiveProfile();
+  const fetchPage = useCallback(
+    (page: number) =>
+      api
+        .byKeyword("movie", CHRISTMAS_MOVIE_KEYWORD_ID, page, {
+          sortBy: "vote_average.desc",
+          minVoteCount: 500,
+          releaseDateLte: new Date().toISOString().slice(0, 10),
+        })
+        .then((items) => items.filter((item) => item.poster)),
+    [],
+  );
+
+  return (
+    <SectionBoundary title="The Holiday Reel">
+      <Row
+        title="The Holiday Reel"
+        fetchPage={fetchPage}
+        cacheKey={`home-christmas-movies:${activeProfile?.id ?? "unselected"}`}
+        big
+        limit={25}
+        maxPages={5}
+        className="holiday-gift-row"
+      />
+    </SectionBoundary>
+  );
+}
+
 function HomeScrollReveal({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -453,7 +484,9 @@ function Home() {
   const homeRowPreferences = useHomeRowPreferences();
   const userCollections = useUserCollections();
   const experimentalFeatures = useExperimentalFeatures();
-  const [, setMatchRevision] = useState(0);
+  const [matchRevision, setMatchRevision] = useState(0);
+  const personalizedHeroEnabled =
+    experimentalFeatures.enabled && experimentalFeatures.personalizedHero;
   const [heroRotation] = useState(readHeroRotation);
   // Coming back from a category page lands on the exact row the user left.
   useRestoreScrollPoint();
@@ -517,6 +550,7 @@ function Home() {
     queryFn: () => api.topMovies(),
     staleTime: 12 * 60 * 60 * 1000,
     retry: 1,
+    enabled: !personalizedHeroEnabled,
   });
 
   const top10 = useQuery({
@@ -536,10 +570,9 @@ function Home() {
     retry: 1,
   });
 
-  // Build the billboard out of recent releases, older all-time greats and a
-  // couple of anime, then start at this visit's offset so the same few titles
-  // don't greet the user every time.
-  const heroItems = useMemo(() => {
+  // Personalized mode only ranks recent releases; the classic/popular pools
+  // remain available for the non-personalized mix.
+  const heroSelection = useMemo(() => {
     const seen = new Set<string>();
     const unique = (items: (MediaItem | undefined)[]): MediaItem[] => {
       const out: MediaItem[] = [];
@@ -553,7 +586,20 @@ function Home() {
       return out;
     };
 
-    let fresh = unique([...(trending.data ?? []), ...(heroToday.data ?? [])]);
+    const fresh = unique([...(trending.data ?? []), ...(heroToday.data ?? [])]);
+    if (personalizedHeroEnabled) {
+      const recentAnime = unique((heroAnime.data ?? []).filter((item) => isRecentHeroItem(item)));
+      return {
+        items: selectPersonalizedHeroItems(
+          [...fresh, ...recentAnime],
+          getMatchPercentile,
+          Date.now(),
+          HERO_SLOTS,
+        ),
+        scoreRevision: matchRevision,
+      };
+    }
+
     const classics = unique(
       (heroClassics.data ?? []).filter((it: MediaItem) => {
         const year = Number(it.year);
@@ -562,34 +608,29 @@ function Home() {
     );
     const anime = unique((heroAnime.data ?? []).slice(0, 2));
 
-    // Personalisation still biases *which* current titles surface (better
-    // matches come first in the pool) without freezing the first slide.
-    if (experimentalFeatures.enabled && experimentalFeatures.personalizedHero) {
-      fresh = fresh
-        .map((item, index) => ({ item, index, score: getMatchPercentile(item) }))
-        .sort((a, b) => b.score - a.score || a.index - b.index)
-        .map(({ item }) => item);
-    }
-
     const pool = mixHeroPool(fresh, classics);
     if (anime.length) {
       const step = Math.max(2, Math.floor(pool.length / (anime.length + 1)));
       anime.forEach((entry, i) => pool.splice(Math.min(pool.length, (i + 1) * step), 0, entry));
     }
-    if (!pool.length) return [];
+    if (!pool.length) return { items: [], scoreRevision: matchRevision };
 
     // Step a few titles per visit (not one) so the billboard visibly changes.
     const start = (heroRotation * 3) % pool.length;
-    return [...pool.slice(start), ...pool.slice(0, start)].slice(0, HERO_SLOTS);
+    return {
+      items: [...pool.slice(start), ...pool.slice(0, start)].slice(0, HERO_SLOTS),
+      scoreRevision: matchRevision,
+    };
   }, [
     trending.data,
     heroToday.data,
     heroClassics.data,
     heroAnime.data,
     heroRotation,
-    experimentalFeatures.enabled,
-    experimentalFeatures.personalizedHero,
+    personalizedHeroEnabled,
+    matchRevision,
   ]);
+  const heroItems = heroSelection.items;
 
   const profile = useActiveProfile();
   const cont = useContinueRow(profile?.id ?? null);
@@ -616,6 +657,7 @@ function Home() {
           big
           lazy={false}
           className="!mt-0"
+          christmasOrnament="ball"
         />
       ) : null,
     top10: top10.data?.length ? <Top10Row title="Top 10 in My Country" items={top10.data} /> : null,
@@ -627,8 +669,15 @@ function Home() {
     trending: trending.isLoading ? (
       <RowSkeleton title="Pure Heart Hits" />
     ) : (
-      <Row title="Pure Heart Hits" items={trending.data ?? []} big exploreKey="trending" />
+      <Row
+        title="Pure Heart Hits"
+        items={trending.data ?? []}
+        big
+        exploreKey="trending"
+        christmasOrnament="cane"
+      />
     ),
+    holidayReel: <HolidayMovieRow />,
     myList: <HomeMyListRow />,
     userCollections: (
       <CollectionsHomeRow

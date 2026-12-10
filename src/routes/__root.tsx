@@ -30,6 +30,7 @@ const Analytics = lazy(() =>
 import { notify } from "@/lib/notify";
 import { installAndroidTopFallback } from "@/lib/safeAreaFallback";
 import { isPermissionDenied } from "@/lib/errors";
+import { useExperimentalFeatures } from "@/lib/experimentalFeatures";
 const SignInPrompt = lazy(() =>
   import("@/components/SignInPrompt").then((m) => ({ default: m.SignInPrompt })),
 );
@@ -47,6 +48,9 @@ import {
 import { TitleModal } from "@/components/TitleModal";
 import { ContinuousAmbient, ContinuousAmbientScope } from "@/components/ContinuousAmbient";
 import { ContextActions } from "@/components/ContextActions";
+import { ChristmasBackground } from "@/components/ChristmasBackground";
+import { ChristmasSnow } from "@/components/ChristmasSnow";
+import { WatchWaveLogo } from "@/components/WatchWaveLogo";
 
 const LazyAuthPage = lazy(() =>
   import("@/components/AuthPageView").then((module) => ({ default: module.AuthPage })),
@@ -371,8 +375,7 @@ function ProfilePickerSkeleton() {
       <div className="relative z-10 grid h-dvh place-items-center overflow-hidden px-4 py-6 md:py-10">
         <div className="flex h-full w-full max-w-6xl flex-col md:max-w-[560px] md:justify-self-start md:pl-[7vw]">
           <div className="mb-2 shrink-0 pl-9 md:pl-1">
-            <img
-              src="/assets/wlogonobg.png"
+            <WatchWaveLogo
               alt="WATCHWAVE"
               className="watchwave-wordmark-image profile-picker-wordmark"
             />
@@ -435,6 +438,7 @@ function RootChrome() {
   const { active: titleModal } = useTitleModalState();
   const { resolved: displayMode, navigationStyle } = useDisplayMode();
   const { user } = useAuth();
+  const experimentalFeatures = useExperimentalFeatures();
   const LEGAL =
     path === "/privacy" || path === "/terms" || path === "/disclaimer" || path === "/faq";
 
@@ -533,9 +537,11 @@ function RootChrome() {
       });
       target.dispatchEvent(escape);
       if (!escape.defaultPrevented) {
-        dialog.querySelector<HTMLElement>(
-          'button[aria-label*="Close" i], button[aria-label*="Cancel" i]',
-        )?.click();
+        dialog
+          .querySelector<HTMLElement>(
+            'button[aria-label*="Close" i], button[aria-label*="Cancel" i]',
+          )
+          ?.click();
       }
     };
     window.addEventListener("watchwave:android-back", onAndroidBack);
@@ -622,10 +628,18 @@ function RootChrome() {
     path === "/onboarding" ||
     path === "/reset-password" ||
     (LEGAL && mounted && !user);
-
+  const christmasModeEnabled = experimentalFeatures.enabled && experimentalFeatures.christmasMode;
   return (
     <>
       <TopProgressBar />
+      {christmasModeEnabled && (
+        <>
+          {decision === "allow" && path !== "/" && <ChristmasBackground />}
+          <div className="christmas-snow-layer" aria-hidden="true">
+            <ChristmasSnow />
+          </div>
+        </>
+      )}
       <ProfileGate />
       <HydrateFailureWatcher />
       <Suspense fallback={null}>
@@ -651,8 +665,12 @@ function RootChrome() {
           {!bare && (displayMode === "tv" ? <TvSidebar /> : <Navbar />)}
           <main
             data-tv-content=""
-            data-mobile-safe-page={displayMode !== "tv" && !path.startsWith("/title/") ? "" : undefined}
+            data-mobile-safe-page={
+              displayMode !== "tv" && !path.startsWith("/title/") ? "" : undefined
+            }
             className={`min-h-screen pb-[104px] ${
+              christmasModeEnabled ? "christmas-card-snow-enabled" : ""
+            } ${christmasModeEnabled ? "christmas-page-background" : ""} ${
               navigationStyle === "dock" ? "lg:pb-[104px]" : "lg:pb-0"
             }`}
           >

@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/authContext";
 import { friendlyError } from "@/lib/errors";
 import { api } from "@/lib/api";
 import { AppDownloadModal } from "@/components/AppDownloadModal";
+import { WatchWaveLogo } from "@/components/WatchWaveLogo";
 import { Download } from "lucide-react";
 import { RECOVERY_EMAIL_KEY } from "@/lib/passwordRecovery";
 import { Button } from "@/components/ui/button";
@@ -575,12 +576,9 @@ export function AuthPage() {
             aria-label="WatchWave home"
             className="relative z-10 inline-flex items-center"
           >
-            <img
-              // HALLOWEEN: spider logo (faded edges, sized for the image box)
-              src="/assets/wlogonobg.png"
+            <WatchWaveLogo
               alt="WATCHWAVE"
               className="watchwave-wordmark-image auth-wordmark-image pointer-events-none"
-              draggable={false}
             />
           </Link>
 

@@ -2,6 +2,78 @@
 @source "../src";
 @import "tw-animate-css";
 @import "./styles.fonts.css";
+.christmas-snow-layer {
+  position: fixed;
+  inset: var(--safe-top, 0px) 0 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+  contain: paint;
+}
+
+.christmas-page-background {
+  position: relative;
+  isolation: isolate;
+}
+
+.christmas-card-snow-enabled [data-card-snow] {
+  display: block;
+}
+
+[data-card-snow] {
+  display: none;
+}
+
+.christmas-ambient-decoration {
+  position: fixed;
+  z-index: 31;
+  inset: var(--safe-top, 0px) 0 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.christmas-ambient-ornament {
+  position: absolute;
+  display: block;
+  max-width: none;
+  pointer-events: none;
+}
+
+.christmas-ambient-ornament {
+  height: auto;
+  object-fit: contain;
+}
+
+.christmas-ambient-ornament img,
+.christmas-ambient-ornament svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+}
+
+.christmas-row-corner-ornament {
+  position: absolute;
+  top: -12px;
+  right: 4%;
+  z-index: 12;
+  width: clamp(32px, 4vw, 46px);
+  height: auto;
+  opacity: 0.9;
+  pointer-events: none;
+  transform: rotate(12deg);
+}
+
+.christmas-snow-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 @keyframes top-progress-indeterminate {
   0% {
     transform: translateX(-110%);
@@ -120,6 +192,26 @@
   }
 }
 
+@media (max-width: 639px) {
+  .watchwave-wordmark-image,
+  .signup-header img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+  }
+
+  .profile-picker-wordmark {
+    width: 40px;
+    height: 40px;
+    margin-left: -15px;
+  }
+
+  .watchwave-wordmark-image.auth-wordmark-image {
+    width: 40px;
+    height: 40px;
+  }
+}
+
 @media (min-width: 768px) {
   .profile-picker-heading {
     margin-left: -5px;
@@ -129,6 +221,8 @@
 .auth-wordmark-image {
   width: clamp(190px, 30vw, 250px);
   height: 62px;
+  object-fit: cover;
+  object-position: center 51%;
 }
 
 .auth-page {
@@ -1841,8 +1935,7 @@ html[data-mode="tv"] {
   scroll-padding: 8vh 5vw;
 }
 /* TV focus: one clear focused item, scaled with a white ring and soft glow. */
-html[data-mode="tv"]
-  :where(a[href], button, [role="button"], [tabindex]:not([tabindex="-1"])) {
+html[data-mode="tv"] :where(a[href], button, [role="button"], [tabindex]:not([tabindex="-1"])) {
   transition:
     scale 150ms ease-out,
     box-shadow 150ms ease-out,
@@ -2923,7 +3016,9 @@ html[data-mode="tv"] body [data-sonner-toaster] [data-sonner-toast] [data-descri
 @media (hover: hover) and (pointer: fine) {
   /* Lift the whole section holding the open card above later rows. */
   :is(.home-scroll-reveal, .ww-scroll-reveal, .media-card-shelf):has([data-media-id]:hover),
-  :is(.home-scroll-reveal, .ww-scroll-reveal, .media-card-shelf):has([data-media-id]:focus-visible) {
+  :is(.home-scroll-reveal, .ww-scroll-reveal, .media-card-shelf):has(
+    [data-media-id]:focus-visible
+  ) {
     position: relative;
     z-index: 40;
   }
@@ -3002,4 +3097,45 @@ html::before {
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0));
   pointer-events: none;
   z-index: 90;
+}
+
+.holiday-gift-row {
+  isolation: isolate;
+}
+
+.holiday-gift-row::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: -22px;
+  left: 0;
+  width: clamp(220px, 24vw, 380px);
+  aspect-ratio: 1;
+  background: url("/images/present.png") center / contain no-repeat;
+  filter: drop-shadow(0 10px 12px rgb(0 0 0 / 68%));
+  pointer-events: none;
+}
+
+.holiday-gift-row .catalog-row-track {
+  padding-left: clamp(180px, 19vw, 300px) !important;
+}
+
+.holiday-gift-row .catalog-row-scroller {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 640px) {
+  .holiday-gift-row::before {
+    top: -12px;
+    width: clamp(210px, 58vw, 270px);
+  }
+
+  .holiday-gift-row .catalog-row-track {
+    padding-left: clamp(142px, 42vw, 175px) !important;
+  }
+}
+
+html[data-mode="tv"] .holiday-gift-row .catalog-row-track {
+  padding-left: clamp(230px, 17vw, 330px) !important;
 }

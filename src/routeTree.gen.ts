@@ -40,6 +40,7 @@ import { Route as Api4khdhubRouteImport } from './routes/api/4khdhub'
 import { Route as ApiAnimeflixRouteImport } from './routes/api/animeflix'
 import { Route as ApiDownloadRouteImport } from './routes/api/download'
 import { Route as ApiDownloadFileRouteImport } from './routes/api/download-file'
+import { Route as ApiFetchDownloadSourcesRouteImport } from './routes/api/fetch-download-sources'
 import { Route as ApiHdhub4uRouteImport } from './routes/api/hdhub4u'
 import { Route as ApiKhdhubRouteImport } from './routes/api/khdhub'
 import { Route as ApiStreamripRouteImport } from './routes/api/streamrip'
@@ -53,6 +54,7 @@ import { Route as ApiPublicCardArtRouteImport } from './routes/api/public/card-a
 import { Route as ApiPublicImgRouteImport } from './routes/api/public/img'
 import { Route as ApiPublicIntrodbRouteImport } from './routes/api/public/introdb'
 import { Route as ApiPublicLiveFeedRouteImport } from './routes/api/public/live-feed'
+import { Route as ApiPublicRatingsRouteImport } from './routes/api/public/ratings'
 import { Route as IntegrationsTraktCallbackRouteImport } from './routes/integrations/trakt/callback'
 import { Route as TitleTypeIdRouteImport } from './routes/title.$type.$id'
 import { Route as ApiPublicTmdbSplatRouteImport } from './routes/api/public/tmdb.$'
@@ -214,6 +216,11 @@ const ApiDownloadFileRoute = ApiDownloadFileRouteImport.update({
   path: '/api/download-file',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiFetchDownloadSourcesRoute = ApiFetchDownloadSourcesRouteImport.update({
+  id: '/api/fetch-download-sources',
+  path: '/api/fetch-download-sources',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiHdhub4uRoute = ApiHdhub4uRouteImport.update({
   id: '/api/hdhub4u',
   path: '/api/hdhub4u',
@@ -279,6 +286,11 @@ const ApiPublicLiveFeedRoute = ApiPublicLiveFeedRouteImport.update({
   path: '/api/public/live-feed',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicRatingsRoute = ApiPublicRatingsRouteImport.update({
+  id: '/api/public/ratings',
+  path: '/api/public/ratings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IntegrationsTraktCallbackRoute =
   IntegrationsTraktCallbackRouteImport.update({
     id: '/integrations/trakt/callback',
@@ -338,6 +350,7 @@ export interface FileRoutesByFullPath {
   '/api/animeflix': typeof ApiAnimeflixRoute
   '/api/download': typeof ApiDownloadRoute
   '/api/download-file': typeof ApiDownloadFileRoute
+  '/api/fetch-download-sources': typeof ApiFetchDownloadSourcesRoute
   '/api/hdhub4u': typeof ApiHdhub4uRoute
   '/api/khdhub': typeof ApiKhdhubRoute
   '/api/streamrip': typeof ApiStreamripRoute
@@ -351,6 +364,7 @@ export interface FileRoutesByFullPath {
   '/api/public/img': typeof ApiPublicImgRoute
   '/api/public/introdb': typeof ApiPublicIntrodbRoute
   '/api/public/live-feed': typeof ApiPublicLiveFeedRoute
+  '/api/public/ratings': typeof ApiPublicRatingsRoute
   '/integrations/trakt/callback': typeof IntegrationsTraktCallbackRoute
   '/title/$type/$id': typeof TitleTypeIdRoute
   '/api/public/tmdb/$': typeof ApiPublicTmdbSplatRoute
@@ -389,6 +403,7 @@ export interface FileRoutesByTo {
   '/api/animeflix': typeof ApiAnimeflixRoute
   '/api/download': typeof ApiDownloadRoute
   '/api/download-file': typeof ApiDownloadFileRoute
+  '/api/fetch-download-sources': typeof ApiFetchDownloadSourcesRoute
   '/api/hdhub4u': typeof ApiHdhub4uRoute
   '/api/khdhub': typeof ApiKhdhubRoute
   '/api/streamrip': typeof ApiStreamripRoute
@@ -402,6 +417,7 @@ export interface FileRoutesByTo {
   '/api/public/img': typeof ApiPublicImgRoute
   '/api/public/introdb': typeof ApiPublicIntrodbRoute
   '/api/public/live-feed': typeof ApiPublicLiveFeedRoute
+  '/api/public/ratings': typeof ApiPublicRatingsRoute
   '/integrations/trakt/callback': typeof IntegrationsTraktCallbackRoute
   '/title/$type/$id': typeof TitleTypeIdRoute
   '/api/public/tmdb/$': typeof ApiPublicTmdbSplatRoute
@@ -441,6 +457,7 @@ export interface FileRoutesById {
   '/api/animeflix': typeof ApiAnimeflixRoute
   '/api/download': typeof ApiDownloadRoute
   '/api/download-file': typeof ApiDownloadFileRoute
+  '/api/fetch-download-sources': typeof ApiFetchDownloadSourcesRoute
   '/api/hdhub4u': typeof ApiHdhub4uRoute
   '/api/khdhub': typeof ApiKhdhubRoute
   '/api/streamrip': typeof ApiStreamripRoute
@@ -454,6 +471,7 @@ export interface FileRoutesById {
   '/api/public/img': typeof ApiPublicImgRoute
   '/api/public/introdb': typeof ApiPublicIntrodbRoute
   '/api/public/live-feed': typeof ApiPublicLiveFeedRoute
+  '/api/public/ratings': typeof ApiPublicRatingsRoute
   '/integrations/trakt/callback': typeof IntegrationsTraktCallbackRoute
   '/title/$type/$id': typeof TitleTypeIdRoute
   '/api/public/tmdb/$': typeof ApiPublicTmdbSplatRoute
@@ -494,6 +512,7 @@ export interface FileRouteTypes {
     | '/api/animeflix'
     | '/api/download'
     | '/api/download-file'
+    | '/api/fetch-download-sources'
     | '/api/hdhub4u'
     | '/api/khdhub'
     | '/api/streamrip'
@@ -507,6 +526,7 @@ export interface FileRouteTypes {
     | '/api/public/img'
     | '/api/public/introdb'
     | '/api/public/live-feed'
+    | '/api/public/ratings'
     | '/integrations/trakt/callback'
     | '/title/$type/$id'
     | '/api/public/tmdb/$'
@@ -545,6 +565,7 @@ export interface FileRouteTypes {
     | '/api/animeflix'
     | '/api/download'
     | '/api/download-file'
+    | '/api/fetch-download-sources'
     | '/api/hdhub4u'
     | '/api/khdhub'
     | '/api/streamrip'
@@ -558,6 +579,7 @@ export interface FileRouteTypes {
     | '/api/public/img'
     | '/api/public/introdb'
     | '/api/public/live-feed'
+    | '/api/public/ratings'
     | '/integrations/trakt/callback'
     | '/title/$type/$id'
     | '/api/public/tmdb/$'
@@ -596,6 +618,7 @@ export interface FileRouteTypes {
     | '/api/animeflix'
     | '/api/download'
     | '/api/download-file'
+    | '/api/fetch-download-sources'
     | '/api/hdhub4u'
     | '/api/khdhub'
     | '/api/streamrip'
@@ -609,6 +632,7 @@ export interface FileRouteTypes {
     | '/api/public/img'
     | '/api/public/introdb'
     | '/api/public/live-feed'
+    | '/api/public/ratings'
     | '/integrations/trakt/callback'
     | '/title/$type/$id'
     | '/api/public/tmdb/$'
@@ -648,6 +672,7 @@ export interface RootRouteChildren {
   ApiAnimeflixRoute: typeof ApiAnimeflixRoute
   ApiDownloadRoute: typeof ApiDownloadRoute
   ApiDownloadFileRoute: typeof ApiDownloadFileRoute
+  ApiFetchDownloadSourcesRoute: typeof ApiFetchDownloadSourcesRoute
   ApiHdhub4uRoute: typeof ApiHdhub4uRoute
   ApiKhdhubRoute: typeof ApiKhdhubRoute
   ApiStreamripRoute: typeof ApiStreamripRoute
@@ -661,6 +686,7 @@ export interface RootRouteChildren {
   ApiPublicImgRoute: typeof ApiPublicImgRoute
   ApiPublicIntrodbRoute: typeof ApiPublicIntrodbRoute
   ApiPublicLiveFeedRoute: typeof ApiPublicLiveFeedRoute
+  ApiPublicRatingsRoute: typeof ApiPublicRatingsRoute
   IntegrationsTraktCallbackRoute: typeof IntegrationsTraktCallbackRoute
   TitleTypeIdRoute: typeof TitleTypeIdRoute
   ApiPublicTmdbSplatRoute: typeof ApiPublicTmdbSplatRoute
@@ -887,6 +913,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiDownloadFileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/fetch-download-sources': {
+      id: '/api/fetch-download-sources'
+      path: '/api/fetch-download-sources'
+      fullPath: '/api/fetch-download-sources'
+      preLoaderRoute: typeof ApiFetchDownloadSourcesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/hdhub4u': {
       id: '/api/hdhub4u'
       path: '/api/hdhub4u'
@@ -978,6 +1011,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicLiveFeedRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/ratings': {
+      id: '/api/public/ratings'
+      path: '/api/public/ratings'
+      fullPath: '/api/public/ratings'
+      preLoaderRoute: typeof ApiPublicRatingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/integrations/trakt/callback': {
       id: '/integrations/trakt/callback'
       path: '/integrations/trakt/callback'
@@ -1048,6 +1088,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAnimeflixRoute: ApiAnimeflixRoute,
   ApiDownloadRoute: ApiDownloadRoute,
   ApiDownloadFileRoute: ApiDownloadFileRoute,
+  ApiFetchDownloadSourcesRoute: ApiFetchDownloadSourcesRoute,
   ApiHdhub4uRoute: ApiHdhub4uRoute,
   ApiKhdhubRoute: ApiKhdhubRoute,
   ApiStreamripRoute: ApiStreamripRoute,
@@ -1061,6 +1102,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicImgRoute: ApiPublicImgRoute,
   ApiPublicIntrodbRoute: ApiPublicIntrodbRoute,
   ApiPublicLiveFeedRoute: ApiPublicLiveFeedRoute,
+  ApiPublicRatingsRoute: ApiPublicRatingsRoute,
   IntegrationsTraktCallbackRoute: IntegrationsTraktCallbackRoute,
   TitleTypeIdRoute: TitleTypeIdRoute,
   ApiPublicTmdbSplatRoute: ApiPublicTmdbSplatRoute,

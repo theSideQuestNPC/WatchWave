@@ -3,6 +3,7 @@ import { setItemSafe } from "@/lib/safeStorage";
 import { USER_COLLECTIONS_EVENT } from "@/lib/userCollections";
 
 export const HOME_ROWS = [
+  { id: "holidayReel", label: "The Holiday Reel", pinned: true },
   { id: "continueWatching", label: "Continue Watching", pinned: true },
   { id: "top10", label: "Top 10 Today" },
   { id: "liveTv", label: "Live TV" },
@@ -38,6 +39,7 @@ export type HomeRowPreferences = {
 const STORAGE_KEY = "pf_home_row_preferences";
 const CHANGE_EVENT = "pf-home-row-preferences";
 const builtInIds = HOME_ROWS.map(({ id }) => id);
+const pinnedIds = HOME_ROWS.filter((row) => "pinned" in row && row.pinned).map(({ id }) => id);
 const defaultPreferences = (): HomeRowPreferences => ({
   order: [...builtInIds],
   hidden: [],
@@ -75,8 +77,8 @@ function readPreferences(): HomeRowPreferences {
     }
 
     return {
-      order: uniqueOrder,
-      hidden: [...new Set(hidden.filter((id) => id !== "continueWatching"))],
+      order: [...pinnedIds, ...uniqueOrder.filter((id) => !pinnedIds.includes(id))],
+      hidden: [...new Set(hidden.filter((id) => !pinnedIds.includes(id)))],
     };
   } catch {
     return defaultPreferences();
@@ -114,12 +116,13 @@ function subscribe(onChange: () => void) {
 }
 
 export function updateHomeRowPreferences(next: HomeRowPreferences): boolean {
-  const order = [
+  const uniqueOrder = [
     ...new Set(next.order.filter((id) => isValidId(id))),
     ...builtInIds.filter((id) => !next.order.includes(id)),
   ];
+  const order = [...pinnedIds, ...uniqueOrder.filter((id) => !pinnedIds.includes(id))];
   const hidden = [
-    ...new Set(next.hidden.filter((id) => id !== "continueWatching" && isValidId(id))),
+    ...new Set(next.hidden.filter((id) => isValidId(id) && !pinnedIds.includes(id))),
   ];
   const updated = { order, hidden };
   if (!setItemSafe(STORAGE_KEY, JSON.stringify(updated))) return false;

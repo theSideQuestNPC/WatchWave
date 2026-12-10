@@ -152,7 +152,7 @@ function LiveTv() {
     });
   }, []);
 
-  if (!mounted) return <LiveTvSkeleton />;
+  if (!mounted) return <LiveTvSkeleton section={section} onSectionChange={setSection} />;
 
   if (section === "sports") {
     return (
@@ -172,7 +172,8 @@ function LiveTv() {
     );
   }
 
-  if (!guide.data && guide.isLoading) return <LiveTvSkeleton />;
+  if (!guide.data && guide.isLoading)
+    return <LiveTvSkeleton section={section} onSectionChange={setSection} />;
 
   if (!guide.data && guide.error) {
     return (
@@ -181,13 +182,26 @@ function LiveTv() {
         style={{ backgroundColor: DEFAULT_CHROME_AMBIENT }}
       >
         <div className="mx-auto max-w-[1800px]">
+          <SectionSwitch value={section} onChange={setSection} />
           <LiveGuideError onRetry={() => void guide.refetch()} />
         </div>
       </main>
     );
   }
 
-  if (!guide.data || !heroChannel) return <LiveTvSkeleton />;
+  if (!guide.data || !heroChannel) {
+    return (
+      <main
+        className="min-h-screen px-4 pt-[120px] text-white"
+        style={{ backgroundColor: DEFAULT_CHROME_AMBIENT }}
+      >
+        <div className="mx-auto max-w-[1800px]">
+          <SectionSwitch value={section} onChange={setSection} />
+          <LiveGuideError onRetry={() => void guide.refetch()} />
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main
@@ -325,9 +339,21 @@ function SectionSwitch({
   );
 }
 
-function LiveTvSkeleton() {
+function LiveTvSkeleton({
+  section,
+  onSectionChange,
+}: {
+  section: "live" | "sports";
+  onSectionChange: (value: "live" | "sports") => void;
+}) {
   return (
-    <main className="min-h-screen text-white" style={{ backgroundColor: DEFAULT_CHROME_AMBIENT }}>
+    <main
+      className="relative min-h-screen text-white"
+      style={{ backgroundColor: DEFAULT_CHROME_AMBIENT }}
+    >
+      <div className="absolute left-4 right-4 top-[76px] z-10 mx-auto max-w-[1800px] md:left-8 md:right-8 lg:left-10 lg:right-10">
+        <SectionSwitch value={section} onChange={onSectionChange} className="!pt-0" />
+      </div>
       <LiveHeroSkeleton />
       <div className="mx-auto max-w-[1800px] overflow-hidden px-4 pb-14 pt-2 md:px-8 lg:px-10">
         <div className="grid min-w-0 grid-cols-[124px_minmax(0,1fr)] gap-2 md:grid-cols-[176px_minmax(0,1fr)]">
