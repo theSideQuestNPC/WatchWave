@@ -32,4 +32,27 @@ describe("Christmas snow physics", () => {
     expect(surface.heights[center]).toBeGreaterThan(originalHeight * 0.8);
     expect(surface.heights[center]).toBeLessThan(originalHeight);
   });
+
+  it("keeps snow tapered at the left and right screen edges", () => {
+    const surface = createSnowSurface(320, 4, 80);
+
+    for (let frame = 0; frame < 1800; frame += 1) {
+      for (let edgeDistance = 0; edgeDistance <= 48; edgeDistance += 8) {
+        accumulateSnow(surface, edgeDistance, 3);
+        accumulateSnow(surface, 320 - edgeDistance, 3);
+      }
+      advanceSnowSurface(surface, 1 / 30, 0.5);
+    }
+
+    const center = Math.floor(surface.heights.length / 2);
+    const edgeCells = Math.ceil(48 / surface.cellWidth);
+    const leftEdgeHeight = Math.max(...surface.heights.slice(0, edgeCells + 1));
+    const rightEdgeHeight = Math.max(...surface.heights.slice(-edgeCells - 1));
+    expect(surface.heights[0]).toBe(0);
+    expect(surface.heights[surface.heights.length - 1]).toBe(0);
+    expect(leftEdgeHeight).toBeLessThan(10);
+    expect(rightEdgeHeight).toBeLessThan(10);
+    expect(surface.heights[center]).toBeGreaterThan(leftEdgeHeight);
+    expect(surface.heights[center]).toBeGreaterThan(rightEdgeHeight);
+  });
 });

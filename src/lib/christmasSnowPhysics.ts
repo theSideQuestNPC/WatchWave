@@ -2,6 +2,7 @@ export type SnowSurface = {
   cellWidth: number;
   heights: Float32Array;
   recoveryTargets: Float32Array;
+  edgeFactors: Float32Array;
   flow: Float32Array;
   maxHeight: number;
 };
@@ -10,9 +11,22 @@ export function createSnowSurface(width: number, cellWidth = 4, maxHeight = 72):
   const count = Math.max(2, Math.ceil(width / cellWidth) + 1);
   const heights = new Float32Array(count);
   const recoveryTargets = new Float32Array(count);
+  const edgeFactors = new Float32Array(count);
+  const edgeFadeCells = Math.max(
+    1,
+    Math.min(
+      Math.floor((count - 1) / 2),
+      Math.max(2, Math.ceil(Math.min(width * 0.28, 120) / cellWidth)),
+    ),
+  );
 
   for (let index = 0; index < count; index += 1) {
-    const height = 11 + Math.sin(index * 0.17) * 2 + Math.sin(index * 0.061 + 0.8) * 2.2;
+    const edgeDistance = Math.min(index, count - index - 1);
+    const progress = Math.min(1, edgeDistance / edgeFadeCells);
+    const edgeFactor = progress ** 4;
+    const height =
+      (11 + Math.sin(index * 0.17) * 2 + Math.sin(index * 0.061 + 0.8) * 2.2) * edgeFactor;
+    edgeFactors[index] = edgeFactor;
     heights[index] = height;
     recoveryTargets[index] = height;
   }
@@ -21,6 +35,7 @@ export function createSnowSurface(width: number, cellWidth = 4, maxHeight = 72):
     cellWidth,
     heights,
     recoveryTargets,
+    edgeFactors,
     flow: new Float32Array(count),
     maxHeight,
   };
@@ -36,8 +51,9 @@ export function accumulateSnow(surface: SnowSurface, x: number, amount: number):
     const index = center + offset;
     if (index < 0 || index >= surface.heights.length) continue;
 
+    const maxHeight = surface.maxHeight * surface.edgeFactors[index];
     surface.heights[index] = Math.min(
-      surface.maxHeight,
+      maxHeight,
       surface.heights[index] + amount * weights[offset + 2],
     );
     surface.recoveryTargets[index] = Math.max(
@@ -85,7 +101,7 @@ export function advanceSnowSurface(
     const height = surface.heights[index] + surface.flow[index];
     const missing = Math.max(0, surface.recoveryTargets[index] - height);
     surface.heights[index] = Math.min(
-      surface.maxHeight,
+      surface.maxHeight * surface.edgeFactors[index],
       Math.max(0, height + Math.min(missing, refillRate * delta)),
     );
   }

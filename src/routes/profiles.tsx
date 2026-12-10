@@ -528,7 +528,7 @@ function TvLayout({
     pickTitleLogoUrl(heroImagesQ.data?.logos) || animeLogoQ.data?.logo || undefined;
   return (
     <div className="relative min-h-screen bg-black text-white overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 overflow-hidden md:inset-y-0 md:left-auto md:right-0 md:w-[55%]">
+      <div className="pointer-events-none fixed inset-0 overflow-hidden md:inset-y-0 md:left-auto md:right-0 md:w-[55%]">
         {hero?.backdrop && (
           <img
             key={hero.backdrop}

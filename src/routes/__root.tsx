@@ -48,6 +48,7 @@ import {
 import { TitleModal } from "@/components/TitleModal";
 import { ContinuousAmbient, ContinuousAmbientScope } from "@/components/ContinuousAmbient";
 import { ContextActions } from "@/components/ContextActions";
+import { ChristmasBackground } from "@/components/ChristmasBackground";
 import { ChristmasSnow } from "@/components/ChristmasSnow";
 import { WatchWaveLogo } from "@/components/WatchWaveLogo";
 
@@ -536,9 +537,11 @@ function RootChrome() {
       });
       target.dispatchEvent(escape);
       if (!escape.defaultPrevented) {
-        dialog.querySelector<HTMLElement>(
-          'button[aria-label*="Close" i], button[aria-label*="Cancel" i]',
-        )?.click();
+        dialog
+          .querySelector<HTMLElement>(
+            'button[aria-label*="Close" i], button[aria-label*="Cancel" i]',
+          )
+          ?.click();
       }
     };
     window.addEventListener("watchwave:android-back", onAndroidBack);
@@ -625,21 +628,17 @@ function RootChrome() {
     path === "/onboarding" ||
     path === "/reset-password" ||
     (LEGAL && mounted && !user);
-  const christmasEffectsEnabled =
-    experimentalFeatures.enabled &&
-    experimentalFeatures.christmasMode &&
-    decision === "allow" &&
-    !bare &&
-    !titleModal &&
-    !["/anime-stream", "/live", "/sports", "/tv"].includes(path);
-
+  const christmasModeEnabled = experimentalFeatures.enabled && experimentalFeatures.christmasMode;
   return (
     <>
       <TopProgressBar />
-      {christmasEffectsEnabled && (
-        <div className="christmas-snow-layer" aria-hidden="true">
-          <ChristmasSnow />
-        </div>
+      {christmasModeEnabled && (
+        <>
+          {decision === "allow" && path !== "/" && <ChristmasBackground />}
+          <div className="christmas-snow-layer" aria-hidden="true">
+            <ChristmasSnow />
+          </div>
+        </>
       )}
       <ProfileGate />
       <HydrateFailureWatcher />
@@ -663,16 +662,15 @@ function RootChrome() {
 
       {decision === "allow" && (
         <>
-          {!bare &&
-            (displayMode === "tv" ? (
-              <TvSidebar />
-            ) : (
-              <Navbar />
-            ))}
+          {!bare && (displayMode === "tv" ? <TvSidebar /> : <Navbar />)}
           <main
             data-tv-content=""
-            data-mobile-safe-page={displayMode !== "tv" && !path.startsWith("/title/") ? "" : undefined}
+            data-mobile-safe-page={
+              displayMode !== "tv" && !path.startsWith("/title/") ? "" : undefined
+            }
             className={`min-h-screen pb-[104px] ${
+              christmasModeEnabled ? "christmas-card-snow-enabled" : ""
+            } ${christmasModeEnabled ? "christmas-page-background" : ""} ${
               navigationStyle === "dock" ? "lg:pb-[104px]" : "lg:pb-0"
             }`}
           >

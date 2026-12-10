@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { AWARD_CATEGORIES, type AwardCategory } from "@/lib/awards";
 import { HorizontalScrollFade } from "@/components/HorizontalScrollFade";
+import { HolidayRowTitle } from "@/components/HolidayRowTitle";
 
 const NF_FONT = '"League Spartan Variable", "Inter Variable", system-ui, sans-serif';
 const AWARD_CARD_COLOR = "#f1e5cc";
@@ -21,7 +22,7 @@ export function AwardsRow({ onSelect }: { onSelect: (award: AwardCategory) => vo
             margin: 0,
           }}
         >
-          Browse by Awards
+          <HolidayRowTitle>Browse by Awards</HolidayRowTitle>
         </h2>
       </div>
       <HorizontalScrollFade className="no-scrollbar flex gap-3 overflow-x-auto px-[4%] pb-2 scroll-smooth md:gap-5">

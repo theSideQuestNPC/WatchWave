@@ -41,8 +41,7 @@ import android.util.Rational;
 public final class MainActivity extends Activity {
     private static final String HOME_URL = "https://watchwave.pro/";
     private static final int PAGE_BACKGROUND = 0xFF000000;
-    private static final float STATUS_BAR_CLEARANCE_REDUCTION_CSS_PX = 5f;
-    private static final float STATUS_BAR_FALLBACK_CSS_PX = 23f;
+    private static final float STATUS_BAR_FALLBACK_CSS_PX = 28f;
     /** Content is laid out behind both bars; nothing is pushed away from the screen edges. */
     private static final int EDGE_TO_EDGE_FLAGS = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
             | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
@@ -81,7 +80,7 @@ public final class MainActivity extends Activity {
             + "document.documentElement.classList.add('android-app');"
             + "var sid='watchwave-android-safe-area';"
             + "if(!document.getElementById(sid)){var st=document.createElement('style');st.id=sid;"
-            + "st.textContent='html.android-app header.wwave-header{box-sizing:content-box;padding-top:var(--safe-top,23px)!important}html.android-app [data-mobile-safe-page]{padding-top:var(--safe-top,23px)!important}html.android-app [data-mobile-safe-page] .profile-picker-viewport{height:calc(100dvh - var(--safe-top,23px))!important}html.android-app [aria-labelledby=settings-title]{padding-top:var(--safe-top,23px)!important}html.android-app [data-top-progress-bar],html.android-app [aria-hidden][class~=\"fixed\"][class~=\"top-0\"][class~=\"left-0\"][class~=\"right-0\"][class~=\"h-[3px]\"]{display:none!important}';"
+            + "st.textContent='html.android-app header.wwave-header{box-sizing:content-box;padding-top:var(--safe-top,28px)!important}html.android-app [data-mobile-safe-page]{padding-top:var(--safe-top,28px)!important}html.android-app [data-mobile-safe-page] .profile-picker-viewport{height:calc(100dvh - var(--safe-top,28px))!important}html.android-app [aria-labelledby=settings-title]{padding-top:var(--safe-top,28px)!important}html.android-app [data-top-progress-bar],html.android-app [aria-hidden][class~=\"fixed\"][class~=\"top-0\"][class~=\"left-0\"][class~=\"right-0\"][class~=\"h-[3px]\"]{display:none!important}';"
             + "(document.head||document.documentElement).appendChild(st);}"
             + "if(window.__watchwaveNativeHooks)return;window.__watchwaveNativeHooks=true;"
             + "var sync=function(e){try{var x=e&&e.target;if(x&&(x.tagName==='VIDEO'||x.tagName==='AUDIO'))Android.setMediaState(!x.paused&&!x.ended,x.tagName==='VIDEO');}catch(err){}};"
@@ -383,7 +382,7 @@ public final class MainActivity extends Activity {
         if (density <= 0f) density = 1f;
         float safeTopCssPx = barsHidden ? 0f
                 : safeTopPx > 0
-                        ? Math.max(0f, safeTopPx / density - STATUS_BAR_CLEARANCE_REDUCTION_CSS_PX)
+                        ? Math.max(0f, safeTopPx / density)
                         : STATUS_BAR_FALLBACK_CSS_PX;
         String js = "(function(){var r=document.documentElement;if(!r)return;"
                 + "r.classList.add('android-app');"

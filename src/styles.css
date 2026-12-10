@@ -11,15 +11,27 @@
   contain: paint;
 }
 
+.christmas-page-background {
+  position: relative;
+  isolation: isolate;
+}
+
+.christmas-card-snow-enabled [data-card-snow] {
+  display: block;
+}
+
+[data-card-snow] {
+  display: none;
+}
+
 .christmas-ambient-decoration {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
+  position: fixed;
+  z-index: 31;
+  inset: var(--safe-top, 0px) 0 0;
   overflow: hidden;
   pointer-events: none;
 }
 
-.christmas-ambient-snowflake,
 .christmas-ambient-ornament {
   position: absolute;
   display: block;
@@ -32,114 +44,28 @@
   object-fit: contain;
 }
 
-.hero-ivy-frame {
-  --hero-ivy-height: max(82vh, 640px);
-  position: absolute;
-  z-index: auto;
-  top: 76px;
-  left: 4%;
-  right: 4%;
-  height: var(--hero-ivy-height);
-  pointer-events: none;
-}
-
-.hero-ivy-frame__edge {
-  position: absolute;
+.christmas-ambient-ornament img,
+.christmas-ambient-ornament svg {
   display: block;
+  width: 100%;
+  height: auto;
   max-width: none;
-  object-fit: fill;
-  opacity: 0.98;
-  filter: saturate(1.06) contrast(0.94);
   pointer-events: none;
 }
 
-.hero-ivy-frame__edge--bottom {
-  left: -80px;
-  width: calc(100% + 160px);
-  height: 160px;
-}
-
-.hero-ivy-frame__edge--top {
-  top: -48px;
-  left: -60px;
-  width: calc(100% + 120px);
-  height: 96px;
-  z-index: 4;
-  object-fit: cover;
-  object-position: center;
-}
-
-.hero-ivy-frame__edge--bottom {
-  bottom: -80px;
-  transform: rotate(180deg);
-}
-
-.hero-ivy-frame__edge--side {
-  top: 50%;
-  width: var(--hero-ivy-height);
-  height: clamp(78px, 8vh, 94px);
-}
-
-.hero-ivy-frame__edge--left {
-  left: 0;
-  transform: translate(-50%, -50%) rotate(-90deg);
-}
-
-.hero-ivy-frame__edge--right {
-  left: 100%;
-  transform: translate(-50%, -50%) rotate(90deg);
-}
-
-.hero-ivy-frame__bulb {
+.christmas-row-corner-ornament {
   position: absolute;
-  z-index: 1;
-  width: 9px;
-  height: 12px;
-  border: 1px solid rgb(26 20 12 / 70%);
-  border-radius: 50% 50% 45% 45%;
-  background-color: currentColor;
-  box-shadow: 0 0 4px currentColor;
-  transform: translate(-50%, -50%);
-  animation: hero-ivy-light-pulse 1.8s ease-in-out infinite alternate;
+  top: -12px;
+  right: 4%;
+  z-index: 12;
+  width: clamp(32px, 4vw, 46px);
+  height: auto;
+  opacity: 0.9;
+  pointer-events: none;
+  transform: rotate(12deg);
 }
 
-.hero-ivy-frame__bulb::before {
-  position: absolute;
-  top: -4px;
-  left: 50%;
-  width: 5px;
-  height: 4px;
-  border-radius: 2px 2px 0 0;
-  background: #28231b;
-  content: "";
-  transform: translateX(-50%);
-}
-
-@keyframes hero-ivy-light-pulse {
-  from {
-    opacity: 0.78;
-    box-shadow: 0 0 2px currentColor;
-  }
-  to {
-    opacity: 1;
-    box-shadow: 0 0 6px currentColor;
-  }
-}
-
-@media (min-width: 768px) {
-  .hero-ivy-frame {
-    --hero-ivy-height: clamp(640px, 84vh, 900px);
-  }
-}
-
-@media (max-width: 639px) {
-  .hero-ivy-frame {
-    display: none;
-  }
-}
-
-.christmas-snow-canvas,
-.christmas-lights-canvas {
+.christmas-snow-canvas {
   position: absolute;
   inset: 0;
   display: block;
@@ -2009,8 +1935,7 @@ html[data-mode="tv"] {
   scroll-padding: 8vh 5vw;
 }
 /* TV focus: one clear focused item, scaled with a white ring and soft glow. */
-html[data-mode="tv"]
-  :where(a[href], button, [role="button"], [tabindex]:not([tabindex="-1"])) {
+html[data-mode="tv"] :where(a[href], button, [role="button"], [tabindex]:not([tabindex="-1"])) {
   transition:
     scale 150ms ease-out,
     box-shadow 150ms ease-out,
@@ -3091,7 +3016,9 @@ html[data-mode="tv"] body [data-sonner-toaster] [data-sonner-toast] [data-descri
 @media (hover: hover) and (pointer: fine) {
   /* Lift the whole section holding the open card above later rows. */
   :is(.home-scroll-reveal, .ww-scroll-reveal, .media-card-shelf):has([data-media-id]:hover),
-  :is(.home-scroll-reveal, .ww-scroll-reveal, .media-card-shelf):has([data-media-id]:focus-visible) {
+  :is(.home-scroll-reveal, .ww-scroll-reveal, .media-card-shelf):has(
+    [data-media-id]:focus-visible
+  ) {
     position: relative;
     z-index: 40;
   }

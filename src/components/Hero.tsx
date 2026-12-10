@@ -29,8 +29,6 @@ import { hasTrailerEnded } from "@/lib/trailerEnded";
 import { useAmbientTheme, useAnimatedTheme } from "@/lib/ambientTheme";
 import { useContinuousAmbient } from "@/lib/continuousAmbient";
 import { useExperimentalFeatures } from "@/lib/experimentalFeatures";
-import { ChristmasBackground } from "@/components/ChristmasBackground";
-import { HeroIvyFrame } from "@/components/HeroIvyFrame";
 
 const NF_HERO_FONT = '"Inter Variable", system-ui, sans-serif';
 
@@ -431,7 +429,7 @@ export function Hero({ items }: { items: MediaItem[] }) {
     send();
     const iv = window.setInterval(send, 1500);
     return () => window.clearInterval(iv);
-    }, [trailerAllowed, trailerPlaying, safeIndex, altIdx]);
+  }, [trailerAllowed, trailerPlaying, safeIndex, altIdx]);
 
   // Rotate past a slide whose trailer never reports playback — a geo-blocked,
   // deleted, or otherwise broken embed must not freeze the carousel. Trailers
@@ -659,14 +657,13 @@ export function Hero({ items }: { items: MediaItem[] }) {
   const typeLabel = item.type === "movie" ? "Movie" : item.type === "anime" ? "Anime" : "Show";
   metaParts.push(typeLabel);
 
-  const genre =
-    detailQ.data?.genres?.[0]?.name || (item as any).genre || (item as any).genres?.[0]?.name || "";
+  const genre = detailQ.data?.genres?.[0]?.name || item.genres?.[0] || "";
   if (genre) metaParts.push(genre);
 
   const year = item.year || (item.releaseDate ? new Date(item.releaseDate).getFullYear() : null);
   if (year) metaParts.push(String(year));
 
-  const seasonCount = detailQ.data?.number_of_seasons || (item as any).seasons;
+  const seasonCount = detailQ.data?.number_of_seasons;
   if (item.type === "movie") {
     const runtime = detailQ.data?.runtime;
     if (runtime) {
@@ -729,12 +726,6 @@ export function Hero({ items }: { items: MediaItem[] }) {
         style={{ zIndex: -1, background: "var(--theme)" }}
       />
 
-      {experimentalFeatures.enabled &&
-        experimentalFeatures.christmasMode &&
-        trailerAllowed &&
-        trailerKey &&
-        !isMobileView && <HeroIvyFrame />}
-
       {/* Hero card — taller on mobile.
           Mobile: no shadow + theme-coloured base so it melts into the page.
           Desktop (sm+): keeps its rounded corners, dark base and shadow. */}
@@ -786,10 +777,6 @@ export function Hero({ items }: { items: MediaItem[] }) {
               }}
             />
           ) : null,
-        )}
-
-        {experimentalFeatures.enabled && experimentalFeatures.christmasMode && !trailerVisible && (
-          <ChristmasBackground ambientColor={activeTheme.theme} showOrnaments={false} />
         )}
 
         {/* Trailer - completely disabled on mobile */}

@@ -11,6 +11,7 @@ import {
 import { getLiveChannelCardStyle, normalizedChannelName } from "@/lib/liveChannelCardStyle";
 import { HorizontalScrollFade } from "@/components/HorizontalScrollFade";
 import { Reveal } from "@/components/Reveal";
+import { HolidayRowTitle } from "@/components/HolidayRowTitle";
 
 const CHANNEL_PRIORITY = [
   "espn",
@@ -82,7 +83,7 @@ export function LiveChannelsRow({ variant = "categories" }: { variant?: "categor
               margin: 0,
             }}
           >
-            Live TV
+            <HolidayRowTitle>Live TV</HolidayRowTitle>
           </h2>
         </div>
 

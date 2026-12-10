@@ -1,9 +1,13 @@
-// Some Android WebViews (the installed app shell, edge-to-edge Chrome PWAs) draw
-// the page behind the status bar but report env(safe-area-inset-top) as 0, so
-// every top inset collapses. When that happens on an Android phone we supply a
-// typical status-bar height. A shell that sets --safe-top inline always wins.
-export const ANDROID_STATUS_BAR_CLEARANCE_REDUCTION_PX = 5;
-export const ANDROID_STATUS_BAR_FALLBACK_PX = 23;
+// The installed Android app shell draws behind the status bar but may report
+// env(safe-area-inset-top) as 0. Only its android-app marker enables this fallback;
+// every website and other WebView remains flush with the top edge.
+export const ANDROID_STATUS_BAR_FALLBACK_PX = 28;
+
+export function resolveAndroidTopInset(measuredTop: number): number {
+  return Number.isFinite(measuredTop) && measuredTop > 0
+    ? measuredTop
+    : ANDROID_STATUS_BAR_FALLBACK_PX;
+}
 
 export function needsAndroidTopFallback(input: {
   userAgent: string;
@@ -48,14 +52,7 @@ export function installAndroidTopFallback(): void {
     });
     if (!shouldApply) return;
     root.dataset.safeTopFallback = "1";
-    const measured = Math.max(
-      0,
-      measureEnvTop() - ANDROID_STATUS_BAR_CLEARANCE_REDUCTION_PX,
-    );
-    root.style.setProperty(
-      "--safe-top",
-      `${measured > 0 ? measured : ANDROID_STATUS_BAR_FALLBACK_PX}px`,
-    );
+    root.style.setProperty("--safe-top", `${resolveAndroidTopInset(measureEnvTop())}px`);
   };
   apply();
   // The app shell may inject its own values shortly after load; recheck once.

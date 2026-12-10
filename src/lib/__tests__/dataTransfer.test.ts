@@ -1,10 +1,15 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
 
-const mocks = vi.hoisted(() => ({ getUser: vi.fn(), rpc: vi.fn(), from: vi.fn() }));
-vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getUser: mocks.getUser }, rpc: mocks.rpc, from: mocks.from } }));
-vi.mock("../profileDb", () => ({ MAX_PROFILES: 5 }));
+const mocks = { getUser: mock(), rpc: mock(), from: mock() };
+mock.module("@/integrations/supabase/client", () => ({
+  supabase: { auth: { getUser: mocks.getUser }, rpc: mocks.rpc, from: mocks.from },
+}));
+mock.module("../profileDb", () => ({ MAX_PROFILES: 5 }));
 
-import { applyImport, collectSettings, deviceDataKeysToClear, parseExportFile, planImport, type WatchWaveExport } from "../dataTransfer";
+import type { WatchWaveExport } from "../dataTransfer";
+
+const { applyImport, collectSettings, deviceDataKeysToClear, parseExportFile, planImport } =
+  await import("../dataTransfer");
 
 const file = (over: Partial<WatchWaveExport> = {}): WatchWaveExport => ({
   kind: "watchwave-export",
@@ -92,7 +97,6 @@ describe("data export/import", () => {
 
 describe("replace import clears device lists", () => {
   it("targets only this account's My List, likes, history, progress and title states", async () => {
-    const { deviceDataKeysToClear } = await import("../dataTransfer");
     const keys = [
       "pf_u_abc_p_p1_list",
       "pf_u_abc_p_p1_liked",
@@ -113,69 +117,137 @@ describe("replace import clears device lists", () => {
 
 describe("backup privacy and validation", () => {
   it("excludes another account's onboarding choices and global personal history", () => {
-    expect(collectSettings([
-      ["ww_onboarding_genres_other", "[18]"],
-      ["ww_search_history_v1", "[\"private\"]"],
-      ["ww_tracked_titles_v2", "[]"],
-      ["pf_error_log", "[]"],
-      ["ww_onboarding_genres_me", "[35]"],
-    ], "me")).toEqual({ "ww_onboarding_genres_{account}": "[35]" });
+    expect(
+      collectSettings(
+        [
+          ["ww_onboarding_genres_other", "[18]"],
+          ["ww_search_history_v1", '["private"]'],
+          ["ww_tracked_titles_v2", "[]"],
+          ["pf_error_log", "[]"],
+          ["ww_onboarding_genres_me", "[35]"],
+        ],
+        "me",
+      ),
+    ).toEqual({ "ww_onboarding_genres_{account}": "[35]" });
   });
 
   it("does not allow imported settings to inject cloud buckets or credentials", () => {
-    expect(parseExportFile(JSON.stringify(file({ settings: {
-      "{account}_p_a_list": "[]", "{account}_db": "{}", "pf_remember_me": "1",
-      "ww_onboarding_genres_other": "[]", "pf_display_mode": "tv",
-    } }))).settings).toEqual({ pf_display_mode: "tv" });
+    expect(
+      parseExportFile(
+        JSON.stringify(
+          file({
+            settings: {
+              "{account}_p_a_list": "[]",
+              "{account}_db": "{}",
+              pf_remember_me: "1",
+              ww_onboarding_genres_other: "[]",
+              pf_display_mode: "tv",
+            },
+          }),
+        ),
+      ).settings,
+    ).toEqual({ pf_display_mode: "tv" });
   });
 
   it("strips nested account identifiers, PIN fields, credentials and prototype keys", () => {
-    const parsed = parseExportFile(JSON.stringify(file({ listItems: [{
-      profileId: "a", list: "list", docId: "movie_1",
-      data: JSON.parse('{"id":1,"user_id":"other","nested":{"email":"test@example.invalid","pin_hash":"test","access_token":"test","__proto__":{"admin":true},"title":"Kept"}}'),
-    }] })));
+    const parsed = parseExportFile(
+      JSON.stringify(
+        file({
+          listItems: [
+            {
+              profileId: "a",
+              list: "list",
+              docId: "movie_1",
+              data: JSON.parse(
+                '{"id":1,"user_id":"other","nested":{"email":"test@example.invalid","pin_hash":"test","access_token":"test","__proto__":{"admin":true},"title":"Kept"}}',
+              ),
+            },
+          ],
+        }),
+      ),
+    );
     expect(parsed.listItems[0]?.data).toEqual({ id: 1, nested: { title: "Kept" } });
   });
 
   it("rejects duplicate and prototype profile identifiers", () => {
     const profile = file().profiles[0];
     if (!profile) throw new Error("Missing fixture");
-    expect(() => parseExportFile(JSON.stringify(file({ profiles: [profile, profile] })))).toThrow("duplicate");
-    expect(() => parseExportFile(JSON.stringify(file({ profiles: [{ ...profile, id: "__proto__" }] })))).toThrow("invalid");
+    expect(() => parseExportFile(JSON.stringify(file({ profiles: [profile, profile] })))).toThrow(
+      "duplicate",
+    );
+    expect(() =>
+      parseExportFile(JSON.stringify(file({ profiles: [{ ...profile, id: "__proto__" }] }))),
+    ).toThrow("invalid");
   });
 
   it("rejects truncated backups and unsupported versions before replace", () => {
-    expect(() => parseExportFile('{"kind":"watchwave-export","version":1,"profiles":[{}]}')).toThrow("arrays");
+    expect(() =>
+      parseExportFile('{"kind":"watchwave-export","version":1,"profiles":[{}]}'),
+    ).toThrow("arrays");
     expect(() => parseExportFile(JSON.stringify(file({ version: 0 })))).toThrow();
   });
 
   it("rejects more than 5 profiles", () => {
-    expect(() => parseExportFile(JSON.stringify(file({ profiles: Array.from({ length: 6 }, (_, i) => ({
-      id: String(i), name: String(i), avatar: "", kids: false, createdAt: 1,
-    })) })))).toThrow("too many profiles");
+    expect(() =>
+      parseExportFile(
+        JSON.stringify(
+          file({
+            profiles: Array.from({ length: 6 }, (_, i) => ({
+              id: String(i),
+              name: String(i),
+              avatar: "",
+              kids: false,
+              createdAt: 1,
+            })),
+          }),
+        ),
+      ),
+    ).toThrow("too many profiles");
   });
 
   it("keeps custom collections in the backup", () => {
-    const rows = [{ profileId: "a", list: "collections", docId: "collection1", data: { name: "Favourites" } }];
+    const rows = [
+      { profileId: "a", list: "collections", docId: "collection1", data: { name: "Favourites" } },
+    ];
     expect(parseExportFile(JSON.stringify(file({ listItems: rows }))).listItems).toEqual(rows);
   });
 });
 
 describe("atomic account-scoped imports", () => {
   const storage = new Map<string, string>();
+  const originalLocalStorageDescriptor = Object.getOwnPropertyDescriptor(
+    globalThis,
+    "localStorage",
+  );
+
   beforeEach(() => {
-    vi.clearAllMocks();
+    mock.clearAllMocks();
     storage.clear();
-    vi.stubGlobal("localStorage", {
-      get length() { return storage.size; },
-      key: (i: number) => [...storage.keys()][i] ?? null,
-      getItem: (k: string) => storage.get(k) ?? null,
-      setItem: (k: string, v: string) => storage.set(k, v),
-      removeItem: (k: string) => storage.delete(k),
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      value: {
+        get length() {
+          return storage.size;
+        },
+        key: (i: number) => [...storage.keys()][i] ?? null,
+        getItem: (k: string) => storage.get(k) ?? null,
+        setItem: (k: string, v: string) => storage.set(k, v),
+        removeItem: (k: string) => storage.delete(k),
+      },
     });
     mocks.getUser.mockResolvedValue({ data: { user: { id: "me" } }, error: null });
-    mocks.from.mockReturnValue({ select: () => ({ eq: () => Promise.resolve({ data: [], error: null }) }) });
+    mocks.from.mockReturnValue({
+      select: () => ({ eq: () => Promise.resolve({ data: [], error: null }) }),
+    });
     mocks.rpc.mockResolvedValue({ error: null });
+  });
+
+  afterEach(() => {
+    if (originalLocalStorageDescriptor) {
+      Object.defineProperty(globalThis, "localStorage", originalLocalStorageDescriptor);
+    } else {
+      Reflect.deleteProperty(globalThis, "localStorage");
+    }
   });
 
   it("rejects an account mismatch before reading or writing data", async () => {
@@ -196,7 +268,10 @@ describe("atomic account-scoped imports", () => {
     storage.set("pf_u_other_p_a_list", "private");
     await applyImport("me", file(), "replace");
     expect(mocks.rpc).toHaveBeenCalledTimes(1);
-    expect(mocks.rpc).toHaveBeenCalledWith("import_watchwave_data", expect.objectContaining({ p_mode: "replace", p_profiles: file().profiles }));
+    expect(mocks.rpc).toHaveBeenCalledWith(
+      "import_watchwave_data",
+      expect.objectContaining({ p_mode: "replace", p_profiles: file().profiles }),
+    );
     expect(storage.has("pf_u_me_p_a_list")).toBe(false);
     expect(storage.get("pf_u_other_p_a_list")).toBe("private");
   });

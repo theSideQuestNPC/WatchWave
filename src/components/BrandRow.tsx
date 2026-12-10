@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { prefetchQuery } from "@/lib/dataFetch";
 import { fetchCategoryMedia, getCategoryCardTextColor, type BrandCategory } from "@/lib/categories";
 import { HorizontalScrollFade } from "@/components/HorizontalScrollFade";
+import { HolidayRowTitle } from "@/components/HolidayRowTitle";
 
 const STALE_5M = 5 * 60 * 1000;
 const NF_FONT = '"League Spartan Variable", "Inter Variable", system-ui, sans-serif';
@@ -53,7 +54,7 @@ export function BrandRow({
             margin: 0,
           }}
         >
-          {title}
+          <HolidayRowTitle>{title}</HolidayRowTitle>
         </h2>
       </div>
       <HorizontalScrollFade className="no-scrollbar flex gap-3 overflow-x-auto px-[4%] pb-2 scroll-smooth md:gap-5">

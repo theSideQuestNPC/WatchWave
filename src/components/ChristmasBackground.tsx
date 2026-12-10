@@ -1,129 +1,75 @@
-import { useEffect, useState } from "react";
-
-type SnowflakePosition = {
-  left: number;
-  top: number;
-  size: number;
-  opacity: number;
-  rotation: number;
-};
-
 type OrnamentPosition = {
-  src: string;
-  left: number;
-  top: number;
+  kind: "ball" | "cane" | "present" | "bell";
+  side: "left" | "right";
+  top: string;
   size: number;
-  opacity: number;
   rotation: number;
 };
 
-type BackgroundLayout = {
-  snowflakes: SnowflakePosition[];
-  ornaments: OrnamentPosition[];
-};
+const ORNAMENTS: OrnamentPosition[] = [
+  { kind: "ball", side: "left", top: "15%", size: 40, rotation: -14 },
+  { kind: "cane", side: "right", top: "31%", size: 46, rotation: 12 },
+  { kind: "bell", side: "left", top: "51%", size: 38, rotation: -8 },
+  { kind: "present", side: "right", top: "67%", size: 48, rotation: 9 },
+  { kind: "cane", side: "left", top: "82%", size: 36, rotation: 11 },
+  { kind: "ball", side: "right", top: "88%", size: 38, rotation: -10 },
+];
 
-function randomBetween(min: number, max: number): number {
-  return min + Math.random() * (max - min);
-}
-
-function createBackgroundLayout(): BackgroundLayout {
-  return {
-    snowflakes: Array.from({ length: 48 }, () => ({
-      left: randomBetween(2, 98),
-      top: randomBetween(2, 98),
-      size: randomBetween(72, 132),
-      opacity: randomBetween(0.12, 0.2),
-      rotation: randomBetween(0, 360),
-    })),
-    ornaments: Array.from({ length: 5 }, (_, index) => {
-      const src = index % 2 === 0 ? "/images/ball-xmas.png" : "/images/cane-xmas.png";
-      return {
-        src,
-        left: randomBetween(2, 94),
-        top: randomBetween(4, 90),
-        size: randomBetween(32, 66),
-        opacity: randomBetween(0.07, 0.14),
-        rotation: randomBetween(-32, 32),
-      };
-    }),
-  };
-}
-
-function getAmbientSnowflakeColor(ambientColor: string): string {
-  const match = /^hsl\(\s*([\d.]+)\s+([\d.]+)%\s+([\d.]+)%\s*\)$/i.exec(ambientColor);
-  if (!match) return "#d7ddd8";
-
-  const hue = Number(match[1]);
-  const saturation = Math.round(Number(match[2]) * 0.3);
-  const lightness = Math.min(90, Math.round(Number(match[3]) + 55));
-  return `hsl(${hue} ${saturation}% ${lightness}%)`;
-}
-
-export function ChristmasBackground({
-  ambientColor,
-  showOrnaments = true,
-}: {
-  ambientColor: string;
-  showOrnaments?: boolean;
-}) {
-  const [layout, setLayout] = useState<BackgroundLayout | null>(null);
-
-  useEffect(() => {
-    setLayout(createBackgroundLayout());
-  }, []);
-
+export function ChristmasBackground({ showOrnaments = true }: { showOrnaments?: boolean }) {
   return (
-    <div
-      aria-hidden="true"
-      className="christmas-ambient-decoration"
-      style={{ color: getAmbientSnowflakeColor(ambientColor) }}
-    >
-      {layout?.snowflakes.map((flake, index) => (
-        <svg
-          key={`snow-${index}`}
-          className="christmas-ambient-snowflake"
-          viewBox="0 0 100 100"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="3.5"
-          strokeLinecap="round"
-          style={{
-            left: `${flake.left}%`,
-            top: `${flake.top}%`,
-            width: `${flake.size}px`,
-            height: `${flake.size}px`,
-            opacity: flake.opacity,
-            transform: `rotate(${flake.rotation}deg)`,
-          }}
-        >
-          <g>
-            <path d="M50 5V95M50 34 38 22M50 34l12-12M50 18l-6-6M50 18l6-6M50 66 38 78M50 66l12 12M50 82l-6 6M50 82l6 6" />
-          </g>
-          <g transform="rotate(60 50 50)">
-            <path d="M50 5V95M50 34 38 22M50 34l12-12M50 18l-6-6M50 18l6-6M50 66 38 78M50 66l12 12M50 82l-6 6M50 82l6 6" />
-          </g>
-          <g transform="rotate(120 50 50)">
-            <path d="M50 5V95M50 34 38 22M50 34l12-12M50 18l-6-6M50 18l6-6M50 66 38 78M50 66l12 12M50 82l-6 6M50 82l6 6" />
-          </g>
-        </svg>
-      ))}
+    <div aria-hidden="true" className="christmas-ambient-decoration">
       {showOrnaments &&
-        layout?.ornaments.map((ornament, index) => (
-          <img
-            key={`${ornament.src}-${index}`}
+        ORNAMENTS.map((ornament, index) => (
+          <div
+            key={`${ornament.kind}-${index}`}
             className="christmas-ambient-ornament"
-            src={ornament.src}
-            alt=""
-            aria-hidden="true"
-            draggable={false}
             style={{
-              left: `${ornament.left}%`,
-              top: `${ornament.top}%`,
+              [ornament.side]: "clamp(8px, 2vw, 24px)",
+              top: ornament.top,
               width: `${ornament.size}px`,
-              opacity: ornament.opacity,
+              opacity: 0.88,
               transform: `rotate(${ornament.rotation}deg)`,
             }}
-          />
+          >
+            {ornament.kind === "bell" ? (
+              <svg viewBox="0 0 64 72" fill="none">
+                <path
+                  d="M32 5c-3 0-5 2-5 5v3c-9 2-15 10-15 20v13L6 55v4h52v-4l-6-9V33c0-10-6-18-15-20v-3c0-3-2-5-5-5Z"
+                  fill="#d9a83b"
+                  stroke="#573d16"
+                  strokeWidth="3"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M23 60c1 6 4 9 9 9s8-3 9-9"
+                  fill="#b82731"
+                  stroke="#573d16"
+                  strokeWidth="3"
+                />
+                <path
+                  d="M20 30c0-7 4-12 10-14"
+                  stroke="#fff1b8"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  opacity=".8"
+                />
+                <circle cx="32" cy="58" r="4" fill="#7f1d1d" />
+              </svg>
+            ) : (
+              <img
+                src={
+                  ornament.kind === "ball"
+                    ? "/images/ball-xmas.png"
+                    : ornament.kind === "cane"
+                      ? "/images/cane-xmas.png"
+                      : "/images/present.png"
+                }
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+              />
+            )}
+          </div>
         ))}
     </div>
   );
