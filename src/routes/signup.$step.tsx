@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { AuthPosterWall } from "@/components/AuthPageView";
 import { APP_LINKS } from "@/components/AppDownloadModal";
+import { WatchWaveLogo } from "@/components/WatchWaveLogo";
 import { api } from "@/lib/api";
 import { useQuery } from "@/lib/dataFetch";
 import { useAuth } from "@/lib/authContext";
@@ -379,8 +380,7 @@ function SignupFlow() {
         {step !== "done" && (
           <header className="signup-header">
             <Link to="/" aria-label="WatchWave home">
-              {/* HALLOWEEN: spider logo (faded edges, sized for the image box) */}
-              <img src="/assets/wlogonobg.png" alt="WatchWave" className="pointer-events-none" />
+              <WatchWaveLogo alt="WatchWave" className="pointer-events-none" />
             </Link>
             <Link to="/auth" className="signup-signin">
               Sign in

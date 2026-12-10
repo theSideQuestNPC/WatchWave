@@ -1348,10 +1348,27 @@ const rawApi = {
     return filterKids(items);
   },
 
-  // HALLOWEEN — discover by TMDB keyword (3335 = "halloween").
-  byKeyword: async (type: "movie" | "tv", keywordId: number, page = 1) => {
+  // Discover movies or shows by a TMDB keyword.
+  byKeyword: async (
+    type: "movie" | "tv",
+    keywordId: number,
+    page = 1,
+    options: {
+      sortBy?: "popularity.desc" | "vote_average.desc";
+      minVoteCount?: number;
+      releaseDateLte?: string;
+    } = {},
+  ) => {
     const endpoint = type === "movie" ? "/discover/movie" : "/discover/tv";
-    const j = await tmdb(endpoint, { with_keywords: keywordId, page });
+    const j = await tmdb(endpoint, {
+      with_keywords: keywordId,
+      page,
+      ...(options.sortBy ? { sort_by: options.sortBy } : {}),
+      ...(options.minVoteCount ? { "vote_count.gte": options.minVoteCount } : {}),
+      ...(type === "movie" && options.releaseDateLte
+        ? { "primary_release_date.lte": options.releaseDateLte }
+        : {}),
+    });
     const items = (j.results || []).map((r: any) => mapTmdb(r, type));
     return filterKids(items);
   },

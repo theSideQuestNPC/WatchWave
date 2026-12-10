@@ -6,6 +6,7 @@ const CHANGE_EVENT = "pf-experimental-features";
 
 export type ExperimentalFeatures = {
   enabled: boolean;
+  christmasMode: boolean;
   surpriseMe: boolean;
   personalizedHero: boolean;
   spoilerShield: boolean;
@@ -14,6 +15,7 @@ export type ExperimentalFeatures = {
 
 const DEFAULT_FEATURES: ExperimentalFeatures = {
   enabled: true,
+  christmasMode: true,
   surpriseMe: true,
   personalizedHero: true,
   spoilerShield: false,
@@ -29,29 +31,36 @@ function readStoredFeatures(): ExperimentalFeatures {
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
     if (!stored) return DEFAULT_FEATURES;
-    const parsed: unknown = JSON.parse(stored);
-    if (!parsed || typeof parsed !== "object") return DEFAULT_FEATURES;
-    const values = parsed as Partial<ExperimentalFeatures>;
-    return {
-      enabled: typeof values.enabled === "boolean" ? values.enabled : DEFAULT_FEATURES.enabled,
-      surpriseMe:
-        typeof values.surpriseMe === "boolean" ? values.surpriseMe : DEFAULT_FEATURES.surpriseMe,
-      personalizedHero:
-        typeof values.personalizedHero === "boolean"
-          ? values.personalizedHero
-          : DEFAULT_FEATURES.personalizedHero,
-      spoilerShield:
-        typeof values.spoilerShield === "boolean"
-          ? values.spoilerShield
-          : DEFAULT_FEATURES.spoilerShield,
-      finishPlanner:
-        typeof values.finishPlanner === "boolean"
-          ? values.finishPlanner
-          : DEFAULT_FEATURES.finishPlanner,
-    };
+    return parseExperimentalFeatures(JSON.parse(stored));
   } catch {
     return DEFAULT_FEATURES;
   }
+}
+
+export function parseExperimentalFeatures(parsed: unknown): ExperimentalFeatures {
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return DEFAULT_FEATURES;
+  const values = parsed as Partial<ExperimentalFeatures>;
+  return {
+    enabled: typeof values.enabled === "boolean" ? values.enabled : DEFAULT_FEATURES.enabled,
+    christmasMode:
+      typeof values.christmasMode === "boolean"
+        ? values.christmasMode
+        : DEFAULT_FEATURES.christmasMode,
+    surpriseMe:
+      typeof values.surpriseMe === "boolean" ? values.surpriseMe : DEFAULT_FEATURES.surpriseMe,
+    personalizedHero:
+      typeof values.personalizedHero === "boolean"
+        ? values.personalizedHero
+        : DEFAULT_FEATURES.personalizedHero,
+    spoilerShield:
+      typeof values.spoilerShield === "boolean"
+        ? values.spoilerShield
+        : DEFAULT_FEATURES.spoilerShield,
+    finishPlanner:
+      typeof values.finishPlanner === "boolean"
+        ? values.finishPlanner
+        : DEFAULT_FEATURES.finishPlanner,
+  };
 }
 
 function getSnapshot(): ExperimentalFeatures {

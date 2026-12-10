@@ -13,6 +13,7 @@ import {
 } from "@/lib/liveTv";
 import { DEFAULT_CHROME_AMBIENT } from "@/lib/continuousAmbient";
 import { cn } from "@/lib/utils";
+import { WatchWaveLogo } from "@/components/WatchWaveLogo";
 
 // The embed is rendered at a fixed "virtual" viewport and scaled to fill the player box, so it
 // can never overflow into scrollbars. Controls are drawn at the virtual size and then scaled, so:
@@ -290,11 +291,9 @@ function LiveStreamVideo({
             onError={(event) => event.currentTarget.remove()}
           />
         ) : (
-          <img
-            src="/assets/wlogonobg.png"
+          <WatchWaveLogo
             alt=""
             className="max-h-12 max-w-36 object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]"
-            draggable={false}
           />
         )}
       </button>

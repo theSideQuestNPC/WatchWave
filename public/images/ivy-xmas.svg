@@ -1,0 +1,371 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4400 820" width="4400" height="820">
+  <defs>
+
+    <linearGradient id="vineWoodA" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#9b6841" />
+      <stop offset="28%" stop-color="#694124" />
+      <stop offset="68%" stop-color="#3a200e" />
+      <stop offset="100%" stop-color="#1a0c04" />
+    </linearGradient>
+    <linearGradient id="vineWoodB" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#291508" />
+      <stop offset="40%" stop-color="#7a4e2e" />
+      <stop offset="78%" stop-color="#472a15" />
+      <stop offset="100%" stop-color="#8c5c39" />
+    </linearGradient>
+
+
+    <radialGradient id="ivyDeepShaded" cx="32%" cy="22%" r="82%">
+      <stop offset="0%" stop-color="#56ad6a" />
+      <stop offset="34%" stop-color="#2c6e3c" />
+      <stop offset="72%" stop-color="#143b1e" />
+      <stop offset="100%" stop-color="#071a0c" />
+    </radialGradient>
+    <radialGradient id="ivyBrightShaded" cx="28%" cy="18%" r="85%">
+      <stop offset="0%" stop-color="#80d190" />
+      <stop offset="30%" stop-color="#3f8f51" />
+      <stop offset="70%" stop-color="#1b4f28" />
+      <stop offset="100%" stop-color="#092410" />
+    </radialGradient>
+    <radialGradient id="ivyVariegatedCenter" cx="36%" cy="26%" r="82%">
+      <stop offset="0%" stop-color="#96cc74" />
+      <stop offset="42%" stop-color="#4f8535" />
+      <stop offset="78%" stop-color="#244514" />
+      <stop offset="100%" stop-color="#0f2107" />
+    </radialGradient>
+    <linearGradient id="ivyVariegatedBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fce8" />
+      <stop offset="55%" stop-color="#dbeac1" />
+      <stop offset="100%" stop-color="#aec989" />
+    </linearGradient>
+
+
+    <linearGradient id="hollyWaxyLeaf" x1="15%" y1="0%" x2="88%" y2="100%">
+      <stop offset="0%" stop-color="#5bb370" />
+      <stop offset="28%" stop-color="#276c39" />
+      <stop offset="66%" stop-color="#0f3b1a" />
+      <stop offset="100%" stop-color="#041608" />
+    </linearGradient>
+    <linearGradient id="pineDarkNeedle" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3d7d4e" />
+      <stop offset="55%" stop-color="#194224" />
+      <stop offset="100%" stop-color="#081c0d" />
+    </linearGradient>
+    <linearGradient id="pineBrightNeedle" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7ec78e" />
+      <stop offset="50%" stop-color="#3b804c" />
+      <stop offset="100%" stop-color="#153d1f" />
+    </linearGradient>
+
+
+    <linearGradient id="brassBellMetal" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#543602" />
+      <stop offset="14%" stop-color="#bd8711" />
+      <stop offset="28%" stop-color="#c89a38" />
+      <stop offset="42%" stop-color="#e6b022" />
+      <stop offset="62%" stop-color="#966506" />
+      <stop offset="82%" stop-color="#dead29" />
+      <stop offset="93%" stop-color="#855804" />
+      <stop offset="100%" stop-color="#3b2400" />
+    </linearGradient>
+    <linearGradient id="bellInside" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1a1000" />
+      <stop offset="55%" stop-color="#4d3202" />
+      <stop offset="100%" stop-color="#825706" />
+    </linearGradient>
+    <linearGradient id="velvetBowRed" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#cf3453" />
+      <stop offset="25%" stop-color="#cf1747" />
+      <stop offset="62%" stop-color="#820d2d" />
+      <stop offset="100%" stop-color="#36020f" />
+    </linearGradient>
+    <linearGradient id="velvetBowCrease" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#400313" />
+      <stop offset="52%" stop-color="#a6133b" />
+      <stop offset="100%" stop-color="#a82a43" />
+    </linearGradient>
+    <linearGradient id="redBerryMatte" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#b81732" />
+      <stop offset="55%" stop-color="#8b0d27" />
+      <stop offset="100%" stop-color="#4a0617" />
+    </linearGradient>
+    <linearGradient id="whiteBerryMatte" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e1e9d8" />
+      <stop offset="52%" stop-color="#b9c9b5" />
+      <stop offset="100%" stop-color="#879b83" />
+    </linearGradient>
+    <linearGradient id="baubleRedMatte" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#c91c40" />
+      <stop offset="56%" stop-color="#8f0b29" />
+      <stop offset="100%" stop-color="#3d000d" />
+    </linearGradient>
+    <linearGradient id="baubleGoldMatte" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e6bb42" />
+      <stop offset="55%" stop-color="#b77e14" />
+      <stop offset="100%" stop-color="#61420a" />
+    </linearGradient>
+    <radialGradient id="driedOrangeWheel" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffc300" />
+      <stop offset="60%" stop-color="#e85d04" />
+      <stop offset="81%" stop-color="#fff4c2" />
+      <stop offset="90%" stop-color="#c2490c" />
+      <stop offset="100%" stop-color="#6e2104" />
+    </radialGradient>
+    <linearGradient id="coneScaleWood" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#c28c63" />
+      <stop offset="28%" stop-color="#8a5632" />
+      <stop offset="72%" stop-color="#4d2b13" />
+      <stop offset="100%" stop-color="#211004" />
+    </linearGradient>
+
+
+    <g id="ivy-leaf-5">
+      <path d="M0,26 C-2,14 -1,7 0,0" stroke="#4d6b32" stroke-width="5.4" stroke-linecap="round" fill="none" />
+      <path d="M0,2 C-19,-9 -44,2 -63,-17 C-72,-25 -74,-38 -65,-44 C-53,-42 -44,-48 -42,-61 C-52,-71 -50,-86 -40,-92 C-27,-86 -21,-92 -18,-105 C-13,-118 -4,-126 0,-130 C4,-126 13,-118 18,-105 C21,-92 27,-86 40,-92 C50,-86 52,-71 42,-61 C44,-48 53,-42 65,-44 C74,-38 72,-25 63,-17 C44,2 19,-9 0,2 Z" fill="url(#ivyDeepShaded)" stroke="#06180a" stroke-width="2.8" stroke-linejoin="round" />
+      <path d="M0,0 L0,-116 M0,-23 L-57,-28 M0,-23 L57,-28 M0,-50 L-36,-72 M0,-50 L36,-72 M0,-80 L-15,-101 M0,-80 L15,-101" stroke="#94dea5" stroke-width="2.7" stroke-linecap="round" fill="none" opacity="0.82" />
+      <path d="M0,-34 L-25,-17 M0,-34 L25,-17 M-25,-25 L-38,-15 M25,-25 L38,-15 M-36,-28 L-50,-38 M36,-28 L50,-38 M0,-63 L-25,-50 M0,-63 L25,-50 M-19,-61 L-30,-80 M19,-61 L30,-80 M0,-92 L-10,-84 M0,-92 L10,-84" stroke="#72bd82" stroke-width="1.7" stroke-linecap="round" fill="none" opacity="0.62" />
+    </g>
+
+
+    <g id="ivy-leaf-3">
+      <path d="M0,24 C2,12 1,6 0,0" stroke="#587a3b" stroke-width="5.2" stroke-linecap="round" fill="none" />
+      <path d="M0,2 C-23,-7 -50,4 -63,-23 C-67,-34 -59,-44 -46,-42 C-38,-59 -29,-90 0,-118 C29,-90 38,-59 46,-42 C59,-44 67,-34 63,-23 C50,4 23,-7 0,2 Z" fill="url(#ivyBrightShaded)" stroke="#092410" stroke-width="2.8" stroke-linejoin="round" />
+      <path d="M0,0 L0,-104 M0,-28 L-50,-28 M0,-28 L50,-28 M0,-59 L-30,-74 M0,-59 L30,-74" stroke="#b3f5c0" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.85" />
+      <path d="M-23,-28 L-36,-15 M23,-28 L36,-15 M-34,-28 L-44,-38 M34,-28 L44,-38 M0,-78 L-17,-67 M0,-78 L17,-67" stroke="#82cc92" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.62" />
+    </g>
+
+
+    <g id="ivy-leaf-var">
+      <path d="M0,24 L0,0" stroke="#667e48" stroke-width="5" stroke-linecap="round" />
+      <path d="M0,2 C-21,-8 -48,2 -61,-25 C-51,-34 -42,-50 -38,-70 C-25,-90 -11,-110 0,-122 C11,-110 25,-90 38,-70 C42,-50 51,-34 61,-25 C48,2 21,-8 0,2 Z" fill="url(#ivyVariegatedBorder)" stroke="#172c0a" stroke-width="2.8" stroke-linejoin="round" />
+      <path d="M0,-5 C-16,-15 -36,-9 -46,-27 C-37,-36 -29,-53 -25,-70 C-16,-85 -7,-101 0,-111 C7,-101 16,-85 25,-70 C29,-53 37,-36 46,-27 C36,-9 16,-15 0,-5 Z" fill="url(#ivyVariegatedCenter)" />
+      <path d="M0,0 L0,-106 M0,-30 L-40,-30 M0,-30 L40,-30 M0,-61 L-23,-76 M0,-61 L23,-76" stroke="#ebf7d7" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.88" />
+    </g>
+
+
+    <g id="holly-spray">
+      <g transform="rotate(-40) translate(0, -6)">
+        <path d="M0,0 C-15,-10 -30,-15 -25,-30 C-38,-38 -42,-53 -28,-64 C-38,-78 -30,-98 -15,-110 C-8,-118 -2,-129 0,-136 C2,-129 8,-118 15,-110 C30,-98 38,-78 28,-64 C42,-53 38,-38 25,-30 C30,-15 15,-10 0,0 Z" fill="url(#hollyWaxyLeaf)" stroke="#041408" stroke-width="2.8" />
+        <path d="M0,-2 L0,-123 M0,-32 L-24,-32 M0,-32 L24,-32 M0,-64 L-27,-66 M0,-64 L27,-66 M0,-94 L-17,-100 M0,-94 L17,-100" stroke="#82d996" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.8" />
+      </g>
+      <g transform="rotate(38) translate(0, -6)">
+        <path d="M0,0 C-15,-10 -30,-15 -25,-30 C-38,-38 -42,-53 -28,-64 C-38,-78 -30,-98 -15,-110 C-8,-118 -2,-129 0,-136 C2,-129 8,-118 15,-110 C30,-98 38,-78 28,-64 C42,-53 38,-38 25,-30 C30,-15 15,-10 0,0 Z" fill="url(#hollyWaxyLeaf)" stroke="#041408" stroke-width="2.8" />
+        <path d="M0,-2 L0,-123 M0,-32 L-24,-32 M0,-32 L24,-32 M0,-64 L-27,-66 M0,-64 L27,-66 M0,-94 L-17,-100 M0,-94 L17,-100" stroke="#82d996" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.8" />
+      </g>
+      <g transform="rotate(175) translate(0, -8) scale(0.86)">
+        <path d="M0,0 C-15,-10 -30,-15 -25,-30 C-38,-38 -42,-53 -28,-64 C-38,-78 -30,-98 -15,-110 C-8,-118 -2,-129 0,-136 C2,-129 8,-118 15,-110 C30,-98 38,-78 28,-64 C42,-53 38,-38 25,-30 C30,-15 15,-10 0,0 Z" fill="url(#hollyWaxyLeaf)" stroke="#041408" stroke-width="2.8" />
+        <path d="M0,-2 L0,-123 M0,-32 L-24,-32 M0,-32 L24,-32 M0,-64 L-27,-66 M0,-64 L27,-66" stroke="#82d996" stroke-width="2" fill="none" opacity="0.78" />
+      </g>
+      <circle cx="-16" cy="-3" r="13" fill="url(#redBerryMatte)" stroke="#380008" stroke-width="1.8" />
+      <circle cx="16" cy="-3" r="13" fill="url(#redBerryMatte)" stroke="#380008" stroke-width="1.8" />
+      <circle cx="0" cy="-16" r="12.5" fill="url(#redBerryMatte)" stroke="#380008" stroke-width="1.8" />
+      <circle cx="0" cy="16" r="13.5" fill="url(#redBerryMatte)" stroke="#380008" stroke-width="1.8" />
+    </g>
+
+
+    <g id="pine-branch">
+      <path d="M0,0 C-2,-60 -2,-120 0,-180" stroke="#5c361b" stroke-width="7.2" stroke-linecap="round" fill="none" />
+      <path d="M-1,-48 L-48,-86 M0,-90 L50,-128 M-1,-128 L-39,-162" stroke="#694022" stroke-width="4.6" stroke-linecap="round" />
+      <g stroke="url(#pineDarkNeedle)" stroke-width="4" stroke-linecap="round">
+        <line x1="0" y1="-15" x2="-47" y2="-34" /><line x1="0" y1="-15" x2="47" y2="-34" />
+        <line x1="0" y1="-28" x2="-61" y2="-52" /><line x1="0" y1="-28" x2="61" y2="-52" />
+        <line x1="0" y1="-42" x2="-69" y2="-72" /><line x1="0" y1="-42" x2="69" y2="-72" />
+        <line x1="0" y1="-56" x2="-72" y2="-92" /><line x1="0" y1="-56" x2="72" y2="-92" />
+        <line x1="0" y1="-70" x2="-72" y2="-112" /><line x1="0" y1="-70" x2="72" y2="-112" />
+        <line x1="0" y1="-84" x2="-67" y2="-130" /><line x1="0" y1="-84" x2="67" y2="-130" />
+        <line x1="0" y1="-98" x2="-61" y2="-147" /><line x1="0" y1="-98" x2="61" y2="-147" />
+        <line x1="0" y1="-112" x2="-52" y2="-163" /><line x1="0" y1="-112" x2="52" y2="-163" />
+        <line x1="0" y1="-126" x2="-44" y2="-177" /><line x1="0" y1="-126" x2="44" y2="-177" />
+        <line x1="0" y1="-140" x2="-34" y2="-188" /><line x1="0" y1="-140" x2="34" y2="-188" />
+        <line x1="0" y1="-154" x2="-22" y2="-196" /><line x1="0" y1="-154" x2="22" y2="-196" />
+        <line x1="0" y1="-168" x2="-12" y2="-202" /><line x1="0" y1="-168" x2="12" y2="-202" />
+      </g>
+      <g stroke="url(#pineBrightNeedle)" stroke-width="3" stroke-linecap="round">
+        <line x1="0" y1="-21" x2="-52" y2="-44" /><line x1="0" y1="-21" x2="52" y2="-44" />
+        <line x1="0" y1="-35" x2="-64" y2="-64" /><line x1="0" y1="-35" x2="64" y2="-64" />
+        <line x1="0" y1="-49" x2="-67" y2="-83" /><line x1="0" y1="-49" x2="67" y2="-83" />
+        <line x1="0" y1="-63" x2="-67" y2="-103" /><line x1="0" y1="-63" x2="67" y2="-103" />
+        <line x1="0" y1="-77" x2="-61" y2="-122" /><line x1="0" y1="-77" x2="61" y2="-122" />
+        <line x1="0" y1="-91" x2="-55" y2="-141" /><line x1="0" y1="-91" x2="55" y2="-141" />
+        <line x1="0" y1="-105" x2="-47" y2="-158" /><line x1="0" y1="-105" x2="47" y2="-158" />
+        <line x1="0" y1="-119" x2="-39" y2="-172" /><line x1="0" y1="-119" x2="39" y2="-172" />
+        <line x1="0" y1="-133" x2="-28" y2="-183" /><line x1="0" y1="-133" x2="28" y2="-183" />
+        <line x1="0" y1="-147" x2="-18" y2="-191" /><line x1="0" y1="-147" x2="18" y2="-191" />
+        <line x1="0" y1="-161" x2="-9" y2="-199" /><line x1="0" y1="-161" x2="9" y2="-199" />
+      </g>
+    </g>
+
+
+    <g id="mistletoe-branch">
+      <path d="M0,0 C-31,-26 -54,-62 -45,-96 C-22,-77 -5,-40 0,0 Z" fill="#6fa651" stroke="#223b15" stroke-width="1.9" />
+      <path d="M0,0 C31,-26 54,-62 45,-96 C22,-77 5,-40 0,0 Z" fill="#82bc63" stroke="#223b15" stroke-width="1.9" />
+      <path d="M0,0 C-17,-40 -14,-85 0,-119 C14,-85 17,-40 0,0 Z" fill="#588a3f" stroke="#223b15" stroke-width="1.9" />
+      <circle cx="-24" cy="-26" r="10.6" fill="url(#whiteBerryMatte)" stroke="#758c77" stroke-width="1.7" />
+      <circle cx="24" cy="-26" r="10.6" fill="url(#whiteBerryMatte)" stroke="#758c77" stroke-width="1.7" />
+      <circle cx="0" cy="-42" r="12" fill="url(#whiteBerryMatte)" stroke="#758c77" stroke-width="1.7" />
+    </g>
+
+
+    <g id="pinecone-item">
+      <path d="M0,-54 C23,-50 39,-27 39,4 C39,34 21,57 0,61 C-21,57 -39,34 -39,4 C-39,-27 -23,-50 0,-54 Z" fill="#261306" />
+      <path d="M-17,-40 C-8,-32 8,-32 17,-40 C14,-30 5,-26 0,-26 C-5,-26 -14,-30 -17,-40 Z" fill="url(#coneScaleWood)" stroke="#1a0c03" stroke-width="1.6" />
+      <path d="M-27,-26 C-13,-16 13,-16 27,-26 C22,-13 9,-9 0,-9 C-9,-9 -22,-13 -27,-26 Z" fill="url(#coneScaleWood)" stroke="#1a0c03" stroke-width="1.6" />
+      <path d="M-34,-9 C-17,3 17,3 34,-9 C29,5 12,10 0,10 C-12,10 -29,5 -34,-9 Z" fill="url(#coneScaleWood)" stroke="#1a0c03" stroke-width="1.6" />
+      <path d="M-35,10 C-18,22 18,22 35,10 C30,24 12,28 0,28 C-12,28 -30,24 -35,10 Z" fill="url(#coneScaleWood)" stroke="#1a0c03" stroke-width="1.6" />
+      <path d="M-30,28 C-16,40 16,40 30,28 C24,41 9,45 0,45 C-9,45 -24,41 -30,28 Z" fill="url(#coneScaleWood)" stroke="#1a0c03" stroke-width="1.6" />
+      <path d="M-18,44 C-9,53 9,53 18,44 C13,54 4,58 0,58 C-4,58 -13,54 -18,44 Z" fill="url(#coneScaleWood)" stroke="#1a0c03" stroke-width="1.6" />
+      <path d="M-21,-20 Q0,-13 21,-20 M-28,-3 Q0,5 28,-3 M-30,15 Q0,24 30,15 M-24,34 Q0,41 24,34" stroke="#e3b28d" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.7" />
+    </g>
+
+
+    <g id="bells-bow-item">
+      <circle cx="0" cy="-34" r="11" fill="none" stroke="#e6b022" stroke-width="4.8" />
+      <path d="M-6,2 C-28,34 -48,65 -56,96 L-36,90 C-28,62 -13,34 0,11 Z" fill="url(#velvetBowRed)" stroke="#33020e" stroke-width="1.8" />
+      <path d="M6,2 C28,34 48,65 56,96 L36,90 C28,62 13,34 0,11 Z" fill="url(#velvetBowRed)" stroke="#33020e" stroke-width="1.8" />
+      <g transform="translate(-31, 36) rotate(22)">
+        <ellipse cx="0" cy="48" rx="51" ry="11" fill="url(#bellInside)" />
+        <circle cx="0" cy="55" r="11.5" fill="url(#brassBellMetal)" stroke="#3b2400" stroke-width="1.8" />
+        <path d="M-14,-22 C-14,-22 -28,22 -51,47 L51,47 C28,22 14,-22 14,-22 Z" fill="url(#brassBellMetal)" stroke="#3b2400" stroke-width="2.1" />
+        <path d="M-19,-2 Q0,2 19,-2 M-34,26 Q0,31 34,26" stroke="#543602" stroke-width="2.2" fill="none" opacity="0.78" />
+        <circle cx="0" cy="-27" r="8.5" fill="url(#brassBellMetal)" stroke="#3b2400" stroke-width="1.8" />
+      </g>
+      <g transform="translate(31, 36) rotate(-22)">
+        <ellipse cx="0" cy="48" rx="51" ry="11" fill="url(#bellInside)" />
+        <circle cx="0" cy="55" r="11.5" fill="url(#brassBellMetal)" stroke="#3b2400" stroke-width="1.8" />
+        <path d="M-14,-22 C-14,-22 -28,22 -51,47 L51,47 C28,22 14,-22 14,-22 Z" fill="url(#brassBellMetal)" stroke="#3b2400" stroke-width="2.1" />
+        <path d="M-19,-2 Q0,2 19,-2 M-34,26 Q0,31 34,26" stroke="#543602" stroke-width="2.2" fill="none" opacity="0.78" />
+        <circle cx="0" cy="-27" r="8.5" fill="url(#brassBellMetal)" stroke="#3b2400" stroke-width="1.8" />
+      </g>
+      <path d="M0,-4 C-36,-45 -82,-31 -74,0 C-64,27 -22,13 0,-4 Z" fill="url(#velvetBowRed)" stroke="#33020e" stroke-width="1.9" />
+      <path d="M0,-4 C36,-45 82,-31 74,0 C64,27 22,13 0,-4 Z" fill="url(#velvetBowRed)" stroke="#33020e" stroke-width="1.9" />
+      <path d="M-5,-4 C-31,-26 -56,-17 -53,-2 C-49,9 -22,4 -5,-4 Z" fill="url(#velvetBowCrease)" opacity="0.78" />
+      <path d="M5,-4 C31,-26 56,-17 53,-2 C49,9 22,4 5,-4 Z" fill="url(#velvetBowCrease)" opacity="0.78" />
+      <rect x="-14" y="-15" width="28" height="26" rx="7.5" fill="url(#velvetBowRed)" stroke="#33020e" stroke-width="1.9" />
+    </g>
+
+
+    <g id="orange-wheel-item">
+      <circle cx="0" cy="0" r="50" fill="url(#driedOrangeWheel)" stroke="#541802" stroke-width="3.8" />
+      <circle cx="0" cy="0" r="42" fill="none" stroke="#fff6cc" stroke-width="4.8" opacity="0.92" />
+      <g stroke="#fff3c4" stroke-width="2.4">
+        <path d="M0,0 L0,-38.5 A38.5,38.5 0 0,1 22.6,-31.1 Z" fill="#ffa61e" />
+        <path d="M0,0 L22.6,-31.1 A38.5,38.5 0 0,1 36.6,-11.9 Z" fill="#f77f00" />
+        <path d="M0,0 L36.6,-11.9 A38.5,38.5 0 0,1 36.6,11.9 Z" fill="#ffa61e" />
+        <path d="M0,0 L36.6,11.9 A38.5,38.5 0 0,1 22.6,31.1 Z" fill="#f77f00" />
+        <path d="M0,0 L22.6,31.1 A38.5,38.5 0 0,1 0,38.5 Z" fill="#ffa61e" />
+        <path d="M0,0 L0,38.5 A38.5,38.5 0 0,1 -22.6,31.1 Z" fill="#f77f00" />
+        <path d="M0,0 L-22.6,31.1 A38.5,38.5 0 0,1 -36.6,11.9 Z" fill="#ffa61e" />
+        <path d="M0,0 L-36.6,11.9 A38.5,38.5 0 0,1 -36.6,-11.9 Z" fill="#f77f00" />
+        <path d="M0,0 L-36.6,-11.9 A38.5,38.5 0 0,1 -22.6,-31.1 Z" fill="#ffa61e" />
+        <path d="M0,0 L-22.6,-31.1 A38.5,38.5 0 0,1 0,-38.5 Z" fill="#f77f00" />
+      </g>
+      <circle cx="0" cy="0" r="7.5" fill="#fff6cc" />
+    </g>
+
+
+    <g id="bauble-red-item">
+      <rect x="-9.5" y="-53" width="19" height="12.5" rx="2.5" fill="url(#brassBellMetal)" stroke="#3b2400" stroke-width="1.7" />
+      <circle cx="0" cy="-57" r="6.8" fill="none" stroke="#e6b022" stroke-width="3" />
+      <circle cx="0" cy="0" r="42" fill="url(#baubleRedMatte)" stroke="#2e0007" stroke-width="2.2" />
+    </g>
+
+    <g id="bauble-gold-item">
+      <rect x="-8.5" y="-46" width="17" height="11" rx="2.5" fill="url(#brassBellMetal)" stroke="#3b2400" stroke-width="1.7" />
+      <circle cx="0" cy="-50" r="6" fill="none" stroke="#e6b022" stroke-width="2.7" />
+      <circle cx="0" cy="0" r="35" fill="url(#baubleGoldMatte)" stroke="#361e00" stroke-width="2.2" />
+    </g>
+  </defs>
+
+
+
+  <g id="christmas-ivy-garland">
+
+    <path d="M-40,410 C260,260 530,550 820,385 C1110,220 1400,555 1710,390 C2020,225 2310,550 2620,385 C2930,220 3250,550 3590,390 C3910,240 4160,490 4440,395" stroke="url(#vineWoodA)" stroke-width="34" fill="none" stroke-linecap="round" />
+    <path d="M-40,385 C240,530 555,235 855,415 C1155,575 1455,240 1755,415 C2055,575 2355,240 2655,415 C2955,575 3275,240 3625,415 C3930,545 4180,295 4440,410" stroke="url(#vineWoodB)" stroke-width="26" fill="none" stroke-linecap="round" />
+    <path d="M60,425 C360,300 660,495 975,355 C1290,215 1590,500 1905,360 C2220,220 2520,495 2835,355 C3150,215 3450,498 3775,360 C4055,255 4240,445 4440,375" stroke="#8c5c3a" stroke-width="16" fill="none" stroke-linecap="round" />
+
+
+    <use href="#pine-branch" transform="translate(95, 395) rotate(-65) scale(1.48)" />
+    <use href="#holly-spray" transform="translate(235, 355) rotate(-24) scale(1.4)" />
+    <use href="#pine-branch" transform="translate(375, 435) rotate(138) scale(1.44)" />
+    <use href="#holly-spray" transform="translate(530, 370) rotate(18) scale(1.46)" />
+    <use href="#pine-branch" transform="translate(685, 365) rotate(-46) scale(1.52)" />
+    <use href="#pine-branch" transform="translate(845, 430) rotate(126) scale(1.44)" />
+    <use href="#holly-spray" transform="translate(1010, 355) rotate(-32) scale(1.48)" />
+    <use href="#pine-branch" transform="translate(1170, 425) rotate(148) scale(1.46)" />
+    <use href="#holly-spray" transform="translate(1340, 370) rotate(24) scale(1.44)" />
+    <use href="#pine-branch" transform="translate(1500, 355) rotate(-56) scale(1.52)" />
+    <use href="#holly-spray" transform="translate(1665, 425) rotate(-18) scale(1.46)" />
+    <use href="#pine-branch" transform="translate(1830, 365) rotate(-38) scale(1.48)" />
+    <use href="#pine-branch" transform="translate(1995, 435) rotate(132) scale(1.44)" />
+    <use href="#holly-spray" transform="translate(2160, 355) rotate(16) scale(1.48)" />
+    <use href="#pine-branch" transform="translate(2325, 425) rotate(-64) scale(1.46)" />
+    <use href="#holly-spray" transform="translate(2495, 370) rotate(-25) scale(1.44)" />
+    <use href="#pine-branch" transform="translate(2660, 355) rotate(142) scale(1.52)" />
+    <use href="#holly-spray" transform="translate(2830, 425) rotate(20) scale(1.46)" />
+    <use href="#pine-branch" transform="translate(3000, 365) rotate(-48) scale(1.48)" />
+    <use href="#holly-spray" transform="translate(3170, 415) rotate(-15) scale(1.44)" />
+    <use href="#pine-branch" transform="translate(3340, 365) rotate(128) scale(1.52)" />
+    <use href="#holly-spray" transform="translate(3505, 430) rotate(26) scale(1.46)" />
+    <use href="#pine-branch" transform="translate(3675, 355) rotate(-52) scale(1.46)" />
+    <use href="#holly-spray" transform="translate(3845, 410) rotate(-22) scale(1.48)" />
+    <use href="#pine-branch" transform="translate(4015, 370) rotate(136) scale(1.44)" />
+    <use href="#holly-spray" transform="translate(4185, 395) rotate(14) scale(1.4)" />
+
+
+    <use href="#ivy-leaf-5" transform="translate(45, 390) rotate(-72) scale(1.52)" />
+    <use href="#ivy-leaf-var" transform="translate(150, 430) rotate(148) scale(1.44)" />
+    <use href="#ivy-leaf-3" transform="translate(300, 415) rotate(122) scale(1.55)" />
+    <use href="#mistletoe-branch" transform="translate(445, 360) rotate(-28) scale(1.4)" />
+    <use href="#ivy-leaf-5" transform="translate(600, 425) rotate(155) scale(1.55)" />
+    <use href="#ivy-leaf-var" transform="translate(770, 365) rotate(-38) scale(1.48)" />
+    <use href="#ivy-leaf-3" transform="translate(930, 400) rotate(14) scale(1.56)" />
+    <use href="#ivy-leaf-5" transform="translate(1095, 430) rotate(135) scale(1.52)" />
+    <use href="#mistletoe-branch" transform="translate(1260, 360) rotate(32) scale(1.42)" />
+    <use href="#ivy-leaf-var" transform="translate(1425, 420) rotate(162) scale(1.52)" />
+    <use href="#ivy-leaf-3" transform="translate(1590, 370) rotate(-42) scale(1.55)" />
+    <use href="#ivy-leaf-5" transform="translate(1755, 405) rotate(18) scale(1.56)" />
+    <use href="#ivy-leaf-var" transform="translate(1920, 430) rotate(144) scale(1.46)" />
+    <use href="#mistletoe-branch" transform="translate(2085, 360) rotate(-24) scale(1.4)" />
+    <use href="#ivy-leaf-3" transform="translate(2250, 415) rotate(126) scale(1.55)" />
+    <use href="#ivy-leaf-5" transform="translate(2420, 365) rotate(-52) scale(1.55)" />
+    <use href="#ivy-leaf-var" transform="translate(2590, 425) rotate(158) scale(1.48)" />
+    <use href="#ivy-leaf-3" transform="translate(2755, 370) rotate(22) scale(1.55)" />
+    <use href="#mistletoe-branch" transform="translate(2925, 420) rotate(140) scale(1.42)" />
+    <use href="#ivy-leaf-5" transform="translate(3095, 360) rotate(-36) scale(1.55)" />
+    <use href="#ivy-leaf-var" transform="translate(3260, 430) rotate(150) scale(1.48)" />
+    <use href="#ivy-leaf-3" transform="translate(3430, 370) rotate(-46) scale(1.56)" />
+    <use href="#ivy-leaf-5" transform="translate(3600, 420) rotate(132) scale(1.52)" />
+    <use href="#mistletoe-branch" transform="translate(3765, 360) rotate(28) scale(1.4)" />
+    <use href="#ivy-leaf-var" transform="translate(3935, 430) rotate(160) scale(1.46)" />
+    <use href="#ivy-leaf-3" transform="translate(4100, 370) rotate(-34) scale(1.52)" />
+    <use href="#ivy-leaf-5" transform="translate(4270, 400) rotate(138) scale(1.48)" />
+
+
+    <use href="#pinecone-item" transform="translate(185, 400) rotate(32) scale(1.42)" />
+    <use href="#bells-bow-item" transform="translate(335, 380) rotate(-7) scale(1.48)" />
+    <use href="#bauble-red-item" transform="translate(480, 435) scale(1.34)" />
+    <use href="#orange-wheel-item" transform="translate(640, 390) rotate(-14) scale(1.36)" />
+    <use href="#pinecone-item" transform="translate(805, 405) rotate(-36) scale(1.44)" />
+    <use href="#bauble-gold-item" transform="translate(970, 430) scale(1.38)" />
+    <use href="#bells-bow-item" transform="translate(1135, 375) rotate(6) scale(1.52)" />
+    <use href="#orange-wheel-item" transform="translate(1300, 398) rotate(18) scale(1.34)" />
+    <use href="#pinecone-item" transform="translate(1460, 405) rotate(28) scale(1.42)" />
+    <use href="#bauble-red-item" transform="translate(1625, 435) scale(1.36)" />
+    <use href="#bells-bow-item" transform="translate(1795, 380) rotate(-5) scale(1.46)" />
+    <use href="#bauble-gold-item" transform="translate(1960, 425) scale(1.34)" />
+    <use href="#orange-wheel-item" transform="translate(2120, 390) rotate(-18) scale(1.38)" />
+    <use href="#pinecone-item" transform="translate(2290, 405) rotate(-32) scale(1.44)" />
+    <use href="#bells-bow-item" transform="translate(2460, 375) rotate(8) scale(1.5)" />
+    <use href="#bauble-red-item" transform="translate(2625, 435) scale(1.34)" />
+    <use href="#orange-wheel-item" transform="translate(2790, 395) rotate(12) scale(1.36)" />
+    <use href="#pinecone-item" transform="translate(2955, 400) rotate(35) scale(1.42)" />
+    <use href="#bauble-gold-item" transform="translate(3125, 430) scale(1.38)" />
+    <use href="#bells-bow-item" transform="translate(3295, 380) rotate(-6) scale(1.5)" />
+    <use href="#orange-wheel-item" transform="translate(3460, 390) rotate(-12) scale(1.34)" />
+    <use href="#pinecone-item" transform="translate(3630, 405) rotate(-28) scale(1.44)" />
+    <use href="#bauble-red-item" transform="translate(3795, 435) scale(1.34)" />
+    <use href="#bells-bow-item" transform="translate(3965, 380) rotate(5) scale(1.46)" />
+    <use href="#orange-wheel-item" transform="translate(4135, 395) rotate(15) scale(1.34)" />
+  </g>
+</svg>

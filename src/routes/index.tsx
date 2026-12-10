@@ -8,7 +8,7 @@
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import { useQuery } from "@/lib/dataFetch";
@@ -48,6 +48,7 @@ import { useExperimentalFeatures } from "@/lib/experimentalFeatures";
 
 // Cache home data for 5 minutes so navigating back feels instant
 const STALE_5M = 5 * 60 * 1000;
+const CHRISTMAS_MOVIE_KEYWORD_ID = 207317; // TMDB's Christmas keyword
 
 export const Route = createFileRoute("/")({
   ssr: false,
@@ -416,6 +417,35 @@ function DiscoveryRow({ definition }: { definition: (typeof ROW_DEFS)[number] })
   );
 }
 
+function HolidayMovieRow() {
+  const activeProfile = useActiveProfile();
+  const fetchPage = useCallback(
+    (page: number) =>
+      api
+        .byKeyword("movie", CHRISTMAS_MOVIE_KEYWORD_ID, page, {
+          sortBy: "vote_average.desc",
+          minVoteCount: 500,
+          releaseDateLte: new Date().toISOString().slice(0, 10),
+        })
+        .then((items) => items.filter((item) => item.poster)),
+    [],
+  );
+
+  return (
+    <SectionBoundary title="The Holiday Reel">
+      <Row
+        title="The Holiday Reel"
+        fetchPage={fetchPage}
+        cacheKey={`home-christmas-movies:${activeProfile?.id ?? "unselected"}`}
+        big
+        limit={25}
+        maxPages={5}
+        className="holiday-gift-row"
+      />
+    </SectionBoundary>
+  );
+}
+
 function HomeScrollReveal({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -629,6 +659,7 @@ function Home() {
     ) : (
       <Row title="Pure Heart Hits" items={trending.data ?? []} big exploreKey="trending" />
     ),
+    holidayReel: <HolidayMovieRow />,
     myList: <HomeMyListRow />,
     userCollections: (
       <CollectionsHomeRow

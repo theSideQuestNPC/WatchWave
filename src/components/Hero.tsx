@@ -28,6 +28,9 @@ import { fetchTrailerData, trailerQueryKey, youtubeNoChromeEmbedUrl } from "@/li
 import { hasTrailerEnded } from "@/lib/trailerEnded";
 import { useAmbientTheme, useAnimatedTheme } from "@/lib/ambientTheme";
 import { useContinuousAmbient } from "@/lib/continuousAmbient";
+import { useExperimentalFeatures } from "@/lib/experimentalFeatures";
+import { ChristmasBackground } from "@/components/ChristmasBackground";
+import { HeroIvyFrame } from "@/components/HeroIvyFrame";
 
 const NF_HERO_FONT = '"Inter Variable", system-ui, sans-serif';
 
@@ -287,6 +290,7 @@ export function Hero({ items }: { items: MediaItem[] }) {
   const targetTheme = useAmbientTheme(item, true);
   const activeTheme = useAnimatedTheme(targetTheme, 0);
   useContinuousAmbient(activeTheme.theme);
+  const experimentalFeatures = useExperimentalFeatures();
 
   useEffect(() => {
     if (item) cacheItemGenres(item);
@@ -725,6 +729,12 @@ export function Hero({ items }: { items: MediaItem[] }) {
         style={{ zIndex: -1, background: "var(--theme)" }}
       />
 
+      {experimentalFeatures.enabled &&
+        experimentalFeatures.christmasMode &&
+        trailerVisible &&
+        trailerKey &&
+        !isMobileView && <HeroIvyFrame />}
+
       {/* Hero card — taller on mobile.
           Mobile: no shadow + theme-coloured base so it melts into the page.
           Desktop (sm+): keeps its rounded corners, dark base and shadow. */}
@@ -776,6 +786,10 @@ export function Hero({ items }: { items: MediaItem[] }) {
               }}
             />
           ) : null,
+        )}
+
+        {experimentalFeatures.enabled && experimentalFeatures.christmasMode && !trailerVisible && (
+          <ChristmasBackground ambientColor={activeTheme.theme} showOrnaments={false} />
         )}
 
         {/* Trailer - completely disabled on mobile */}

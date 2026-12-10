@@ -249,7 +249,12 @@ export const Row = memo(function Row({
   const settling = feed && !errored && visible.length === 0 && (first?.isLoading ?? true);
 
   const lastPageCount = (results[loadedPages - 1]?.data ?? []).length;
-  const hasMore = feed && mounted && loadedPages < pageCap && lastPageCount > 0;
+  const hasMore =
+    feed &&
+    mounted &&
+    loadedPages < pageCap &&
+    lastPageCount > 0 &&
+    (limit == null || visible.length < limit);
 
   const loadMore = useCallback(() => {
     setLoadedPages((p) => (p < pageCap ? p + 1 : p));

@@ -2,6 +2,152 @@
 @source "../src";
 @import "tw-animate-css";
 @import "./styles.fonts.css";
+.christmas-snow-layer {
+  position: fixed;
+  inset: var(--safe-top, 0px) 0 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+  contain: paint;
+}
+
+.christmas-ambient-decoration {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.christmas-ambient-snowflake,
+.christmas-ambient-ornament {
+  position: absolute;
+  display: block;
+  max-width: none;
+  pointer-events: none;
+}
+
+.christmas-ambient-ornament {
+  height: auto;
+  object-fit: contain;
+}
+
+.hero-ivy-frame {
+  --hero-ivy-height: max(82vh, 640px);
+  position: absolute;
+  z-index: 0;
+  top: 76px;
+  left: 4%;
+  right: 4%;
+  height: var(--hero-ivy-height);
+  pointer-events: none;
+}
+
+.hero-ivy-frame__edge {
+  position: absolute;
+  display: block;
+  max-width: none;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.hero-ivy-frame__edge--top,
+.hero-ivy-frame__edge--bottom {
+  left: -90px;
+  width: calc(100% + 180px);
+  height: 180px;
+}
+
+.hero-ivy-frame__edge--top {
+  top: -90px;
+}
+
+.hero-ivy-frame__edge--bottom {
+  bottom: -90px;
+  transform: rotate(180deg);
+}
+
+.hero-ivy-frame__edge--side {
+  top: 50%;
+  width: var(--hero-ivy-height);
+  height: 180px;
+}
+
+.hero-ivy-frame__edge--left {
+  left: 0;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+
+.hero-ivy-frame__edge--right {
+  left: 100%;
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.hero-ivy-frame__wire {
+  position: absolute;
+  inset: -1px;
+  border: 2px solid rgb(23 20 15 / 90%);
+  border-radius: 20px;
+}
+
+.hero-ivy-frame__bulb {
+  position: absolute;
+  z-index: 1;
+  width: 10px;
+  height: 14px;
+  border: 1px solid rgb(26 20 12 / 70%);
+  border-radius: 50% 50% 45% 45%;
+  background-color: currentColor;
+  box-shadow: 0 0 7px currentColor;
+  transform: translate(-50%, -50%);
+  animation: hero-ivy-light-pulse 1.8s ease-in-out infinite alternate;
+}
+
+.hero-ivy-frame__bulb::before {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 5px;
+  height: 4px;
+  border-radius: 2px 2px 0 0;
+  background: #28231b;
+  content: "";
+  transform: translateX(-50%);
+}
+
+@keyframes hero-ivy-light-pulse {
+  from {
+    opacity: 0.72;
+    box-shadow: 0 0 3px currentColor;
+  }
+  to {
+    opacity: 1;
+    box-shadow: 0 0 9px currentColor;
+  }
+}
+
+@media (min-width: 768px) {
+  .hero-ivy-frame {
+    --hero-ivy-height: clamp(640px, 84vh, 900px);
+  }
+}
+
+@media (max-width: 639px) {
+  .hero-ivy-frame {
+    display: none;
+  }
+}
+
+.christmas-snow-canvas,
+.christmas-lights-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 @keyframes top-progress-indeterminate {
   0% {
     transform: translateX(-110%);
@@ -120,6 +266,26 @@
   }
 }
 
+@media (max-width: 639px) {
+  .watchwave-wordmark-image,
+  .signup-header img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+  }
+
+  .profile-picker-wordmark {
+    width: 40px;
+    height: 40px;
+    margin-left: -15px;
+  }
+
+  .watchwave-wordmark-image.auth-wordmark-image {
+    width: 40px;
+    height: 40px;
+  }
+}
+
 @media (min-width: 768px) {
   .profile-picker-heading {
     margin-left: -5px;
@@ -129,6 +295,8 @@
 .auth-wordmark-image {
   width: clamp(190px, 30vw, 250px);
   height: 62px;
+  object-fit: cover;
+  object-position: center 51%;
 }
 
 .auth-page {
@@ -3002,4 +3170,45 @@ html::before {
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0));
   pointer-events: none;
   z-index: 90;
+}
+
+.holiday-gift-row {
+  isolation: isolate;
+}
+
+.holiday-gift-row::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: -22px;
+  left: 0;
+  width: clamp(220px, 24vw, 380px);
+  aspect-ratio: 1;
+  background: url("/images/present.png") center / contain no-repeat;
+  filter: drop-shadow(0 10px 12px rgb(0 0 0 / 68%));
+  pointer-events: none;
+}
+
+.holiday-gift-row .catalog-row-track {
+  padding-left: clamp(180px, 19vw, 300px) !important;
+}
+
+.holiday-gift-row .catalog-row-scroller {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 640px) {
+  .holiday-gift-row::before {
+    top: -12px;
+    width: clamp(210px, 58vw, 270px);
+  }
+
+  .holiday-gift-row .catalog-row-track {
+    padding-left: clamp(142px, 42vw, 175px) !important;
+  }
+}
+
+html[data-mode="tv"] .holiday-gift-row .catalog-row-track {
+  padding-left: clamp(230px, 17vw, 330px) !important;
 }

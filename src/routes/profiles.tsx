@@ -45,6 +45,7 @@ import {
   type Profile,
 } from "@/lib/profileDb";
 import { friendlyError } from "@/lib/errors";
+import { WatchWaveLogo } from "@/components/WatchWaveLogo";
 import { api, type AnimeArtwork, type MediaItem } from "@/lib/api";
 import { useQuery } from "@/lib/dataFetch";
 import { pickTitleLogoUrl } from "@/lib/titleLogo";
@@ -580,8 +581,7 @@ function TvLayout({
           className={`flex h-full w-full flex-col ${manage || !hasProfiles || isGuest ? "max-w-6xl" : "max-w-6xl md:max-w-[560px] md:justify-self-start md:pl-[7vw]"}`}
         >
           <div className="mb-2 shrink-0 pl-9 md:pl-1">
-            <img
-              src="/assets/wlogonobg.png"
+            <WatchWaveLogo
               alt="WATCHWAVE"
               className="watchwave-wordmark-image profile-picker-wordmark pointer-events-none"
             />
