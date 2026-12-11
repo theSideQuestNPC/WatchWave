@@ -3268,15 +3268,18 @@ html[data-mode="tv"] .holiday-gift-row .catalog-row-track {
   right: 0;
   bottom: 0;
   width: 100%;
-  height: clamp(48px, 7vw, 96px);
+  height: clamp(44px, 6vw, 80px);
   opacity: 0.95;
+  transform-origin: bottom;
+  /* Builds from a dusting to its cap over two minutes, then holds. */
+  animation: christmas-snow-accumulate 120s linear forwards;
 }
-.christmas-snow-sparkles {
-  animation: christmas-snow-twinkle 4s ease-in-out infinite;
-}
-@keyframes christmas-snow-twinkle {
-  50% {
-    opacity: 0.35;
+@keyframes christmas-snow-accumulate {
+  from {
+    transform: scaleY(0.12);
+  }
+  to {
+    transform: scaleY(1);
   }
 }
 .christmas-scene-snow-back {
@@ -3320,7 +3323,7 @@ html[data-mode="tv"] .holiday-gift-row .catalog-row-track {
 }
 @media (prefers-reduced-motion: reduce) {
   .christmas-evergreen,
-  .christmas-snow-sparkles,
+  .christmas-winter-scene,
   .christmas-scene-tree {
     animation: none;
   }
