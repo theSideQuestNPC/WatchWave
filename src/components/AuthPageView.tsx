@@ -600,7 +600,35 @@ export function AuthPage() {
                   : "Save your list, sync progress everywhere, and jump back in on any screen."}
               </p>
 
-              <form onSubmit={submit} className="mt-8 space-y-3">
+              <div className="mt-5 rounded-lg border border-border bg-secondary/70 p-3">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={busy}
+                  className="h-12 w-full justify-between text-base font-semibold"
+                  onClick={() => {
+                    try {
+                      continueAsGuest();
+                      void navigate({ to: "/" });
+                    } catch {
+                      setErr("Guest mode needs browser storage. Please allow it and try again.");
+                      setErrField("form");
+                    }
+                  }}
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <UserRound size={19} /> Continue as guest
+                  </span>
+                  <ArrowRight size={18} />
+                </Button>
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                  No account needed. Progress stays on this device only. Collections,
+                  likes/dislikes, match percentages and Christmas mode require an account.
+                </p>
+              </div>
+
+              <div className="mt-5 flex items-center gap-3 text-xs uppercase tracking-wider text-white/40"><span className="h-px flex-1 bg-white/15" />or<span className="h-px flex-1 bg-white/15" /></div>
+              <form onSubmit={submit} className="mt-5 space-y-3">
                 {mode === "signup" && (
                   <div>
                     <Field
@@ -758,33 +786,6 @@ export function AuthPage() {
                       : "Sign Up"}
                 </button>
               </form>
-
-              <div className="mt-5 rounded-lg border border-border bg-secondary/70 p-4">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  disabled={busy}
-                  className="h-12 w-full justify-between text-base font-semibold"
-                  onClick={() => {
-                    try {
-                      continueAsGuest();
-                      void navigate({ to: "/" });
-                    } catch {
-                      setErr("Guest mode needs browser storage. Please allow it and try again.");
-                      setErrField("form");
-                    }
-                  }}
-                >
-                  <span className="inline-flex items-center gap-2">
-                    <UserRound size={19} /> Continue as guest
-                  </span>
-                  <ArrowRight size={18} />
-                </Button>
-                <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-                  No account needed. Progress stays on this device only. Collections,
-                  likes/dislikes, match percentages and Christmas mode require an account.
-                </p>
-              </div>
 
               <p className="text-[11px] text-white/50 mt-4 leading-relaxed">
                 By {mode === "signin" ? "signing in" : "signing up"}, you agree to WatchWave's{" "}
