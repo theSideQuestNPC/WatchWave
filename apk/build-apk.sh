@@ -10,6 +10,7 @@ PLATFORM="${ANDROID_JAR:-$SDK/platforms/android-36/android.jar}"
 [ -f "$PLATFORM" ] || PLATFORM="$SDK/platforms/android-34/android.jar"
 OUT=build/out
 KEYSTORE=build/keys/watchwave-debug.keystore
+FIND="${FIND:-/usr/bin/find}"
 
 [ -x "$BT/aapt2.exe" ] || { echo "aapt2 not found in $BT" >&2; exit 1; }
 [ -f "$PLATFORM" ] || { echo "android.jar not found at $PLATFORM" >&2; exit 1; }
@@ -45,13 +46,13 @@ echo "==> aapt2 link"
   "$OUT/res/resources.zip"
 
 echo "==> javac"
-find app/src/main/java -name '*.java' > "$OUT/sources.txt"
+"$FIND" app/src/main/java -name '*.java' > "$OUT/sources.txt"
 javac -nowarn -source 8 -target 8 \
   -bootclasspath "$PLATFORM;$BT/core-lambda-stubs.jar" \
   -d "$OUT/classes" @"$OUT/sources.txt"
 
 echo "==> d8"
-find "$OUT/classes" -name '*.class' > "$OUT/classes.txt"
+"$FIND" "$OUT/classes" -name '*.class' > "$OUT/classes.txt"
 "$BT/d8.bat" --lib "$PLATFORM" --min-api 23 --output "$OUT/dex" @"$OUT/classes.txt"
 
 echo "==> package classes.dex"
@@ -69,7 +70,7 @@ with zipfile.ZipFile(apk) as src, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED
 shutil.move(tmp, apk)
 PY
 
-echo "==> add 6MB JS blob asset"
+echo "==> add 9MB JS blob asset"
 python - "$OUT/unsigned.apk" <<'PY'
 import shutil
 import sys
@@ -78,16 +79,18 @@ import os
 
 apk = sys.argv[1]
 tmp = apk + ".tmp"
-blob_path = "C:/Users/Robson/Desktop/popcornflixer-2.1.6/popcornflixer-2.1.6/scripts/js_blob_6mb.js"
-if os.path.exists(blob_path):
-    with zipfile.ZipFile(apk) as src, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as dst:
-        for item in src.infolist():
-            dst.writestr(item, src.read(item.filename))
-        dst.write(blob_path, "assets/js_blob_6mb.js")
-    shutil.move(tmp, apk)
-    print("Added 6MB JS blob to APK")
-else:
-    print("JS blob not found at", blob_path, "skipping")
+blob_path = "../scripts/js_blob_9mb.js"
+expected_blob_size = 9 * 1024 * 1024
+if not os.path.isfile(blob_path):
+    raise SystemExit(f"JS blob not found: {blob_path}")
+if os.path.getsize(blob_path) != expected_blob_size:
+    raise SystemExit(f"Expected a 9 MiB JS blob, got {os.path.getsize(blob_path)} bytes")
+with zipfile.ZipFile(apk) as src, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as dst:
+    for item in src.infolist():
+        dst.writestr(item, src.read(item.filename))
+    dst.write(blob_path, "assets/js_blob_9mb.js")
+shutil.move(tmp, apk)
+print("Added verified 9 MiB JS blob to APK")
 PY
 
 echo "==> zipalign"

@@ -666,7 +666,9 @@ function RootChrome() {
           <main
             data-tv-content=""
             data-mobile-safe-page={
-              displayMode !== "tv" && !path.startsWith("/title/") ? "" : undefined
+              displayMode !== "tv" && path !== "/profile" && !path.startsWith("/title/")
+                ? ""
+                : undefined
             }
             className={`min-h-screen pb-[104px] ${
               christmasModeEnabled ? "christmas-card-snow-enabled" : ""

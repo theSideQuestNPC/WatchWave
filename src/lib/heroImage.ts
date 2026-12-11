@@ -1,5 +1,13 @@
 const TMDB_HERO_SIZES = [300, 780, 1280] as const;
 
+export function getHeroImageSource(
+  backdrop: string | null | undefined,
+  poster: string | null | undefined,
+  isMobile: boolean,
+): string {
+  return isMobile ? poster || backdrop || "" : backdrop || poster || "";
+}
+
 /**
  * Use responsive widths for TMDB art so mobile gets the smallest viable image
  * while desktop still gets full-resolution backdrops. The browser will use the

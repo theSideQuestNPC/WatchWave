@@ -16,7 +16,7 @@ import {
 } from "react";
 import { useQuery } from "@/lib/dataFetch";
 import { api, type AnimeArtwork, type MediaItem } from "@/lib/api";
-import { getResponsiveTmdbSrcSet } from "@/lib/heroImage";
+import { getHeroImageSource, getResponsiveTmdbSrcSet } from "@/lib/heroImage";
 import { registerYouTubeIframe, sendYouTubeCommand } from "@/lib/youtubeApi";
 import { pickTitleLogoUrl } from "@/lib/titleLogo";
 import { setInWatchlist, useTitleState } from "@/lib/titleState";
@@ -274,13 +274,17 @@ export function Hero({ items }: { items: MediaItem[] }) {
   const pointerStartX = useRef<number | null>(null);
   const wheelAccumRef = useRef(0);
   const wheelCooldownRef = useRef(0);
+  const [isMobileView, setIsMobileView] = useState(
+    () => typeof window !== "undefined" && window.innerWidth < 768,
+  );
+  const isMobileViewRef = useRef(isMobileView);
 
   const slides = (items || []).filter((i) => i?.id != null && i?.type).slice(0, MAX_SLIDES);
   // Safe index handles negative values correctly for infinite looping.
   const safeIndex =
     slides.length > 0 ? ((index % slides.length) + slides.length) % slides.length : 0;
   const item = slides[safeIndex] ?? null;
-  const heroSrc = item?.backdrop || item?.poster || "";
+  const heroSrc = getHeroImageSource(item?.backdrop, item?.poster, isMobileView);
 
   // One flat colour per title, sampled from its poster + backdrop (see
   // lib/ambientTheme). The animated value eases from one title's colour to the
@@ -393,10 +397,6 @@ export function Hero({ items }: { items: MediaItem[] }) {
   const trailerProgressRef = useRef(false);
   // True once every candidate trailer for the slide has errored.
   const trailerErrorRef = useRef(false);
-  const [isMobileView, setIsMobileView] = useState(
-    () => typeof window !== "undefined" && window.innerWidth < 768,
-  );
-  const isMobileViewRef = useRef(isMobileView);
 
   useEffect(() => {
     const checkMobile = () => {
@@ -770,6 +770,7 @@ export function Hero({ items }: { items: MediaItem[] }) {
               className="ww-hero-fade absolute inset-0 h-full w-full object-cover"
               style={{
                 zIndex: 0,
+                objectFit: isMobileView && item.poster ? "contain" : "cover",
                 objectPosition: isMobileView ? "center top" : "center",
                 opacity:
                   i === activeSlot ? (trailerVisible && trailerKey && !isMobileView ? 0 : 1) : 0,

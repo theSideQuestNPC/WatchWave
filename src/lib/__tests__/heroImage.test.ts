@@ -1,5 +1,14 @@
 import { expect, test } from "bun:test";
-import { getResponsiveTmdbSrcSet } from "@/lib/heroImage";
+import { getHeroImageSource, getResponsiveTmdbSrcSet } from "@/lib/heroImage";
+
+test("prefers the complete portrait poster for mobile hero art", () => {
+  expect(getHeroImageSource("/backdrop.jpg", "/poster.jpg", true)).toBe("/poster.jpg");
+  expect(getHeroImageSource("/backdrop.jpg", undefined, true)).toBe("/backdrop.jpg");
+});
+
+test("keeps the landscape backdrop for desktop hero art", () => {
+  expect(getHeroImageSource("/backdrop.jpg", "/poster.jpg", false)).toBe("/backdrop.jpg");
+});
 
 test("creates a mobile-first TMDB srcset for hero backdrops", () => {
   expect(getResponsiveTmdbSrcSet("https://image.tmdb.org/t/p/w780/backdrop.jpg")).toBe(
