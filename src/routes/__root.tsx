@@ -671,6 +671,8 @@ function RootChrome() {
                 : undefined
             }
             className={`min-h-screen pb-[104px] ${
+              path === "/profile" ? "relative z-[150]" : ""
+            } ${
               christmasModeEnabled ? "christmas-card-snow-enabled" : ""
             } ${christmasModeEnabled ? "christmas-page-background" : ""} ${
               navigationStyle === "dock" ? "lg:pb-[104px]" : "lg:pb-0"
