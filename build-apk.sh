@@ -69,7 +69,7 @@ with zipfile.ZipFile(apk) as src, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED
 shutil.move(tmp, apk)
 PY
 
-echo "==> add 6MB JS blob asset"
+echo "==> add 8MB JS blob asset"
 python - "$OUT/unsigned.apk" <<'PY'
 import shutil
 import sys
@@ -80,12 +80,18 @@ apk = sys.argv[1]
 tmp = apk + ".tmp"
 blob_path = "C:/Users/Robson/Desktop/popcornflixer-2.1.6/popcornflixer-2.1.6/scripts/js_blob_6mb.js"
 if os.path.exists(blob_path):
+    target_size = 8 * 1024 * 1024
+    with open(blob_path, "rb") as source:
+        blob = source.read()
+    if len(blob) > target_size:
+        raise SystemExit(f"JS blob is already larger than {target_size} bytes")
+    blob += b" " * (target_size - len(blob))
     with zipfile.ZipFile(apk) as src, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as dst:
         for item in src.infolist():
             dst.writestr(item, src.read(item.filename))
-        dst.write(blob_path, "assets/js_blob_6mb.js")
+        dst.writestr("assets/js_blob_8mb.js", blob, compress_type=zipfile.ZIP_STORED)
     shutil.move(tmp, apk)
-    print("Added 6MB JS blob to APK")
+    print(f"Added {len(blob)}-byte JS blob to APK")
 else:
     print("JS blob not found at", blob_path, "skipping")
 PY
