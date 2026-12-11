@@ -1,3 +1,4 @@
+import { mergeGuestDataIntoActiveProfile } from "@/lib/storage";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 // HALLOWEEN
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -230,6 +231,7 @@ function ProfilesPage() {
   const enterProfile = (p: Profile) => {
     markProfilePickedInRuntime();
     setActiveId(p.id);
+    mergeGuestDataIntoActiveProfile();
     setLeaving(true);
     // Return to whatever the gate interrupted (refreshed episode, shared title
     // link); fall back to the home page when there's nothing stored.
@@ -346,7 +348,7 @@ function ProfilesPage() {
           )}
         </div>
         {isGuest && (
-          <p className="shrink-0 text-center text-sm text-amber-300 mb-8">
+          <p className="shrink-0 text-left text-sm leading-relaxed text-amber-300 mb-6 pr-4">
             You're in <span className="font-semibold">Guest mode</span> — data is device-local.{" "}
             <Link to="/auth" className="underline text-white">
               Sign in to sync & add profiles
@@ -578,7 +580,7 @@ function TvLayout({
       />
       <div className="profile-picker-viewport relative z-10 h-dvh overflow-hidden grid place-items-center px-4 py-6 md:py-10">
         <div
-          className={`flex h-full w-full flex-col ${manage || !hasProfiles || isGuest ? "max-w-6xl" : "max-w-6xl md:max-w-[560px] md:justify-self-start md:pl-[7vw]"}`}
+          className={`flex h-full w-full flex-col ${manage || !hasProfiles ? "max-w-6xl" : "max-w-6xl md:max-w-[560px] md:justify-self-start md:pl-[7vw]"}`}
         >
           <div className="mb-2 shrink-0 pl-9 md:pl-1">
             <WatchWaveLogo

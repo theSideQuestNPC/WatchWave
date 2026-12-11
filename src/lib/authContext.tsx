@@ -438,7 +438,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       /* ignore */
     }
     if (wasGuest) {
-      clearStorageForCurrent();
+      // Keep guest data on the device so it can merge into an account later.
       localStorage.removeItem("pf_guest");
     }
     if (user && !user.isGuest) {

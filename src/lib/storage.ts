@@ -685,3 +685,89 @@ if (typeof window !== "undefined") {
     void hydrateStorageFromCloud();
   });
 }
+
+// ── Guest → account carry-over ──────────────────────────────────────────
+// When someone who browsed as a guest signs in and opens a profile, their
+// device-only watch progress, Continue Watching and history are merged into
+// that profile and synced. Guest data is kept on the device (never deleted);
+// a per-account marker avoids re-uploading the same rows on every visit.
+const GUEST_PREFIX = "pf_guest_p_guest_";
+type GuestBuckets = {
+  continue: ContinueItem[];
+  history: MediaItem[];
+  progress: Record<string, ProgressRow>;
+  done: Record<string, boolean>;
+};
+const readGuest = (): GuestBuckets => ({
+  continue: read(`${GUEST_PREFIX}continue`, [] as ContinueItem[]),
+  history: read(`${GUEST_PREFIX}history`, [] as MediaItem[]),
+  progress: read(`${GUEST_PREFIX}progress`, {} as Record<string, ProgressRow>),
+  done: read(`${GUEST_PREFIX}progress_done`, {} as Record<string, boolean>),
+});
+const guestStamp = (g: GuestBuckets) => {
+  let max = 0;
+  for (const c of g.continue) max = Math.max(max, c.updatedAt || 0);
+  for (const r of Object.values(g.progress)) max = Math.max(max, r.updatedAt || 0);
+  return max + g.history.length + Object.keys(g.done).length;
+};
+
+/** Merge guest playback data into the active signed-in profile. Returns the number of merged titles/rows. */
+export function mergeGuestDataIntoActiveProfile(): number {
+  if (typeof window === "undefined" || currentAuth.kind !== "user") return 0;
+  const g = readGuest();
+  const stamp = guestStamp(g);
+  if (!stamp) return 0;
+  const pid = getActiveId();
+  if (!pid) return 0;
+  const marker = `pf_guest_merged_${currentAuth.uid}_${pid}`;
+  if (Number(localStorage.getItem(marker) || 0) >= stamp) return 0;
+  let merged = 0;
+  batchWrite(() => {
+    const progress = storage.getAllProgress();
+    const pk = key("progress");
+    const doneKey = pk ? `${pk}_done` : null;
+    const done = read<Record<string, boolean>>(doneKey, {});
+    for (const [k, row] of Object.entries(g.progress)) {
+      const cur = progress[k];
+      if (cur && (cur.updatedAt || 0) >= (row.updatedAt || 0)) continue;
+      const completed = row.completed || g.done[k] || cur?.completed;
+      const next: ProgressRow = { ...row, ...(completed ? { completed: true } : {}) };
+      progress[k] = next;
+      const [type, id, season, episode] = k.split(":");
+      void fsSet("progress", k.replace(/:/g, "_"), {
+        type,
+        id: Number(id),
+        season: Number(season) || 0,
+        episode: Number(episode) || 0,
+        ...next,
+      });
+      merged++;
+    }
+    for (const k of Object.keys(g.done)) if (g.done[k]) done[k] = true;
+    write(pk, progress);
+    write(doneKey, done);
+
+    const cont = storage.getContinue();
+    for (const c of g.continue) {
+      const i = cont.findIndex((x) => x.id === c.id && x.type === c.type);
+      if (i >= 0 && (cont[i].updatedAt || 0) >= (c.updatedAt || 0)) continue;
+      if (i >= 0) cont.splice(i, 1);
+      cont.push(c);
+      void fsSet("continue", showDocId(c.type, c.id), c);
+      merged++;
+    }
+    cont.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    write(key("continue"), cont.slice(0, 20));
+
+    const hist = storage.getHistory();
+    for (const h of [...g.history].reverse()) {
+      if (hist.some((x) => x.id === h.id && x.type === h.type)) continue;
+      hist.unshift(h);
+      void fsSet("history", showDocId(h.type, h.id), { ...h, viewedAt: Date.now() });
+      merged++;
+    }
+    write(key("history"), hist.slice(0, 50));
+  });
+  setItemSafe(marker, String(stamp));
+  return merged;
+}

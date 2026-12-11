@@ -1,3 +1,4 @@
+import { mergeGuestDataIntoActiveProfile } from "@/lib/storage";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 // HALLOWEEN
 import {
@@ -291,6 +292,7 @@ function SignupFlow() {
       : profileDb.insert(values);
     if (!profileId) setProfileId(profile.id);
     setActiveId(profile.id);
+    mergeGuestDataIntoActiveProfile();
     markProfilePickedInRuntime();
     await profileDb.pushCloud(profile);
     savedPin.current = await saveSignupPin(

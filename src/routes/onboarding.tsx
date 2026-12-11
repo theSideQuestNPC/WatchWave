@@ -1,3 +1,4 @@
+import { mergeGuestDataIntoActiveProfile } from "@/lib/storage";
 // Onboarding flow for brand-new signups. 3 steps:
 //   1. Welcome + display name
 //   2. Pick a few titles you like → seeds My List
@@ -312,6 +313,7 @@ function OnboardingPage() {
       // getActiveId) sees the profile without waiting for cloud hydration.
       profileDb.upsertLocal(profile);
       setActiveId(profile.id);
+      mergeGuestDataIntoActiveProfile();
 
       // 3. Seed My List + register the picks as taste signals.
       // Each picked favorite counts +15 toward the user's match (fire-like),
