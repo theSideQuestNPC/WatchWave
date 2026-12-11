@@ -3264,11 +3264,15 @@ html[data-mode="tv"] .holiday-gift-row .catalog-row-track {
 /* Vector winter scenes stay at the edges, never in front of catalog controls. */
 .christmas-winter-scene {
   position: absolute;
-  right: 12px;
-  bottom: 12px;
-  width: clamp(180px, 22vw, 300px);
-  height: auto;
-  opacity: 0.85;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(28px, 4vw, 54px);
+  opacity: 0.9;
+}
+.christmas-scene-snow-back {
+  opacity: 0.55;
 }
 .christmas-scene-snow {
   fill: var(--christmas-ice);
@@ -3302,8 +3306,7 @@ html[data-mode="tv"] .holiday-gift-row .catalog-row-track {
 }
 @media (max-width: 767px) {
   .christmas-winter-scene {
-    width: 145px;
-    bottom: 105px;
+    height: 22px;
     opacity: 0.6;
   }
 }
