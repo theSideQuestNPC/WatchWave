@@ -39,7 +39,14 @@ const christmasComedy = (page: number) =>
       ),
     );
 
-export function ChristmasShelves({ variant }: { variant: "home" | "catalog" }) {
+export function ChristmasShelves({
+  variant,
+  shelf,
+}: {
+  variant: "home" | "catalog";
+  /** Render only one festive shelf so Home can spread them between rows. */
+  shelf?: "family" | "comedy";
+}) {
   const features = useExperimentalFeatures();
   if (!features.enabled || !features.christmasMode) return null;
   return (
@@ -55,24 +62,28 @@ export function ChristmasShelves({ variant }: { variant: "home" | "catalog" }) {
           maxPages={3}
         />
       )}
-      <Row
-        title="Christmas Magic for the Family"
-        fetchPage={familyChristmas}
-        cacheKey="christmas:family"
-        lazy
-        big
-        limit={20}
-        maxPages={3}
-      />
-      <Row
-        title="A Very Merry Comedy Night"
-        fetchPage={christmasComedy}
-        cacheKey="christmas:comedy"
-        lazy
-        big
-        limit={20}
-        maxPages={3}
-      />
+      {shelf !== "comedy" && (
+        <Row
+          title="Christmas Magic for the Family"
+          fetchPage={familyChristmas}
+          cacheKey="christmas:family"
+          lazy
+          big
+          limit={20}
+          maxPages={3}
+        />
+      )}
+      {shelf !== "family" && (
+        <Row
+          title="A Very Merry Comedy Night"
+          fetchPage={christmasComedy}
+          cacheKey="christmas:comedy"
+          lazy
+          big
+          limit={20}
+          maxPages={3}
+        />
+      )}
     </>
   );
 }

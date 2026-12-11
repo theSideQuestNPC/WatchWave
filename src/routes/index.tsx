@@ -671,13 +671,7 @@ function Home() {
     ) : (
       <Row title="Pure Heart Hits" items={trending.data ?? []} big exploreKey="trending" />
     ),
-    holidayReel: (
-      <>
-        {" "}
-        <HolidayMovieRow />
-        <ChristmasShelves variant="home" />
-      </>
-    ),
+    holidayReel: <HolidayMovieRow />,
     myList: <HomeMyListRow />,
     userCollections: (
       <CollectionsHomeRow
@@ -703,9 +697,12 @@ function Home() {
       </DeferredSection>
     ),
     forYou: (
-      <DeferredSection>
-        <HighMatchRow />
-      </DeferredSection>
+      <>
+        <DeferredSection>
+          <HighMatchRow />
+        </DeferredSection>
+        <ChristmasShelves variant="home" shelf="family" />
+      </>
     ),
     genres: (
       <DeferredSection>
@@ -743,7 +740,10 @@ function Home() {
       </DeferredSection>
     ),
     nostalgia: (
-      <BrandRow title="Nostalgia" categories={NOSTALGIA_CATEGORIES} onSelect={openCategory} />
+      <>
+        <BrandRow title="Nostalgia" categories={NOSTALGIA_CATEGORIES} onSelect={openCategory} />
+        <ChristmasShelves variant="home" shelf="comedy" />
+      </>
     ),
     topAnime: (
       <DeferredSection>
