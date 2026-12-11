@@ -401,7 +401,7 @@ function DiscoveryRow({ definition }: { definition: (typeof ROW_DEFS)[number] })
     staleTime: STALE_5M,
     retry: 1,
   });
-  if (q.isLoading) return <RowSkeleton title={definition.title} />;
+  if (q.isLoading) return <RowSkeleton title={definition.title} big count={4} />;
   if (q.isError)
     return (
       <ErrorMessage title={`Couldn't load "${definition.title}"`} onRetry={() => q.refetch()} />
@@ -710,22 +710,22 @@ function Home() {
       </DeferredSection>
     ),
     newWave: (
-      <DeferredSection>
+      <DeferredSection fallback={<RowSkeleton title={ROW_DEFS[0].title} big count={4} />}>
         <DiscoveryRow definition={ROW_DEFS[0]} />
       </DeferredSection>
     ),
     popularTv: (
-      <DeferredSection>
+      <DeferredSection fallback={<RowSkeleton title={ROW_DEFS[1].title} big count={4} />}>
         <DiscoveryRow definition={ROW_DEFS[1]} />
       </DeferredSection>
     ),
     topMovies: (
-      <DeferredSection>
+      <DeferredSection fallback={<RowSkeleton title={ROW_DEFS[2].title} big count={4} />}>
         <DiscoveryRow definition={ROW_DEFS[2]} />
       </DeferredSection>
     ),
     seasonalAnime: (
-      <DeferredSection>
+      <DeferredSection fallback={<RowSkeleton title={ROW_DEFS[3].title} big count={4} />}>
         <DiscoveryRow definition={ROW_DEFS[3]} />
       </DeferredSection>
     ),
@@ -735,7 +735,7 @@ function Home() {
       </DeferredSection>
     ),
     airingTv: (
-      <DeferredSection>
+      <DeferredSection fallback={<RowSkeleton title={ROW_DEFS[4].title} big count={4} />}>
         <DiscoveryRow definition={ROW_DEFS[4]} />
       </DeferredSection>
     ),
@@ -746,7 +746,7 @@ function Home() {
       </>
     ),
     topAnime: (
-      <DeferredSection>
+      <DeferredSection fallback={<RowSkeleton title={ROW_DEFS[5].title} big count={4} />}>
         <DiscoveryRow definition={ROW_DEFS[5]} />
       </DeferredSection>
     ),
@@ -754,7 +754,7 @@ function Home() {
       <BrandRow title="Franchises" categories={FRANCHISE_CATEGORIES} onSelect={openCategory} />
     ),
     upcoming: (
-      <DeferredSection>
+      <DeferredSection fallback={<RowSkeleton title={ROW_DEFS[6].title} big count={4} />}>
         <DiscoveryRow definition={ROW_DEFS[6]} />
       </DeferredSection>
     ),

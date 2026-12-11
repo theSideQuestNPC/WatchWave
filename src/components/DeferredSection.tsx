@@ -5,9 +5,12 @@ import { cancelIdleScope, queueIdleTask } from "@/lib/idlePreload";
 export function DeferredSection({
   children,
   placeholderHeight,
+  fallback,
 }: {
   children: ReactNode;
   placeholderHeight?: number;
+  /** Cheap loading content appears immediately while expensive children stay deferred. */
+  fallback?: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [ready, setReady] = useState(false);
@@ -36,7 +39,7 @@ export function DeferredSection({
       className={ready ? undefined : "catalog-section-placeholder"}
       style={!ready && placeholderHeight !== undefined ? { minHeight: placeholderHeight } : undefined}
     >
-      {ready ? children : null}
+      {ready ? children : fallback ?? null}
     </div>
   );
 }

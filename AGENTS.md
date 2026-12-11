@@ -22,3 +22,5 @@
 - The Christmas canvas alone owns bounded accumulating snow; edge SVGs are static gift accents, preventing competing snow layers.
 - Dock scroll compaction uses a shared hysteresis helper and transform-only easing, keeping tab geometry stable and avoiding threshold flicker.
 - Third-party download notices distinguish media files from app assets and qualify liability and safe-harbour claims under applicable law.
+
+- Deferred discovery sections render cheap RowSkeleton fallbacks before mounting; Loading fallbacks preserve deferred requests rather than eagerly mounting expensive shelves.
