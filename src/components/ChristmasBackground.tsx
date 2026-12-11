@@ -1,17 +1,4 @@
-type OrnamentPosition = {
-  kind: "ball" | "cane" | "present" | "bell";
-  side: "left" | "right";
-  top: string;
-  size: number;
-  rotation: number;
-};
-
-const ORNAMENTS: OrnamentPosition[] = [
-  { kind: "ball", side: "left", top: "104px", size: 36, rotation: -14 },
-  { kind: "cane", side: "right", top: "132px", size: 40, rotation: 12 },
-  { kind: "bell", side: "left", top: "72%", size: 30, rotation: -8 },
-  { kind: "present", side: "right", top: "78%", size: 36, rotation: 9 },
-];
+import { ChristmasScene } from "@/components/ChristmasScene";
 
 export function ChristmasBackground({ showOrnaments = true }: { showOrnaments?: boolean }) {
   return (
@@ -56,6 +43,9 @@ export function ChristmasBackground({ showOrnaments = true }: { showOrnaments?: 
               <path d="M0 0 L-8 27 M4 4 L-3 32 M8 8 L3 36 M0 0 L28 -7 M4 4 L34 -1 M8 8 L38 6" />
             </g>
           ))}
+          <g className="christmas-ivy-leaves" fill="var(--christmas-pine)">
+            <path d="M24 28q-18-20-20 0q6 22 20 0m22 20q-18-20-20 0q6 22 20 0m22 20q-18-20-20 0q6 22 20 0m22 20q-18-20-20 0q6 22 20 0" />
+          </g>
           <g className="christmas-berries">
             <circle cx="50" cy="39" r="5" />
             <circle cx="60" cy="38" r="5" />
@@ -65,60 +55,7 @@ export function ChristmasBackground({ showOrnaments = true }: { showOrnaments?: 
           </g>
         </svg>
       ))}
-      {showOrnaments &&
-        ORNAMENTS.map((ornament, index) => (
-          <div
-            key={`${ornament.kind}-${index}`}
-            className="christmas-ambient-ornament"
-            style={{
-              [ornament.side]: "clamp(8px, 2vw, 24px)",
-              top: ornament.top,
-              width: `${ornament.size}px`,
-              transform: `rotate(${ornament.rotation}deg)`,
-            }}
-          >
-            {ornament.kind === "bell" ? (
-              <svg viewBox="0 0 64 72" fill="none">
-                <path
-                  d="M32 5c-3 0-5 2-5 5v3c-9 2-15 10-15 20v13L6 55v4h52v-4l-6-9V33c0-10-6-18-15-20v-3c0-3-2-5-5-5Z"
-                  fill="var(--christmas-gold)"
-                  stroke="var(--christmas-branch)"
-                  strokeWidth="3"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M23 60c1 6 4 9 9 9s8-3 9-9"
-                  fill="var(--christmas-red)"
-                  stroke="var(--christmas-branch)"
-                  strokeWidth="3"
-                />
-                <path
-                  d="M20 30c0-7 4-12 10-14"
-                  stroke="var(--christmas-ice)"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  opacity=".8"
-                />
-                <circle cx="32" cy="58" r="4" fill="var(--christmas-red)" />
-              </svg>
-            ) : (
-              <img
-                src={
-                  ornament.kind === "ball"
-                    ? "/images/ball-xmas.png"
-                    : ornament.kind === "cane"
-                      ? "/images/cane-xmas.png"
-                      : "/images/present.png"
-                }
-                alt=""
-                width={ornament.size}
-                height={ornament.size}
-                aria-hidden="true"
-                draggable={false}
-              />
-            )}
-          </div>
-        ))}
+      {showOrnaments && <ChristmasScene />}
     </div>
   );
 }

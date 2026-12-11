@@ -5,7 +5,7 @@
 // =============================================================
 
 import { getAllTitleStates, type TitleState } from "@/lib/titleState";
-import { getActiveId, getCurrentUserId } from "@/lib/profileDb";
+import { getActiveId, getCurrentUserId, isGuestMode } from "@/lib/profileDb";
 import { type MediaItem } from "@/lib/api";
 import { getOnboardingGenres } from "@/lib/onboardingPreferences";
 import { setItemSafe } from "@/lib/safeStorage";
@@ -192,6 +192,7 @@ export function setMatchScoreExcluded(item: MediaItem, excluded: boolean): boole
  * The public score stays in a believable 60-99% range.
  */
 export function getMatchPercentile(item: MediaItem): number {
+  if (isGuestMode()) return 0;
   cacheItemGenres(item);
   loadGenreCache();
 

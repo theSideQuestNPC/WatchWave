@@ -8,3 +8,9 @@
 # Public-folder cleanup
 - [x] Group loose media and simplify filenames; preserve asset logos, icon sizes and saved avatar paths.
 - [x] Verify moved media and updated references: all 83 files retain identical contents and serve successfully; signup image renders; build passes.
+
+# Guest access and Christmas polish
+- [x] Remove Christmas row divider lines.
+- [x] Add prominent guest entry, restore local sessions, enforce guest restrictions and test; guest browser flow and six rules pass.
+- [x] Replace disliked ornaments with lightweight evergreen, gift and character scenes across pages.
+- [x] Add Christmas shelves to Home and catalog pages; use deferred feeds, bounded shared caching and transform-only decorations; signed-in desktop/mobile checks pass.

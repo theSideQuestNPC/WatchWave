@@ -37,9 +37,9 @@ export function GuestBadge() {
         >
           <p className="font-semibold text-white mb-1.5">You're browsing as a guest</p>
           <p className="text-white/70 leading-relaxed">
-            Your list, ratings and continue-watching are saved on{" "}
-            <span className="text-white">this device only</span> and won't sync to the cloud. Sign
-            in to save them to your account.
+            Your watching progress is saved on <span className="text-white">this device only</span>{" "}
+            and won't sync to the cloud. Sign in for collections, likes/dislikes, match percentages,
+            Christmas mode and cross-device sync.
           </p>
           <Link
             to="/auth"

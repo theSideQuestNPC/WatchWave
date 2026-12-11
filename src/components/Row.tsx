@@ -16,16 +16,7 @@
 // source with the page-wide "one row per title" rule.
 // =============================================================
 
-import {
-  memo,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { MediaCard, type CardBadge } from "./MediaCard";
@@ -36,7 +27,6 @@ import { cancelIdleScope, queueIdleTask } from "@/lib/idlePreload";
 import { queueCardPreload } from "@/lib/cardPreload";
 import { Reveal } from "@/components/Reveal";
 import { HolidayRowTitle } from "@/components/HolidayRowTitle";
-import { ChristmasModeContext } from "@/lib/christmasModeContext";
 
 const NF_FONT = '"League Spartan Variable", "Inter Variable", system-ui, sans-serif';
 const NAV_FONT = '"Inter Variable", system-ui, sans-serif';
@@ -130,7 +120,6 @@ export const Row = memo(function Row({
   maxPages,
   lazy = true,
   className = "",
-  christmasOrnament,
 }: {
   title: string;
   /** Custom heading content. Falls back to `title`. */
@@ -161,7 +150,6 @@ export const Row = memo(function Row({
   /** Add a small seasonal corner accent to selected home shelves. */
   christmasOrnament?: "ball" | "cane";
 }) {
-  const christmasMode = useContext(ChristmasModeContext);
   const feed = typeof fetchPage === "function";
   const feedKey = cacheKey ?? title;
   /** This row's idle-queue scope: preloads + deferred mounting. */
@@ -463,15 +451,6 @@ export const Row = memo(function Row({
       className={`media-card-shelf group/row relative ${isFirstRow ? "mt-6 md:mt-8" : "mt-4 md:mt-6"} ${className}`}
       style={{ overflow: "visible" }}
     >
-      {christmasMode && christmasOrnament && (
-        <img
-          aria-hidden="true"
-          className="christmas-row-corner-ornament"
-          src={`/images/${christmasOrnament === "ball" ? "ball-xmas.png" : "cane-xmas.png"}`}
-          alt=""
-          draggable={false}
-        />
-      )}
       <Reveal>
         {/* ── Header ────────────────────────────────────────────── */}
         <div className="relative z-10 flex items-center gap-3 px-[4%] mb-3 mt-2">

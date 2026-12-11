@@ -1209,9 +1209,7 @@ function HomeRowsSettings() {
             <IconBtn
               aria-label={`Move ${row.label} up`}
               title="Move up"
-              disabled={
-                pinned || index === 0 || isPinned(preferences.order[index - 1])
-              }
+              disabled={pinned || index === 0 || isPinned(preferences.order[index - 1])}
               onClick={() => moveRow(id, -1)}
             >
               <ArrowUp size={16} />
@@ -1406,6 +1404,7 @@ function ContentPanel() {
 /* ------------------------------------------------------------------ */
 
 function ExperimentalPanel() {
+  const { user } = useAuth();
   const features = useExperimentalFeatures();
 
   const update = (value: Partial<typeof features>) => {
@@ -1428,12 +1427,16 @@ function ExperimentalPanel() {
       </Row>
       <Row
         label="Christmas mode"
-        description="Show seasonal snow and decorations. Christmas logos stay visible when this is off."
+        description={
+          user?.isGuest
+            ? "Sign in to unlock Christmas decorations."
+            : "Show seasonal snow and decorations. Christmas logos stay visible when this is off."
+        }
       >
         <Toggle
           label="Christmas mode"
           checked={features.christmasMode}
-          disabled={!features.enabled}
+          disabled={!features.enabled || !!user?.isGuest}
           onChange={(checked) => update({ christmasMode: checked })}
         />
       </Row>
@@ -1820,7 +1823,10 @@ function DataTransferSection({ uid, isGuest }: { uid: string; isGuest: boolean }
   if (isGuest) {
     return (
       <Section title="Your data">
-        <Row label="Export & import" description="Sign in to export or import your WatchWave data." />
+        <Row
+          label="Export & import"
+          description="Sign in to export or import your WatchWave data."
+        />
       </Section>
     );
   }
@@ -1860,16 +1866,27 @@ function DataTransferSection({ uid, isGuest }: { uid: string; isGuest: boolean }
         <div className="grid max-w-xl gap-3 py-4">
           <p className="text-sm text-white">
             <span className="font-semibold">{pending.name}</span> — {counts.profiles} profile
-            {counts.profiles === 1 ? "" : "s"}, {counts.items} saved item{counts.items === 1 ? "" : "s"}.
+            {counts.profiles === 1 ? "" : "s"}, {counts.items} saved item
+            {counts.items === 1 ? "" : "s"}.
           </p>
-          <div className="text-sm font-semibold text-white">What should happen to your current data?</div>
+          <div className="text-sm font-semibold text-white">
+            What should happen to your current data?
+          </div>
           <ChoiceButtons<ImportMode>
             label="Import mode"
             value={mode}
             onChange={setMode}
             options={[
-              { id: "merge", label: "Merge", hint: "Keep what you have and add what's in the file" },
-              { id: "replace", label: "Replace", hint: "Wipe current data and use the file instead" },
+              {
+                id: "merge",
+                label: "Merge",
+                hint: "Keep what you have and add what's in the file",
+              },
+              {
+                id: "replace",
+                label: "Replace",
+                hint: "Wipe current data and use the file instead",
+              },
             ]}
           />
           <p className={`text-sm ${mode === "replace" ? "text-[#f0766a]" : "text-[#9b9b9b]"}`}>
@@ -1880,7 +1897,11 @@ function DataTransferSection({ uid, isGuest }: { uid: string; isGuest: boolean }
           <div className="flex flex-col gap-2 sm:flex-row">
             <Btn variant="solid" onClick={() => void runImport()} disabled={importing}>
               {importing && <Spinner />}
-              {importing ? "Importing…" : mode === "replace" ? "Replace my data" : "Merge into my data"}
+              {importing
+                ? "Importing…"
+                : mode === "replace"
+                  ? "Replace my data"
+                  : "Merge into my data"}
             </Btn>
             <Btn onClick={() => setPending(null)} disabled={importing}>
               Cancel
@@ -2576,7 +2597,8 @@ function ProfilePage() {
     // Tell the desktop shell's legacy settings injector that this build has
     // its own Discord tab, so it must not add a second one.
     if (available && typeof window !== "undefined") {
-      (window as unknown as { __wwDiscordSettingsNative?: boolean }).__wwDiscordSettingsNative = true;
+      (window as unknown as { __wwDiscordSettingsNative?: boolean }).__wwDiscordSettingsNative =
+        true;
     }
   }, []);
   const tabs = useMemo(
@@ -2594,16 +2616,19 @@ function ProfilePage() {
   // the route for one short beat so it can ease out first.
   const [closing, setClosing] = useState(false);
   const closingRef = useRef(false);
-  const closeSettings = useCallback((returnHome = false) => {
-    if (closingRef.current) return;
-    closingRef.current = true;
-    setClosing(true);
-    window.setTimeout(() => {
-      if (returnHome) void navigate({ to: "/", replace: true });
-      else if (window.history.length > 1) window.history.back();
-      else void navigate({ to: "/" });
-    }, 240);
-  }, [navigate]);
+  const closeSettings = useCallback(
+    (returnHome = false) => {
+      if (closingRef.current) return;
+      closingRef.current = true;
+      setClosing(true);
+      window.setTimeout(() => {
+        if (returnHome) void navigate({ to: "/", replace: true });
+        else if (window.history.length > 1) window.history.back();
+        else void navigate({ to: "/" });
+      }, 240);
+    },
+    [navigate],
+  );
 
   useEffect(() => {
     const previousFocus =

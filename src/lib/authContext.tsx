@@ -156,9 +156,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    // Guest mode has been removed — clear any lingering flag from older sessions.
-    if (localStorage.getItem("pf_guest")) localStorage.removeItem("pf_guest");
-
     const savedRemember = localStorage.getItem("pf_remember_me");
     const remember = savedRemember === null ? true : savedRemember === "1";
     setRememberMeState(remember);
@@ -167,6 +164,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const resolve = async (sbUser: SbUser | null) => {
       setStartupError(null);
+      if (!sbUser && localStorage.getItem("pf_guest") === "1") {
+        announceAuth({ kind: "guest" });
+        setUser({ uid: "guest", username: "Guest", hasPassword: false, isGuest: true });
+        setLoading(false);
+        return;
+      }
       if (!sbUser) {
         announceAuth({ kind: "none" });
         setUser(null);
@@ -174,7 +177,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
       const onboarding = sbUser.user_metadata?.watchwave_onboarding as
-        { genres?: unknown } | undefined;
+        | { genres?: unknown }
+        | undefined;
       setOnboardingGenres(
         sbUser.id,
         Array.isArray(onboarding?.genres)
@@ -415,8 +419,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const continueAsGuest = () => {
     localStorage.setItem("pf_guest", "1");
+    setStartupError(null);
     announceAuth({ kind: "guest" });
     setUser({ uid: "guest", username: "Guest", hasPassword: false, isGuest: true });
+    setLoading(false);
   };
 
   const setRememberMe: AuthCtx["setRememberMe"] = async (remember) => {

@@ -1,4 +1,6 @@
 # Architecture rules
+- Guest access uses the existing guest namespace and one local profile; never create anonymous Cloud accounts. Enforce collection and reaction restrictions at the shared write boundary, and suppress Christmas mode and match scores for guests.
+- Christmas shelves reuse keyword discovery through deferred Row feeds so offscreen festive shelves make no immediate requests.
 - Seasonal decorations use the existing Christmas-mode switch and semantic Christmas tokens, remain pointer-transparent and lightweight, and hide during main playback; mobile decorations never add layout spacing.
 - Password recovery uses Cloud Auth recovery OTP verification before password updates; never unlock the password form from generic sign-in events or an existing session. Domain allow-list, email templates and OTP lifetime are hosted settings, not custom token storage.
 - Catalog shelves defer offscreen mounts and discovery queries, window long horizontal lists, and omit hover-panel scroll padding on touch devices to keep interaction work bounded.

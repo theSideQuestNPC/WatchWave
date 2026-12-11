@@ -1,3 +1,5 @@
+import { ChristmasShelves } from "@/components/ChristmasShelves";
+import { isGuestMode } from "@/lib/profileDb";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
@@ -57,7 +59,11 @@ export const Route = createFileRoute("/categories")({
           "Browse WatchWave's genres, services, productions, nostalgia, franchises and awards.",
       },
       { property: "og:title", content: "Categories — WatchWave" },
-      { property: "og:description", content: "Browse WatchWave's genres, services, productions, nostalgia, franchises and awards." },
+      {
+        property: "og:description",
+        content:
+          "Browse WatchWave's genres, services, productions, nostalgia, franchises and awards.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -95,6 +101,10 @@ function CategoriesPage() {
   };
 
   const createCollection = () => {
+    if (isGuestMode()) {
+      toast.info("Sign in to create collections.");
+      return;
+    }
     setCreateOpen(true);
   };
 
@@ -145,6 +155,7 @@ function CategoriesPage() {
           />
         </HorizontalScrollFade>
       </section>
+      <ChristmasShelves variant="catalog" />
       <GenreRow />
       <BrandRow title="Services" categories={STUDIO_CATEGORIES} onSelect={openCategory} />
       <BrandRow title="Productions" categories={PRODUCTION_CATEGORIES} onSelect={openCategory} />

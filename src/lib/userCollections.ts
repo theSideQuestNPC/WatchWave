@@ -222,7 +222,11 @@ function syncCloud(collections: UserCollection[], removedIds: string[] = []) {
         profile_id: profileId,
         list: "collections",
         doc_id: `deleted:${id}`,
-        data: { deleted: true, collectionId: id, deletedAt: Date.now() } as unknown as NonNullable<Json>,
+        data: {
+          deleted: true,
+          collectionId: id,
+          deletedAt: Date.now(),
+        } as unknown as NonNullable<Json>,
       }));
       upserts.push(...deletionTombstones);
       if (upserts.length) {
@@ -244,6 +248,10 @@ function syncCloud(collections: UserCollection[], removedIds: string[] = []) {
 }
 
 function commit(next: UserCollection[], removedIds: string[] = []): boolean {
+  if (isGuestMode()) {
+    toast.info("Sign in to create or edit collections.");
+    return false;
+  }
   if (removedIds.length && getCurrentUserId()) {
     if (!saveDeletedIds([...readDeletedIds(), ...removedIds])) return false;
   }
@@ -257,6 +265,10 @@ export function createUserCollection(
   description = "",
   initialItems: MediaItem[] = [],
 ): UserCollection | null {
+  if (isGuestMode()) {
+    toast.info("Sign in to create collections.");
+    return null;
+  }
   const current = getSnapshot();
   const trimmedName = name.trim();
   if (!trimmedName || trimmedName.length > 40) {

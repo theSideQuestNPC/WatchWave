@@ -7,7 +7,7 @@ import { friendlyError } from "@/lib/errors";
 import { api } from "@/lib/api";
 import { AppDownloadModal } from "@/components/AppDownloadModal";
 import { WatchWaveLogo } from "@/components/WatchWaveLogo";
-import { Download } from "lucide-react";
+import { Download, UserRound, ArrowRight } from "lucide-react";
 import { RECOVERY_EMAIL_KEY } from "@/lib/passwordRecovery";
 import { Button } from "@/components/ui/button";
 // HALLOWEEN
@@ -270,8 +270,15 @@ export function AuthPosterWall({
 }
 
 export function AuthPage() {
-  const { signUp, signIn, rememberMe, setRememberMe, sendPasswordReset, checkUsernameAvailable } =
-    useAuth();
+  const {
+    signUp,
+    signIn,
+    continueAsGuest,
+    rememberMe,
+    setRememberMe,
+    sendPasswordReset,
+    checkUsernameAvailable,
+  } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [identifier, setIdentifier] = useState(""); // email OR username on sign-in; email only on sign-up
@@ -751,6 +758,33 @@ export function AuthPage() {
                       : "Sign Up"}
                 </button>
               </form>
+
+              <div className="mt-5 rounded-lg border border-border bg-secondary/70 p-4">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={busy}
+                  className="h-12 w-full justify-between text-base font-semibold"
+                  onClick={() => {
+                    try {
+                      continueAsGuest();
+                      void navigate({ to: "/" });
+                    } catch {
+                      setErr("Guest mode needs browser storage. Please allow it and try again.");
+                      setErrField("form");
+                    }
+                  }}
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <UserRound size={19} /> Continue as guest
+                  </span>
+                  <ArrowRight size={18} />
+                </Button>
+                <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                  No account needed. Progress stays on this device only. Collections,
+                  likes/dislikes, match percentages and Christmas mode require an account.
+                </p>
+              </div>
 
               <p className="text-[11px] text-white/50 mt-4 leading-relaxed">
                 By {mode === "signin" ? "signing in" : "signing up"}, you agree to WatchWave's{" "}

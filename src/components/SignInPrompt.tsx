@@ -2,6 +2,7 @@
 // Listens for the `pf-guest-blocked` event dispatched by storage.toggleList /
 // toggleLike so we don't have to wire it through every call site.
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "@tanstack/react-router";
 import { X, ListPlus, Heart, LogIn } from "lucide-react";
 
@@ -35,7 +36,7 @@ export function SignInPrompt() {
   if (!open) return null;
   const { title, body, icon: Icon } = COPY[open];
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -82,6 +83,7 @@ export function SignInPrompt() {
           Guest data is saved on this device only and won't sync.
         </p>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

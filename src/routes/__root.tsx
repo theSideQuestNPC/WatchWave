@@ -634,9 +634,7 @@ function RootChrome() {
       <TopProgressBar />
       {christmasModeEnabled && (
         <>
-          {decision === "allow" && !path.startsWith("/title/") && (
-            <ChristmasBackground showOrnaments={path !== "/"} />
-          )}
+          {decision === "allow" && !path.startsWith("/title/") && <ChristmasBackground />}
           <div className="christmas-snow-layer" aria-hidden="true">
             <ChristmasSnow />
           </div>
@@ -708,17 +706,17 @@ function RootChrome() {
 
 function RootComponent() {
   return (
-    <ContinuousAmbient>
-      <DisplayModeProvider>
-        <CardStyleProvider>
-          <AuthProvider>
+    <AuthProvider>
+      <ContinuousAmbient>
+        <DisplayModeProvider>
+          <CardStyleProvider>
             <TitleModalProvider>
               <RootChrome />
               <TitleModalMount />
             </TitleModalProvider>
-          </AuthProvider>
-        </CardStyleProvider>
-      </DisplayModeProvider>
-    </ContinuousAmbient>
+          </CardStyleProvider>
+        </DisplayModeProvider>
+      </ContinuousAmbient>
+    </AuthProvider>
   );
 }

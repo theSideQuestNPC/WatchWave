@@ -186,7 +186,7 @@ export function CreateCollectionDialog({
         <div className="min-h-0 flex-1 overflow-y-auto p-5">
           {isGuestCollectionProfile() && (
             <p className="mb-4 rounded-lg bg-white/[0.05] px-3 py-2 text-xs text-white/55">
-              Guest collections are stored on this device only.
+              Sign in to create collections.
             </p>
           )}
 

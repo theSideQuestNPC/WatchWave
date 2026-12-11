@@ -6,6 +6,8 @@
 // + BACKDROP_OVERRIDES: hand-picked horizontal art per title
 // =============================================================
 
+import { useAuth } from "@/lib/authContext";
+
 import {
   useState,
   useRef,
@@ -504,6 +506,7 @@ export const MediaCard = memo(function MediaCard({
   priority?: boolean;
   onOpen?: (item: MediaItem, originRect?: DOMRect) => void;
 }) {
+  const { user } = useAuth();
   const [listHover, setListHover] = useState(false);
   const [likeOpen, setLikeOpen] = useState(false);
   const [dislikeOpen, setDislikeOpen] = useState(false);
@@ -660,7 +663,7 @@ export const MediaCard = memo(function MediaCard({
     return () => window.removeEventListener("ww-match-score-reset", reset);
   }, []);
   useEffect(() => {
-    if (continueMode || !hoverSettled) return;
+    if (user?.isGuest || continueMode || !hoverSettled) return;
     const key = `${item.type}:${item.id}`;
     const hit = matchCache.get(key);
     if (hit && hit.s === titleState && Date.now() - hit.t < MATCH_TTL_MS) {
@@ -673,7 +676,7 @@ export const MediaCard = memo(function MediaCard({
       matchCache.set(key, { v, t: Date.now(), s: titleState });
       setMatchPct(v);
     });
-  }, [continueMode, hoverSettled, item, titleState]);
+  }, [continueMode, hoverSettled, item, titleState, user?.isGuest]);
 
   // Mark the card "settled" after a real dwell.
   useEffect(() => {
@@ -1596,7 +1599,7 @@ export const MediaCard = memo(function MediaCard({
             </button>
           </div>
 
-          {!continueMode && (
+          {!continueMode && !user?.isGuest && (
             <div className="flex items-center gap-0.5 text-xs font-semibold text-white">
               <img
                 src="/assets/icon-64.png"

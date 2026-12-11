@@ -4,6 +4,7 @@ import { Dice5, Play, RotateCw, Star, X } from "lucide-react";
 import { api, type MediaItem } from "@/lib/api";
 import { useTitleModalActions } from "@/lib/titleModalContext";
 import { getMatchPercentile } from "@/lib/recommendationEngine";
+import { useAuth } from "@/lib/authContext";
 
 type Props = {
   open: boolean;
@@ -66,7 +67,11 @@ function readMeta(item: MediaItem) {
   const r = item as unknown as Record<string, unknown>;
   const rawRating = Number(r.rating ?? r.vote_average ?? r.score);
   const overview =
-    typeof r.overview === "string" ? r.overview : typeof r.description === "string" ? r.description : "";
+    typeof r.overview === "string"
+      ? r.overview
+      : typeof r.description === "string"
+        ? r.description
+        : "";
   return {
     rating: Number.isFinite(rawRating) && rawRating > 0 ? rawRating : null,
     overview: overview.trim(),
@@ -104,6 +109,7 @@ function Dice({ phase, onRollEnd }: { phase: "rolling" | "landing"; onRollEnd: (
 /* ---------- component ---------- */
 
 export function SurpriseMeDialog({ open, onOpenChange }: Props) {
+  const { user } = useAuth();
   const { open: openTitle } = useTitleModalActions();
 
   const [items, setItems] = useState<MediaItem[]>([]);
@@ -165,7 +171,10 @@ export function SurpriseMeDialog({ open, onOpenChange }: Props) {
 
         // Top 10 best matches, lightly shuffled so every roll feels fresh
         const ranked = unique
-          .map((item) => ({ item, score: getMatchPercentile(item) + Math.random() * 18 }))
+          .map((item) => ({
+            item,
+            score: (user?.isGuest ? 0 : getMatchPercentile(item)) + Math.random() * 18,
+          }))
           .sort((a, b) => b.score - a.score)
           .slice(0, 10)
           .map(({ item }) => item);
@@ -191,7 +200,7 @@ export function SurpriseMeDialog({ open, onOpenChange }: Props) {
       active = false;
       window.clearTimeout(fallbackTimer.current);
     };
-  }, [open, attempt, requestLand]);
+  }, [open, attempt, requestLand, user?.isGuest]);
 
   /* ----- landing -> reveal ----- */
   useEffect(() => {
@@ -203,7 +212,7 @@ export function SurpriseMeDialog({ open, onOpenChange }: Props) {
   /* ----- derived ----- */
   const n = items.length;
   const current = items[index];
-  const match = current ? getMatchPercentile(current) : null;
+  const match = current && !user?.isGuest ? getMatchPercentile(current) : null;
   const meta = current ? readMeta(current) : null;
   const shown = phase === "shown" && !!current;
 
@@ -476,8 +485,7 @@ export function SurpriseMeDialog({ open, onOpenChange }: Props) {
                 className="sm-anim aspect-[2/3] h-[min(38dvh,340px)] shrink-0 overflow-hidden rounded-[22px] bg-[#101014] md:h-[min(62dvh,500px)]"
                 style={{
                   animation: `sm-poster-in 900ms ${EASE_OUT} both`,
-                  boxShadow:
-                    "0 40px 90px -24px rgba(0,0,0,0.9), 0 0 0 1px rgba(255,255,255,0.08)",
+                  boxShadow: "0 40px 90px -24px rgba(0,0,0,0.9), 0 0 0 1px rgba(255,255,255,0.08)",
                 }}
               >
                 <img
@@ -535,7 +543,7 @@ export function SurpriseMeDialog({ open, onOpenChange }: Props) {
 
                 <div className="sm-anim flex max-w-[34rem] flex-col gap-2" style={stagger(2)}>
                   <p className="text-[15px] font-semibold text-white/90">
-                    Based on what you watch
+                    {user?.isGuest ? "A pick for your next movie night" : "Based on what you watch"}
                     {match != null && (
                       <span className="font-bold" style={{ color: "#f0343f" }}>
                         {" "}

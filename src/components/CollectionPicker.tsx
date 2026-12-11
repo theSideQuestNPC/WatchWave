@@ -129,13 +129,13 @@ export function CollectionPicker({
     <>
       {isGuestCollectionProfile() && (
         <p className="mx-2 mb-1 rounded-lg bg-white/[0.05] px-2.5 py-2 text-xs text-white/60">
-          Guest collections are saved on this device only.
+          Sign in to create collections.
         </p>
       )}
       <button
         type="button"
         role="menuitem"
-        disabled={collections.length >= MAX_COLLECTIONS}
+        disabled={isGuestCollectionProfile() || collections.length >= MAX_COLLECTIONS}
         onClick={() => {
           onOpenChange(false);
           setCreateOpen(true);

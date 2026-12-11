@@ -1,3 +1,4 @@
+import { ChristmasShelves } from "@/components/ChristmasShelves";
 // =============================================================
 // routes/index.tsx
 // The HOME page ("/"). Renders:
@@ -657,7 +658,6 @@ function Home() {
           big
           lazy={false}
           className="!mt-0"
-          christmasOrnament="ball"
         />
       ) : null,
     top10: top10.data?.length ? <Top10Row title="Top 10 in My Country" items={top10.data} /> : null,
@@ -669,15 +669,15 @@ function Home() {
     trending: trending.isLoading ? (
       <RowSkeleton title="Pure Heart Hits" />
     ) : (
-      <Row
-        title="Pure Heart Hits"
-        items={trending.data ?? []}
-        big
-        exploreKey="trending"
-        christmasOrnament="cane"
-      />
+      <Row title="Pure Heart Hits" items={trending.data ?? []} big exploreKey="trending" />
     ),
-    holidayReel: <HolidayMovieRow />,
+    holidayReel: (
+      <>
+        {" "}
+        <HolidayMovieRow />
+        <ChristmasShelves variant="home" />
+      </>
+    ),
     myList: <HomeMyListRow />,
     userCollections: (
       <CollectionsHomeRow

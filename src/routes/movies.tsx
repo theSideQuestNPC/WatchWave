@@ -1,3 +1,4 @@
+import { ChristmasShelves } from "@/components/ChristmasShelves";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { api, type MediaItem } from "@/lib/api";
@@ -7,13 +8,22 @@ import { Row, makeRowFetcher, rowId, ROW_STALE_MS, type FetchPage } from "@/comp
 
 export const Route = createFileRoute("/movies")({
   component: Movies,
-  head: () => ({ meta: [{ title: "Movies — WatchWave" },
-      { name: "description", content: "Discover movies and personalized movie recommendations on WatchWave." },
+  head: () => ({
+    meta: [
+      { title: "Movies — WatchWave" },
+      {
+        name: "description",
+        content: "Discover movies and personalized movie recommendations on WatchWave.",
+      },
       { property: "og:title", content: "Movies — WatchWave" },
-      { property: "og:description", content: "Discover movies and personalized movie recommendations on WatchWave." },
+      {
+        property: "og:description",
+        content: "Discover movies and personalized movie recommendations on WatchWave.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-    ] }),
+    ],
+  }),
 });
 
 // ── Row data layer ─────────────────────────────────────────────────────────
@@ -190,6 +200,7 @@ function Movies() {
       {/* Pull the shelves up into the hero's bottom padding so the first
           heading sits closer to the artwork. */}
       <div className="relative z-20 space-y-2 pt-[75px] pb-16 md:-mt-10 md:pt-0">
+        <ChristmasShelves variant="catalog" />
         {ROWS.map((row, i) => (
           <div key={row.key} id={rowId(row.title)} style={{ scrollMarginTop: "104px" }}>
             <Row

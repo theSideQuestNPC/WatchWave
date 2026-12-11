@@ -114,21 +114,6 @@
   text-shadow: 0 2px 18px color-mix(in oklab, var(--christmas-gold) 16%, transparent);
 }
 
-.christmas-card-snow-enabled .media-card-shelf::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 4%;
-  right: 4%;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    color-mix(in oklab, var(--christmas-gold) 24%, transparent),
-    transparent 65%
-  );
-  pointer-events: none;
-}
-
 body[data-player-open] .christmas-ambient-decoration,
 body[data-player-open] .christmas-snow-layer {
   display: none;
@@ -3274,4 +3259,57 @@ html::before {
 
 html[data-mode="tv"] .holiday-gift-row .catalog-row-track {
   padding-left: clamp(230px, 17vw, 330px) !important;
+}
+
+/* Vector winter scenes stay at the edges, never in front of catalog controls. */
+.christmas-winter-scene {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: clamp(180px, 22vw, 300px);
+  height: auto;
+  opacity: 0.85;
+}
+.christmas-scene-snow {
+  fill: var(--christmas-ice);
+}
+.christmas-evergreen {
+  transform-origin: top left;
+  animation: christmas-bough-breathe 9s ease-in-out infinite;
+}
+.christmas-evergreen-right {
+  animation-name: christmas-bough-breathe-right;
+  transform-origin: top right;
+}
+.christmas-scene-tree {
+  transform-origin: 56px 138px;
+  animation: christmas-tree-breathe 8s ease-in-out infinite;
+}
+@keyframes christmas-bough-breathe {
+  50% {
+    transform: rotate(2deg);
+  }
+}
+@keyframes christmas-bough-breathe-right {
+  50% {
+    transform: scaleX(-1) rotate(2deg);
+  }
+}
+@keyframes christmas-tree-breathe {
+  50% {
+    transform: rotate(-1.5deg);
+  }
+}
+@media (max-width: 767px) {
+  .christmas-winter-scene {
+    width: 145px;
+    bottom: 105px;
+    opacity: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .christmas-evergreen,
+  .christmas-scene-tree {
+    animation: none;
+  }
 }

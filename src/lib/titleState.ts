@@ -231,6 +231,13 @@ async function writeTitle(
   patch: Partial<TitleState>,
   bypassThrottle = false,
 ) {
+  if (
+    auth.kind === "guest" &&
+    ("liked" in patch || "disliked" in patch || "inWatchlist" in patch)
+  ) {
+    blockGuestReaction();
+    return;
+  }
   const key = docId(item.type, item.id);
   const cur = readCache();
   const prev = cur[key];
@@ -403,7 +410,15 @@ export async function setWatchStatusWithEpisodes(
   return result;
 }
 
+function blockGuestReaction(): boolean {
+  if (auth.kind !== "guest") return false;
+  if (typeof window !== "undefined")
+    window.dispatchEvent(new CustomEvent("pf-guest-blocked", { detail: { feature: "like" } }));
+  return true;
+}
+
 export function toggleLike(item: MediaItem, kind: LikeKind = "thumb"): boolean {
+  if (blockGuestReaction()) return false;
   const cur = getTitleState(item.type, item.id);
   // Clicking the same kind again clears the like; clicking a different kind switches.
   const sameKind = cur?.liked && cur?.likeKind === kind;
@@ -419,6 +434,7 @@ export function toggleLike(item: MediaItem, kind: LikeKind = "thumb"): boolean {
 }
 
 export function toggleDislike(item: MediaItem, kind: DislikeKind = "normal"): boolean {
+  if (blockGuestReaction()) return false;
   const cur = getTitleState(item.type, item.id);
   // Clicking the same kind again clears it; clicking the other kind switches
   // (normal ↔ disgust), so the two reactions stay mutually exclusive.
@@ -517,6 +533,7 @@ export function useReactionState(t: MediaType, id: number) {
   }, [titleState, t, id]);
 
   const like = useCallback((item: MediaItem, kind: LikeKind) => {
+    if (blockGuestReaction()) return;
     lastClick.current = Date.now();
     setReact((prev) => {
       const same = prev.liked && prev.likeKind === kind;
@@ -532,6 +549,7 @@ export function useReactionState(t: MediaType, id: number) {
   }, []);
 
   const dislike = useCallback((item: MediaItem, kind: DislikeKind) => {
+    if (blockGuestReaction()) return;
     lastClick.current = Date.now();
     setReact((prev) => {
       const active = prev.disliked && prev.dislikeKind === kind;

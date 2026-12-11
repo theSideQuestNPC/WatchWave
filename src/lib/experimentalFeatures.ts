@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { useAuth } from "@/lib/authContext";
 import { setItemSafe } from "@/lib/safeStorage";
 
 const STORAGE_KEY = "pf_experimental_features";
@@ -100,8 +101,17 @@ export function updateExperimentalFeatures(updates: Partial<ExperimentalFeatures
   return true;
 }
 
+export function featuresForGuest(
+  features: ExperimentalFeatures,
+  isGuest: boolean,
+): ExperimentalFeatures {
+  return isGuest ? { ...features, christmasMode: false } : features;
+}
+
 export function useExperimentalFeatures(): ExperimentalFeatures {
-  return useSyncExternalStore(subscribe, getSnapshot, () => DEFAULT_FEATURES);
+  const { user } = useAuth();
+  const features = useSyncExternalStore(subscribe, getSnapshot, () => DEFAULT_FEATURES);
+  return featuresForGuest(features, !!user?.isGuest);
 }
 
 export function useSpoilerShieldActive(): boolean {
