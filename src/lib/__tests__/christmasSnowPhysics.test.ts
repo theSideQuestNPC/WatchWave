@@ -5,9 +5,23 @@ import {
   advanceSnowSurface,
   brushSnowSurface,
   createSnowSurface,
+  snowHeightLimit,
 } from "../christmasSnowPhysics";
 
 describe("Christmas snow physics", () => {
+  it("keeps the pile low with a 40px maximum on large screens", () => {
+    expect(snowHeightLimit(1800)).toBe(40);
+    expect(snowHeightLimit(962)).toBe(40);
+    expect(snowHeightLimit(600)).toBe(27);
+    expect(snowHeightLimit(320)).toBe(20);
+    const surface = createSnowSurface(400, 8, snowHeightLimit(962));
+    for (let step = 0; step < 1000; step += 1) {
+      accumulateSnow(surface, (step * 17) % 400, 100);
+      advanceSnowSurface(surface, 0.05, 1);
+    }
+    expect(Math.max(...surface.heights)).toBeLessThanOrEqual(40);
+    expect(Math.max(...surface.heights)).toBeGreaterThan(30);
+  });
   it("never exceeds the firm height cap after sustained accumulation", () => {
     const surface = createSnowSurface(400, 8, 52);
     for (let step = 0; step < 1000; step += 1) {

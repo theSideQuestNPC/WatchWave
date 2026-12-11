@@ -1,3 +1,8 @@
+/** Keep the accumulated pile low on phones and large screens alike. */
+export function snowHeightLimit(viewportHeight: number): number {
+  return Math.min(40, Math.max(20, viewportHeight * 0.045));
+}
+
 export type SnowSurface = {
   cellWidth: number;
   heights: Float32Array;

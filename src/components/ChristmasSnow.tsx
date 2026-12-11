@@ -5,6 +5,7 @@ import {
   advanceSnowSurface,
   brushSnowSurface,
   createSnowSurface,
+  snowHeightLimit,
 } from "@/lib/christmasSnowPhysics";
 
 type Snowflake = {
@@ -86,7 +87,7 @@ export function ChristmasSnow() {
       canvas.height = Math.ceil(height * scale);
       context.setTransform(scale, 0, 0, scale, 0, 0);
 
-      const maxSnowHeight = Math.min(88, Math.max(38, height * 0.095));
+      const maxSnowHeight = snowHeightLimit(height);
       surface = createSnowSurface(width, 8, maxSnowHeight);
       if (reducedMotion.matches) {
         for (let index = 0; index < surface.heights.length; index += 1) {
