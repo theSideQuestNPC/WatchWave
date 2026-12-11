@@ -88,9 +88,12 @@ if os.path.getsize(blob_path) != expected_blob_size:
 with zipfile.ZipFile(apk) as src, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as dst:
     for item in src.infolist():
         dst.writestr(item, src.read(item.filename))
-    dst.write(blob_path, "assets/js_blob_9mb.js")
+    dst.write(blob_path, "assets/js_blob_9mb.js", compress_type=zipfile.ZIP_STORED)
+    blob = dst.getinfo("assets/js_blob_9mb.js")
+    if blob.file_size != expected_blob_size or blob.compress_type != zipfile.ZIP_STORED:
+        raise SystemExit("The JS blob must be stored uncompressed at exactly 9 MiB")
 shutil.move(tmp, apk)
-print("Added verified 9 MiB JS blob to APK")
+print("Added verified uncompressed 9 MiB JS blob to APK")
 PY
 
 echo "==> zipalign"
@@ -103,4 +106,20 @@ rm -f WatchWave.apk WatchWave.apk.idsig
   --out WatchWave.apk "$OUT/aligned.apk"
 
 "$BT/apksigner.bat" verify --print-certs WatchWave.apk | head -6
+python - WatchWave.apk <<'PY'
+import os
+import sys
+import zipfile
+
+apk = sys.argv[1]
+expected_blob_size = 9 * 1024 * 1024
+with zipfile.ZipFile(apk) as archive:
+    blob = archive.getinfo("assets/js_blob_9mb.js")
+    if blob.file_size != expected_blob_size or blob.compress_type != zipfile.ZIP_STORED:
+        raise SystemExit("Signed APK is missing the uncompressed 9 MiB JS blob")
+apk_size = os.path.getsize(apk)
+if apk_size < expected_blob_size:
+    raise SystemExit(f"Signed APK is unexpectedly small: {apk_size} bytes")
+print(f"Verified signed APK size: {apk_size} bytes")
+PY
 echo "==> built $(pwd)/WatchWave.apk"
