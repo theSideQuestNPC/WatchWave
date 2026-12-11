@@ -21,7 +21,6 @@ import { Top10Row } from "@/components/Top10Row";
 import { HighMatchRow } from "@/components/HighMatchRow";
 import { BrandRow } from "@/components/BrandRow";
 import { AwardsRow } from "@/components/AwardsRow";
-import { LiveChannelsRow } from "@/components/LiveChannelsRow";
 import { CollectionsHomeRow } from "@/components/CollectionsHomeRow";
 
 import { RowSkeleton, ErrorMessage } from "@/components/Skeletons";
@@ -661,11 +660,6 @@ function Home() {
         />
       ) : null,
     top10: top10.data?.length ? <Top10Row title="Top 10 in My Country" items={top10.data} /> : null,
-    liveTv: (
-      <DeferredSection placeholderHeight={0}>
-        <LiveChannelsRow variant="home" />
-      </DeferredSection>
-    ),
     trending: trending.isLoading ? (
       <RowSkeleton title="Pure Heart Hits" />
     ) : (

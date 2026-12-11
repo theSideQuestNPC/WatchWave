@@ -9,10 +9,8 @@ import { BrandRow } from "@/components/BrandRow";
 import { AwardsRow } from "@/components/AwardsRow";
 import { AddCollectionCard } from "@/components/AddCollectionCard";
 import { CreateCollectionDialog } from "@/components/CreateCollectionDialog";
-import { DeferredSection } from "@/components/DeferredSection";
 import { GenreRow } from "@/components/GenreRow";
 import { HorizontalScrollFade } from "@/components/HorizontalScrollFade";
-import { LiveChannelsRow } from "@/components/LiveChannelsRow";
 import { StackedCollectionCard } from "@/components/StackedCollectionCard";
 import {
   FRANCHISE_CATEGORIES,
@@ -159,9 +157,6 @@ function CategoriesPage() {
       <GenreRow />
       <BrandRow title="Services" categories={STUDIO_CATEGORIES} onSelect={openCategory} />
       <BrandRow title="Productions" categories={PRODUCTION_CATEGORIES} onSelect={openCategory} />
-      <DeferredSection>
-        <LiveChannelsRow />
-      </DeferredSection>
       <BrandRow title="Nostalgia" categories={NOSTALGIA_CATEGORIES} onSelect={openCategory} />
       <BrandRow title="Franchises" categories={FRANCHISE_CATEGORIES} onSelect={openCategory} />
       <AwardsRow onSelect={openAward} />

@@ -202,3 +202,16 @@ test("normal title navigation returns the streamed app without a metadata lookup
     globalThis.fetch = originalFetch;
   }
 });
+
+test("legacy Live TV and Sports share cards advertise only Sports", async () => {
+  for (const path of ["/live", "/sports"]) {
+    const response = await getSocialPreviewResponse(
+      new Request(`https://watchwave.pro${path}`, {
+        headers: { "user-agent": "Discordbot/2.0" },
+      }),
+    );
+    const html = await response?.text();
+    expect(html).toContain('<meta property="og:title" content="Sports — WatchWave">');
+    expect(html).not.toContain("Live TV");
+  }
+});

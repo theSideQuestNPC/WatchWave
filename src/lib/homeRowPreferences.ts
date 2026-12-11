@@ -6,7 +6,6 @@ export const HOME_ROWS = [
   { id: "holidayReel", label: "The Holiday Reel", pinned: true },
   { id: "continueWatching", label: "Continue Watching", pinned: true },
   { id: "top10", label: "Top 10 Today" },
-  { id: "liveTv", label: "Live TV" },
   { id: "trending", label: "Trending" },
   { id: "myList", label: "My List" },
   { id: "userCollections", label: "Your Collections" },

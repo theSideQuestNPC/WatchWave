@@ -19,7 +19,7 @@ type Preview = {
 const PAGE_PREVIEWS: Record<string, Omit<Preview, "image">> = {
   "/": {
     title: "WatchWave — Home",
-    description: "Discover movies, TV shows, anime, live TV, and live sports with WatchWave.",
+    description: "Discover movies, TV shows, anime, and live sports with WatchWave.",
   },
   "/movies": {
     title: "Movies — WatchWave",
@@ -34,11 +34,11 @@ const PAGE_PREVIEWS: Record<string, Omit<Preview, "image">> = {
     description: "Discover anime series and movies on WatchWave.",
   },
   "/live": {
-    title: "Live TV & Sports — WatchWave",
-    description: "Browse live TV, sports, channels, and schedules on WatchWave.",
+    title: "Sports — WatchWave",
+    description: "Browse live sports streams and upcoming matches on WatchWave.",
   },
   "/sports": {
-    title: "Live Sports — WatchWave",
+    title: "Sports — WatchWave",
     description: "Browse live sports streams and upcoming matches on WatchWave.",
   },
   "/categories": {

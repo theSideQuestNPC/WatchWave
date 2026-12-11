@@ -23,7 +23,7 @@ const TABS = [
   { to: "/tv", label: "TV Shows", icon: TvMinimal },
   { to: "/movies", label: "Movies", icon: Clapperboard },
   { to: "/anime", label: "Anime", icon: Sparkles },
-  { to: "/live", label: "Live TV and Sports", shortLabel: "Live TV", icon: Radio },
+  { to: "/sports", label: "Sports", shortLabel: "Sports", icon: Radio },
 ] as const;
 
 const LARGE_SCREEN_TABS = [
@@ -33,7 +33,7 @@ const LARGE_SCREEN_TABS = [
 
 function isTabActive(path: string, destination: string) {
   if (destination === "/") return path === "/";
-  if (destination === "/live") return path === "/live" || path === "/sports";
+  if (destination === "/sports") return path === "/live" || path === "/sports";
   return path === destination || path.startsWith(`${destination}/`);
 }
 
@@ -64,8 +64,8 @@ export function MobileBottomDock({
   }, []);
 
   const ambientColor = useContext(AmbientColorContext);
-  const livePage = isTabActive(path, "/live");
-  // Live TV and Sports paint their own ambient chrome, but the dock stays on the
+  const livePage = isTabActive(path, "/sports");
+  // Sports paints their own ambient chrome, but the dock stays on the
   // default chrome red there — the same one used on pages with no ambient — so
   // the bar reads identically everywhere.
   const useDefaultChrome = livePage || ambientColor === DEFAULT_AMBIENT;

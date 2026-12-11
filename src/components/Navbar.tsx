@@ -96,7 +96,7 @@ const VIDRIFT_DISCORD = "https://discord.com/invite/JxgRaYMVHF";
 function isActivePath(pathname: string, to: string) {
   const current = pathname.replace(/\/+$/, "") || "/";
   const target = to.replace(/\/+$/, "") || "/";
-  return current === target || (target === "/live" && current === "/sports");
+  return current === target || (target === "/sports" && current === "/live");
 }
 
 type NavItem = {
@@ -110,7 +110,7 @@ const nav: NavItem[] = [
   { to: "/tv", label: "TV Shows" },
   { to: "/movies", label: "Movies" },
   { to: "/anime", label: "Anime" },
-  { to: "/live", label: "Live TV and Sports" },
+  { to: "/sports", label: "Sports" },
   { to: "/categories", label: "Categories" },
   { to: "/upcoming", label: "Upcoming & New" },
   { to: "/my-list", label: "My List" },

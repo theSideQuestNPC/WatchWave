@@ -24,3 +24,5 @@
 - Third-party download notices distinguish media files from app assets and qualify liability and safe-harbour claims under applicable law.
 
 - Deferred discovery sections render cheap RowSkeleton fallbacks before mounting; Loading fallbacks preserve deferred requests rather than eagerly mounting expensive shelves.
+
+- Sports uses /sports; /live permanently redirects without importing the TV guide. Home and Categories must not mount TV channel shelves while Live TV is disabled.

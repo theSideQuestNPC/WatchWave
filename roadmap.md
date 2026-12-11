@@ -20,3 +20,7 @@
 - [x] Refine guest entry and shrink the dock smoothly on scroll without clipping; phone guest entry and real scrolling checks pass.
 - [x] Update privacy, disclaimer, terms, footer and the download notice with qualified third-party responsibilities.
 - [x] Check targeted tests and desktop/mobile screens; five tests pass and independent review found no retained bugs. Actual-device performance and third-party download transfers were not tested.
+
+# Sports-only navigation
+- [x] Remove Live TV page imports and Home/Categories channel shelves; keep Sports and redirect old links.
+- [x] Check navigation, no TV-guide requests, tests and build; guest browser check passes and independent review found no retained issues.

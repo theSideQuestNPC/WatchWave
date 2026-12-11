@@ -26,7 +26,7 @@ type TvPath =
   | "/movies"
   | "/tv"
   | "/anime"
-  | "/live"
+  | "/sports"
   | "/categories"
   | "/upcoming"
   | "/search"
@@ -49,7 +49,7 @@ const MAIN: Item[] = [
   { to: "/movies", label: "Movies", icon: Clapperboard },
   { to: "/tv", label: "TV Shows", icon: MonitorPlay },
   { to: "/anime", label: "Anime", icon: Drama },
-  { to: "/live", label: "Live TV & Sports", icon: Radio },
+  { to: "/sports", label: "Sports", icon: Radio },
   { to: "/categories", label: "Categories", icon: LayoutGrid },
   { to: "/upcoming", label: "Upcoming & New", icon: CalendarClock },
 ];
