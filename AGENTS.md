@@ -1,4 +1,5 @@
 # Architecture rules
+- Seasonal decorations use the existing Christmas-mode switch and semantic Christmas tokens, remain pointer-transparent and lightweight, and hide during main playback; mobile decorations never add layout spacing.
 - Password recovery uses Cloud Auth recovery OTP verification before password updates; never unlock the password form from generic sign-in events or an existing session. Domain allow-list, email templates and OTP lifetime are hosted settings, not custom token storage.
 - Catalog shelves defer offscreen mounts and discovery queries, window long horizontal lists, and omit hover-panel scroll padding on touch devices to keep interaction work bounded.
 - Playback renders a single native provider iframe without app chrome or automatic provider fallbacks; preserve trusted progress/resume messages and keep the iframe stable during internal episode changes.

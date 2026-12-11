@@ -634,7 +634,9 @@ function RootChrome() {
       <TopProgressBar />
       {christmasModeEnabled && (
         <>
-          {decision === "allow" && path !== "/" && <ChristmasBackground />}
+          {decision === "allow" && !path.startsWith("/title/") && (
+            <ChristmasBackground showOrnaments={path !== "/"} />
+          )}
           <div className="christmas-snow-layer" aria-hidden="true">
             <ChristmasSnow />
           </div>
