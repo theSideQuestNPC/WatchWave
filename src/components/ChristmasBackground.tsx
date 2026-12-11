@@ -1,6 +1,4 @@
-import { ChristmasScene } from "@/components/ChristmasScene";
-
-export function ChristmasBackground({ showOrnaments = true }: { showOrnaments?: boolean }) {
+export function ChristmasBackground() {
   return (
     <div aria-hidden="true" className="christmas-ambient-decoration">
       <div className="christmas-edge-glow" />
@@ -26,7 +24,6 @@ export function ChristmasBackground({ showOrnaments = true }: { showOrnaments?: 
           );
         })}
       </svg>
-      {showOrnaments && <ChristmasScene />}
     </div>
   );
 }

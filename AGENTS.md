@@ -19,7 +19,7 @@
 - Mobile status-bar clearance belongs to the root data-mobile-safe-page wrapper (excluding title routes and TV); fixed settings owns its inset and viewport-sized profile content subtracts it to avoid double spacing.
 - Top status-bar clearance (--safe-top) applies only in the Android APK, detected by the android-app class the shell injects (its user agent has the WebView marker stripped, so UA checks cannot identify it) via src/lib/safeAreaFallback.ts, using env() or a 28px fallback; the website, including other WebViews, keeps 0 because the owner wants no extra top space there.
 
-- The Christmas canvas alone owns bounded accumulating snow; edge SVGs are static gift accents, preventing competing snow layers.
+- The Christmas canvas alone owns bounded accumulating snow; do not render decorative gifts beside the bottom pile.
 - Dock scroll compaction uses a shared hysteresis helper and transform-only easing, keeping tab geometry stable and avoiding threshold flicker.
 - Third-party download notices distinguish media files from app assets and qualify liability and safe-harbour claims under applicable law.
 

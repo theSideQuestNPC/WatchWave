@@ -3329,14 +3329,8 @@ html[data-mode="tv"] .holiday-gift-row .catalog-row-track {
   }
 }
 
-/* Edge accents are static; one bounded canvas owns the snow pile. */
-.christmas-winter-gifts { position: absolute; bottom: 8px; left: 18px; width: 100px; height: 61px; opacity: .85; }
-.christmas-gift-pine { fill: var(--christmas-pine); }
-.christmas-gift-ice { fill: var(--christmas-ice); }
-.christmas-gift-gold { fill: var(--christmas-gold); stroke: var(--christmas-gold); stroke-width: 2; }
 .guest-seasonal-card { position: relative; border-color: color-mix(in oklab, var(--christmas-gold) 35%, var(--border)); background: linear-gradient(120deg, color-mix(in oklab, var(--christmas-pine) 12%, var(--secondary)), var(--secondary)); }
 .guest-seasonal-mark { color: var(--christmas-gold); }
 .ww-scroll-dock { transform-origin: bottom center; transform: scale(1); transition: transform 360ms cubic-bezier(.45,0,.2,1); }
 [data-compact="true"] .ww-scroll-dock { transform: scale(.92); }
-@media (max-width: 767px) { .christmas-winter-gifts { display: none; } }
 @media (prefers-reduced-motion: reduce) { .ww-scroll-dock { transition: none; } }
