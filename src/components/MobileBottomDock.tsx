@@ -15,6 +15,7 @@ import {
   DEFAULT_AMBIENT,
   DEFAULT_CHROME_AMBIENT,
 } from "@/lib/continuousAmbient";
+import { dockShouldCompact } from "@/lib/dockScroll";
 import { useDisplayMode } from "@/lib/displayMode";
 
 const TABS = [
@@ -46,6 +47,13 @@ export function MobileBottomDock({
   const path = useRouterState({ select: (state) => state.location.pathname });
   const { tabletViewport } = useDisplayMode();
   const [largeScreen, setLargeScreen] = useState(false);
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const update = () => setCompact(previous => dockShouldCompact(window.scrollY, previous));
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, [path]);
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 1024px)");
@@ -120,17 +128,17 @@ export function MobileBottomDock({
   return (
     <div
       data-ww-dock=""
+      data-compact={compact}
       className={`fixed inset-x-0 bottom-[calc(7px+env(safe-area-inset-bottom))] z-[95] flex justify-center ${
         tabletViewport || alwaysVisible ? "" : "lg:hidden"
       }`}
     >
       <nav
         aria-label="Primary mobile navigation"
-        className={`flex items-center rounded-full ${mode === "pinned" ? "w-fit" : ""}`}
+        className={`ww-scroll-dock flex items-center rounded-full ${mode === "pinned" ? "w-fit" : ""}`}
         style={{
           backgroundColor: dockColor,
           backdropFilter: "blur(18px) saturate(1.2)",
-          WebkitBackdropFilter: "blur(18px) saturate(1.2)",
           width: navWidth,
           maxWidth: navMaxWidth,
           height: S.height,

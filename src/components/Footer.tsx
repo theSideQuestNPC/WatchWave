@@ -34,9 +34,9 @@ export function Footer() {
         </a>
       </div>
       <p className="text-xs text-white/50 mb-4 max-w-3xl">
-        WatchWave does not host any files on its servers. Movies, TV shows, anime, live TV, and live
-        sports are provided by third-party services. WatchWave is a content aggregator and is not
-        liable for third-party content. See the{" "}
+        Third-party playback and media downloads are hosted by external providers, not WatchWave.
+        We do not own, store, supply or distribute their media files. Only access content you are
+        legally authorised to use. Liability limits apply only to the extent permitted by law. See the{" "}
         <Link to="/disclaimer" className="underline hover:text-white">
           full disclaimer
         </Link>{" "}
@@ -57,7 +57,7 @@ export function Footer() {
           >
             Vidrift
           </a>{" "}
-          for providing us with movies, TV shows, and anime support.
+          for its third-party playback interface.
         </p>
       </div>
     </footer>

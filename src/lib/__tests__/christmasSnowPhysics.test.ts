@@ -8,6 +8,15 @@ import {
 } from "../christmasSnowPhysics";
 
 describe("Christmas snow physics", () => {
+  it("never exceeds the firm height cap after sustained accumulation", () => {
+    const surface = createSnowSurface(400, 8, 52);
+    for (let step = 0; step < 1000; step += 1) {
+      accumulateSnow(surface, (step * 17) % 400, 100);
+      advanceSnowSurface(surface, 0.05, 1);
+    }
+    expect(Math.max(...surface.heights)).toBeGreaterThan(40);
+    expect(Math.max(...surface.heights)).toBeLessThanOrEqual(52);
+  });
   it("brushes snow away and gradually refills the depression", () => {
     const surface = createSnowSurface(128, 4, 80);
     accumulateSnow(surface, 64, 24);

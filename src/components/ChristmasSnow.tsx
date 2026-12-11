@@ -88,6 +88,12 @@ export function ChristmasSnow() {
 
       const maxSnowHeight = Math.min(88, Math.max(38, height * 0.095));
       surface = createSnowSurface(width, 8, maxSnowHeight);
+      if (reducedMotion.matches) {
+        for (let index = 0; index < surface.heights.length; index += 1) {
+          surface.heights[index] = maxSnowHeight * surface.edgeFactors[index]
+            * (0.78 + 0.1 * Math.sin(index * 0.17) + 0.08 * Math.sin(index * 0.061));
+        }
+      }
       snowGradient = context.createLinearGradient(0, height - maxSnowHeight, 0, height);
       snowGradient.addColorStop(0, "rgba(255, 255, 255, 0.99)");
       snowGradient.addColorStop(0.35, "rgba(252, 253, 255, 0.97)");
@@ -125,6 +131,19 @@ export function ChristmasSnow() {
       context.closePath();
       context.globalAlpha = 1;
       context.fillStyle = gradient;
+      context.fill();
+
+      // Deterministic fine grains follow the surface; no filters or new particles.
+      context.fillStyle = "rgba(170, 198, 221, 0.3)";
+      context.beginPath();
+      for (let index = 0; index < surface.heights.length; index += 2) {
+        const depth = surface.heights[index];
+        if (depth < 4) continue;
+        const x = index * surface.cellWidth;
+        const y = height - depth + 3 + ((index * 13) % Math.max(1, depth - 3));
+        context.moveTo(x + 0.8, y);
+        context.arc(x, y, 0.8, 0, Math.PI * 2);
+      }
       context.fill();
 
       drawSurfacePath();
@@ -176,6 +195,14 @@ export function ChristmasSnow() {
         }
       }
 
+      // Broad settling keeps growth visible without increasing flake count or frame rate.
+      for (let index = 0; index < surface.heights.length; index += 1) {
+        const localCap = surface.maxHeight * surface.edgeFactors[index]
+          * (0.78 + 0.1 * Math.sin(index * 0.17) + 0.08 * Math.sin(index * 0.061));
+        surface.heights[index] = Math.min(surface.maxHeight * surface.edgeFactors[index],
+          surface.heights[index] + Math.max(0, localCap - surface.heights[index]) * delta * 0.025);
+        surface.recoveryTargets[index] = Math.max(surface.recoveryTargets[index], surface.heights[index]);
+      }
       advanceSnowSurface(surface, delta, 0.42);
     };
 

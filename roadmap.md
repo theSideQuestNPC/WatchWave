@@ -14,3 +14,9 @@
 - [x] Add prominent guest entry, restore local sessions, enforce guest restrictions and test; guest browser flow and six rules pass.
 - [x] Replace disliked ornaments with lightweight evergreen, gift and character scenes across pages.
 - [x] Add Christmas shelves to Home and catalog pages; use deferred feeds, bounded shared caching and transform-only decorations; signed-in desktop/mobile checks pass.
+
+# Snow, navigation and download notices
+- [x] Make capped uneven snow visible, add static texture and small festive accents; reduced-motion pile measured at 56px within the 88px maximum.
+- [x] Refine guest entry and shrink the dock smoothly on scroll without clipping; phone guest entry and real scrolling checks pass.
+- [x] Update privacy, disclaimer, terms, footer and the download notice with qualified third-party responsibilities.
+- [x] Check targeted tests and desktop/mobile screens; five tests pass and independent review found no retained bugs. Actual-device performance and third-party download transfers were not tested.

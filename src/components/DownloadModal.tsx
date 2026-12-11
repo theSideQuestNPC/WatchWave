@@ -739,6 +739,11 @@ export function DownloadModal({
         </div>
 
         <div className="px-5 pb-5 pt-1 overflow-y-auto" style={{ maxHeight: "calc(88vh - 96px)" }}>
+          <p className="mb-3 rounded-lg border border-border bg-muted/40 p-3 text-xs leading-relaxed text-muted-foreground">
+            Files come from external providers. WatchWave does not own, host, store, supply or
+            distribute these media files. Only download content you are legally authorised to access.
+            Provider terms and privacy policies apply; liability limits are subject to applicable law.
+          </p>
           <UnifiedDownloads
             mediaType={mediaType}
             tmdbId={tmdbId}

@@ -30,7 +30,7 @@ const EMAIL = "watchwave.app@gmail.com";
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-8">
-      <h2 className="mb-3 font-display text-2xl font-bold text-white md:text-3xl">{title}</h2>
+      <h2 className="mb-3 font-display text-2xl font-bold text-foreground md:text-3xl">{title}</h2>
       <div className="space-y-3">{children}</div>
     </section>
   );
@@ -38,11 +38,11 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function TermsPage() {
   return (
-    <article className="mx-auto max-w-3xl px-4 pb-12 pt-24 leading-relaxed text-white/80 md:px-8 md:pt-28">
-      <h1 className="mb-2 font-display text-4xl font-bold text-white md:text-5xl">
+    <article className="mx-auto max-w-3xl px-4 pb-32 pt-24 leading-relaxed text-foreground/80 md:px-8 md:pt-28">
+      <h1 className="mb-2 font-display text-4xl font-bold text-foreground md:text-5xl">
         WatchWave Terms of Use
       </h1>
-      <p className="mb-6 text-white/60">Last updated: November 12, 2026</p>
+      <p className="mb-6 text-muted-foreground">Last updated: December 11, 2026</p>
       <p>
         Welcome to WatchWave. These Terms of Use (“Terms”) govern your access to and use of the
         WatchWave website and services (the “Service”). By accessing or using WatchWave, you agree
@@ -117,6 +117,23 @@ function TermsPage() {
             responsible for reviewing and complying with.
           </li>
         </ul>
+      </Section>
+
+      <Section title="Third-Party Media Downloads">
+        <p>
+          Third-party media downloads: WatchWave does not own, host, upload, store, supply or
+          distribute the movie, episode or other media files offered by external providers.
+          Download options are links to those providers, not files supplied by WatchWave.
+          A link does not grant permission or a copyright licence. Download only content you
+          are legally authorised to access and comply with the provider’s terms and applicable law.
+        </p>
+        <p>
+          We do not guarantee the legality, safety, accuracy or availability of third-party files.
+          To the fullest extent permitted by applicable law, WatchWave and its operators disclaim
+          liability for third-party downloads, including infringement, malware, data loss and
+          interrupted transfers. Nothing here excludes liability or consumer rights that cannot
+          lawfully be excluded. This notice is not a guarantee of legal immunity.
+        </p>
       </Section>
 
       <Section title="5. Intellectual Property and Copyright">

@@ -7,7 +7,7 @@ import { friendlyError } from "@/lib/errors";
 import { api } from "@/lib/api";
 import { AppDownloadModal } from "@/components/AppDownloadModal";
 import { WatchWaveLogo } from "@/components/WatchWaveLogo";
-import { Download, UserRound, ArrowRight } from "lucide-react";
+import { Download, UserRound, ArrowRight, Snowflake } from "lucide-react";
 import { RECOVERY_EMAIL_KEY } from "@/lib/passwordRecovery";
 import { Button } from "@/components/ui/button";
 // HALLOWEEN
@@ -600,12 +600,12 @@ export function AuthPage() {
                   : "Save your list, sync progress everywhere, and jump back in on any screen."}
               </p>
 
-              <div className="mt-5 rounded-lg border border-border bg-secondary/70 p-3">
+              <div className="guest-seasonal-card mt-5 rounded-xl border p-3">
                 <Button
                   type="button"
                   variant="secondary"
                   disabled={busy}
-                  className="h-12 w-full justify-between text-base font-semibold"
+                  className="h-auto min-h-12 w-full justify-between gap-2 py-3 text-sm font-semibold sm:text-base"
                   onClick={() => {
                     try {
                       continueAsGuest();
@@ -616,10 +616,10 @@ export function AuthPage() {
                     }
                   }}
                 >
-                  <span className="inline-flex items-center gap-2">
-                    <UserRound size={19} /> Continue as guest
+                  <span className="inline-flex min-w-0 items-center gap-2">
+                    <UserRound size={19} className="shrink-0" /> Continue as guest
                   </span>
-                  <ArrowRight size={18} />
+                  <span className="inline-flex shrink-0 items-center gap-2"><Snowflake size={16} className="guest-seasonal-mark" aria-hidden="true" /><ArrowRight size={18} /></span>
                 </Button>
                 <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                   No account needed. Progress stays on this device only. Collections,
