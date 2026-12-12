@@ -8,7 +8,7 @@ export const APP_LINKS = {
   desktop:
     "https://github.com/theSideQuestNPC/WatchWave/releases/download/v2.2.4/WatchWave-Setup-v2.2.4.exe",
   android:
-    "https://github.com/theSideQuestNPC/WatchWave/releases/download/v2.2.4/WatchWave-2.2.4.apk",
+    "https://github.com/theSideQuestNPC/WatchWave/releases/download/v2.2.4.2/WatchWave-2.2.4.2.apk",
 };
 
 export function AppDownloadModal({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -81,7 +81,7 @@ export function AppDownloadModal({ open, onClose }: { open: boolean; onClose: ()
             <span className="min-w-0">
               <span className="block font-medium text-white text-sm">Android app (.apk)</span>
               <span className="block text-xs text-white/60">
-                For Android 6.0 or later — install the APK
+                Version 2.2.4.2 — Android 6.0 or later
               </span>
             </span>
           </a>
