@@ -3,11 +3,12 @@
 import { useEffect } from "react";
 import { X, Monitor, Smartphone, Tv } from "lucide-react";
 
-// The Android download points to the current v2.2.3 release asset.
+// Keep both links on the same release so desktop and mobile downloads stay in sync.
 export const APP_LINKS = {
   desktop:
-    "https://github.com/theSideQuestNPC/WatchWave/releases/download/v2.2.1/WatchWave-Setup-latest-v2.2.1.exe",
-  android: "https://github.com/theSideQuestNPC/WatchWave/releases/download/v2.2.3/WatchWave.apk",
+    "https://github.com/theSideQuestNPC/WatchWave/releases/download/v2.2.4/WatchWave-Setup-v2.2.4.exe",
+  android:
+    "https://github.com/theSideQuestNPC/WatchWave/releases/download/v2.2.4/WatchWave-2.2.4.apk",
 };
 
 export function AppDownloadModal({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -63,7 +64,7 @@ export function AppDownloadModal({ open, onClose }: { open: boolean; onClose: ()
             <span className="min-w-0">
               <span className="block font-medium text-white text-sm">Desktop app (.exe)</span>
               <span className="block text-xs text-white/60">
-                For Windows — download the installer
+                For Windows 10 or later — download the installer
               </span>
             </span>
           </a>
@@ -80,7 +81,7 @@ export function AppDownloadModal({ open, onClose }: { open: boolean; onClose: ()
             <span className="min-w-0">
               <span className="block font-medium text-white text-sm">Android app (.apk)</span>
               <span className="block text-xs text-white/60">
-                For phones &amp; tablets — install the APK
+                For Android 6.0 or later — install the APK
               </span>
             </span>
           </a>
@@ -99,9 +100,7 @@ export function AppDownloadModal({ open, onClose }: { open: boolean; onClose: ()
           </div>
         </div>
 
-        <p className="text-[11px] text-white/40 mt-4">
-          Downloads are hosted on GitHub Releases.
-        </p>
+        <p className="text-[11px] text-white/40 mt-4">Downloads are hosted on GitHub Releases.</p>
       </div>
     </div>
   );
