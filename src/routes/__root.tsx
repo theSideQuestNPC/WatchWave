@@ -508,16 +508,22 @@ function RootChrome() {
         return;
       }
 
-      const dialogs = Array.from(
-        document.querySelectorAll<HTMLElement>('[role="dialog"][aria-modal="true"]'),
-      ).filter((element) => {
+      const isVisible = (element: HTMLElement | null): element is HTMLElement => {
+        if (!element) return false;
         const style = window.getComputedStyle(element);
         return (
           style.display !== "none" &&
           style.visibility !== "hidden" &&
+          Number(style.opacity) !== 0 &&
           element.getClientRects().length > 0
         );
-      });
+      };
+      const settings = document.querySelector<HTMLElement>(
+        '[role="dialog"][aria-labelledby="settings-title"]',
+      );
+      const dialogs = Array.from(
+        document.querySelectorAll<HTMLElement>('[role="dialog"][aria-modal="true"]'),
+      ).filter((element) => isVisible(element) && element !== settings);
       const dialog = dialogs
         .sort(
           (a, b) =>
@@ -525,24 +531,51 @@ function RootChrome() {
             Number.parseInt(window.getComputedStyle(b).zIndex || "0", 10),
         )
         .at(-1);
-      if (!dialog) return;
-
-      event.preventDefault();
-      const active = document.activeElement;
-      const target = active instanceof HTMLElement && dialog.contains(active) ? active : dialog;
-      const escape = new KeyboardEvent("keydown", {
-        key: "Escape",
-        bubbles: true,
-        cancelable: true,
-      });
-      target.dispatchEvent(escape);
-      if (!escape.defaultPrevented) {
-        dialog
-          .querySelector<HTMLElement>(
-            'button[aria-label*="Close" i], button[aria-label*="Cancel" i]',
-          )
-          ?.click();
+      if (dialog) {
+        event.preventDefault();
+        const active = document.activeElement;
+        const target = active instanceof HTMLElement && dialog.contains(active) ? active : dialog;
+        const escape = new KeyboardEvent("keydown", {
+          key: "Escape",
+          bubbles: true,
+          cancelable: true,
+        });
+        target.dispatchEvent(escape);
+        if (!escape.defaultPrevented) {
+          dialog
+            .querySelector<HTMLElement>(
+              'button[aria-label*="Close" i], button[aria-label*="Cancel" i], a[aria-label*="Close" i]',
+            )
+            ?.click();
+        }
+        return;
       }
+
+      const closeSearch = document.querySelector<HTMLButtonElement>(
+        'button[aria-label="Close search"]',
+      );
+      if (isVisible(closeSearch)) {
+        event.preventDefault();
+        closeSearch.click();
+        return;
+      }
+
+      const active = document.activeElement;
+      const expandedTriggers = Array.from(
+        document.querySelectorAll<HTMLElement>('[aria-expanded="true"]'),
+      ).filter(isVisible);
+      const expanded =
+        active instanceof HTMLElement
+          ? active.closest<HTMLElement>('[aria-expanded="true"]')
+          : null;
+      const openMenu = isVisible(expanded) ? expanded : expandedTriggers.at(-1);
+      if (openMenu) {
+        event.preventDefault();
+        openMenu.click();
+        return;
+      }
+
+      if (isVisible(settings)) return;
     };
     window.addEventListener("watchwave:android-back", onAndroidBack);
     return () => window.removeEventListener("watchwave:android-back", onAndroidBack);

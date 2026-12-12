@@ -2608,6 +2608,7 @@ function ProfilePage() {
   const [query, setQuery] = useState("");
   // Mobile only: false = show the list of tabs, true = show the opened tab's page.
   const [mobileDetail, setMobileDetail] = useState(false);
+  const settingsViewHistory = useRef<{ tab: Tab; query: string; mobileDetail: boolean }[]>([]);
   const navigate = useNavigate();
   const dialogRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -2629,6 +2630,17 @@ function ProfilePage() {
     },
     [navigate],
   );
+  const goBack = useCallback(() => {
+    const previous = settingsViewHistory.current.pop();
+    if (previous) {
+      setTab(previous.tab);
+      setQuery(previous.query);
+      setMobileDetail(previous.mobileDetail);
+    } else {
+      setQuery("");
+      setMobileDetail(false);
+    }
+  }, []);
 
   useEffect(() => {
     const previousFocus =
@@ -2691,16 +2703,15 @@ function ProfilePage() {
       if (otherDialogIsOpen) return;
 
       event.preventDefault();
-      if (mobileDetail || query.trim()) {
-        setQuery("");
-        setMobileDetail(false);
+      if (mobileDetail || query.trim() || settingsViewHistory.current.length > 0) {
+        goBack();
         return;
       }
-      closeSettings(true);
+      closeSettings();
     };
     window.addEventListener("watchwave:android-back", onAndroidBack);
     return () => window.removeEventListener("watchwave:android-back", onAndroidBack);
-  }, [closeSettings, mobileDetail, query]);
+  }, [closeSettings, goBack, mobileDetail, query]);
 
   // Always start a freshly opened page at the top.
   useEffect(() => {
@@ -2745,14 +2756,12 @@ function ProfilePage() {
   const tabLabel = (id: Tab) => tabs.find((t) => t.id === id)?.label ?? "";
 
   const openTab = (id: Tab) => {
+    if (tab !== id || query || !mobileDetail) {
+      settingsViewHistory.current.push({ tab, query, mobileDetail });
+    }
     setTab(id);
     setQuery("");
     setMobileDetail(true);
-  };
-
-  const goBack = () => {
-    setQuery("");
-    setMobileDetail(false);
   };
 
   // On phones the page is either the tab list or a single opened page.
@@ -2786,7 +2795,7 @@ function ProfilePage() {
                 type="button"
                 aria-label="Back to settings"
                 onClick={goBack}
-                className="-ml-2 grid h-10 w-10 shrink-0 place-items-center rounded-lg text-white transition-colors duration-150 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 md:hidden"
+                className="-ml-2 grid h-10 w-10 shrink-0 place-items-center rounded-lg text-white transition-colors duration-150 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
               >
                 <ArrowLeft size={20} />
               </button>
