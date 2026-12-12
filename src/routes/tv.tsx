@@ -197,7 +197,7 @@ function TV() {
       {/* ── ROWS ── */}
       {/* Pull the shelves up into the hero's bottom padding so the first
           heading sits closer to the artwork. */}
-      <div className="relative z-20 space-y-2 pt-[77px] pb-16 md:-mt-10 md:pt-0">
+      <div className="relative z-20 space-y-2 -mt-10 pt-0 pb-16 md:-mt-10 md:pt-0">
         <ChristmasShelves variant="catalog" />
         {ROWS.map((row, i) => (
           <div key={row.key} id={rowId(row.title)} style={{ scrollMarginTop: "104px" }}>
