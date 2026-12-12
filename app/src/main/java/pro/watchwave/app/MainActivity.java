@@ -84,7 +84,7 @@ public final class MainActivity extends Activity {
             + "var sid='watchwave-android-safe-area';"
             + "var st=document.getElementById(sid);if(!st){st=document.createElement('style');st.id=sid;}"
             + "st.textContent='html.android-app::before{background:transparent!important}html.android-app header.wwave-header>[aria-hidden=\"true\"]{opacity:0!important}html.android-app header.wwave-header{box-sizing:content-box;padding-top:var(--safe-top,28px)!important}html.android-app [data-mobile-safe-page]{padding-top:var(--safe-top,28px)!important}html.android-app [data-mobile-safe-page] .ww-hero-wrap{margin-top:calc(0px - var(--safe-top,28px))!important}html.android-app [data-mobile-safe-page] .ww-hero-wrap>div:nth-child(2){height:min(calc(86svh + var(--safe-top,28px)),calc(100svh - 120px + var(--safe-top,28px) - var(--safe-bottom,0px)))!important;min-height:0!important}@media (min-width:640px){html.android-app [data-mobile-safe-page] .ww-hero-wrap>div:nth-child(2){height:min(calc(82vh + var(--safe-top,28px)),calc(100vh - 120px + var(--safe-top,28px) - var(--safe-bottom,0px)))!important}}@media (min-width:768px){html.android-app [data-mobile-safe-page] .ww-hero-wrap>div:nth-child(2){height:clamp(0px,calc(84vh + var(--safe-top,28px) - var(--safe-bottom,0px)),900px)!important;min-height:0!important}}@media (max-width:359px){html.android-app [data-ww-dock] nav{zoom:.92!important}}html.android-app [data-mobile-safe-page] .profile-picker-viewport{height:calc(100dvh - var(--safe-top,28px))!important}html.android-app [role=\"dialog\"][aria-labelledby=\"settings-title\"]{padding-top:var(--safe-top,28px)!important}html.android-app main[data-tv-content]:has([role=\"dialog\"][aria-labelledby=\"settings-title\"]){position:relative!important;z-index:150!important}html.android-app .christmas-ambient-decoration,html.android-app .christmas-snow-layer,html.android-app .christmas-snow-canvas{display:none!important}html.android-app [data-top-progress-bar],html.android-app [aria-hidden][class~=\"fixed\"][class~=\"top-0\"][class~=\"left-0\"][class~=\"right-0\"][class~=\"h-[3px]\"]{display:none!important}';"
-            + "st.textContent+='html.android-app,html.android-app body,html.android-app #root{background-color:#141414!important}html.android-app [data-mobile-safe-page] .ww-hero-wrap{padding-top:calc(var(--safe-top,28px) + var(--ww-header-content-height,56px) + 16px)!important}html.android-app [data-mobile-safe-page] .ww-hero-wrap>.ww-hero-surface{height:min(calc(86svh - var(--ww-header-content-height,56px) - 16px),calc(100svh - 136px - var(--ww-header-content-height,56px) - var(--safe-bottom,0px)))!important;min-height:0!important}@media (min-width:640px){html.android-app [data-mobile-safe-page] .ww-hero-wrap>.ww-hero-surface{height:min(calc(82vh + 60px - var(--ww-header-content-height,68px)),calc(100vh - 60px - var(--ww-header-content-height,68px) - var(--safe-bottom,0px)))!important}}@media (min-width:768px){html.android-app [data-mobile-safe-page] .ww-hero-wrap>.ww-hero-surface{height:clamp(0px,min(calc(84vh + 60px - var(--ww-header-content-height,68px) - var(--safe-bottom,0px)),calc(960px - var(--safe-top,28px) - var(--ww-header-content-height,68px))),900px)!important;min-height:0!important}}html.android-app [data-profile-picker-background]{position:fixed!important}html.android-app [data-profile-picker-shade]{-webkit-mask-image:linear-gradient(to bottom,transparent 0,black calc(var(--safe-top,28px) + 120px))!important;mask-image:linear-gradient(to bottom,transparent 0,black calc(var(--safe-top,28px) + 120px))!important}html.android-app [role=\"dialog\"][aria-labelledby=\"settings-title\"] button[aria-label=\"Back to settings\"]{display:grid!important}';"
+            + "st.textContent+='html.android-app,html.android-app body,html.android-app #root{background-color:#141414!important}html.android-app [data-mobile-safe-page] .ww-hero-wrap{padding-top:0!important;padding-bottom:0!important}html.android-app [data-mobile-safe-page] .ww-hero-wrap>.ww-hero-surface{height:100dvh!important;min-height:0!important}@media (min-width:640px){html.android-app [data-mobile-safe-page] .ww-hero-wrap>.ww-hero-surface{height:min(calc(82vh + 60px - var(--ww-header-content-height,68px)),calc(100vh - 60px - var(--ww-header-content-height,68px) - var(--safe-bottom,0px)))!important}}@media (min-width:768px){html.android-app [data-mobile-safe-page] .ww-hero-wrap>.ww-hero-surface{height:clamp(0px,min(calc(84vh + 60px - var(--ww-header-content-height,68px) - var(--safe-bottom,0px)),calc(960px - var(--safe-top,28px) - var(--ww-header-content-height,68px))),900px)!important;min-height:0!important}}html.android-app [data-profile-picker-background]{position:fixed!important}html.android-app [data-profile-picker-shade]{-webkit-mask-image:linear-gradient(to bottom,transparent 0,black calc(var(--safe-top,28px) + 120px))!important;mask-image:linear-gradient(to bottom,transparent 0,black calc(var(--safe-top,28px) + 120px))!important}html.android-app [role=\"dialog\"][aria-labelledby=\"settings-title\"] button[aria-label=\"Back to settings\"]{display:grid!important}';"
             + "(document.head||document.documentElement).appendChild(st);"
             + "if(window.__watchwaveNativeHooks)return;window.__watchwaveNativeHooks=true;"
             + "var hideErrorToasts=function(){document.querySelectorAll('[data-sonner-toast]').forEach(function(t){"
@@ -102,10 +102,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setRequestedOrientation(
-                getResources().getConfiguration().smallestScreenWidthDp >= 600
-                        ? ActivityInfo.SCREEN_ORIENTATION_USER
-                        : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+        setPlayerOrientation(false);
         enableEdgeToEdge();
         root = new FrameLayout(this) {
             @Override
@@ -149,6 +146,7 @@ public final class MainActivity extends Activity {
                 }
                 fullscreenView = view;
                 fullscreenCallback = callback;
+                setPlayerOrientation(true);
                 mediaPlaying = true;
                 startMediaService();
                 webView.setVisibility(View.INVISIBLE);
@@ -682,6 +680,7 @@ public final class MainActivity extends Activity {
         fullscreenView = null;
         root.removeView(view);
         webView.setVisibility(View.VISIBLE);
+        setPlayerOrientation(false);
         applySystemBars();
         if (fullscreenCallback != null) fullscreenCallback.onCustomViewHidden();
         fullscreenCallback = null;
@@ -882,6 +881,7 @@ public final class MainActivity extends Activity {
         @JavascriptInterface
         public void enterFullscreen() {
             runOnUiThread(() -> {
+                setPlayerOrientation(true);
                 mediaPlaying = true;
                 startMediaService();
             });
@@ -890,6 +890,7 @@ public final class MainActivity extends Activity {
         @JavascriptInterface
         public void exitFullscreen() {
             runOnUiThread(() -> {
+                setPlayerOrientation(false);
                 mediaPlaying = false;
                 stopService(new Intent(MainActivity.this, MediaPlaybackService.class));
             });
@@ -908,6 +909,18 @@ public final class MainActivity extends Activity {
                 else stopService(new Intent(MainActivity.this, MediaPlaybackService.class));
             });
         }
+    }
+
+    private void setPlayerOrientation(boolean fullscreen) {
+        int orientation;
+        if (fullscreen) {
+            orientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE;
+        } else if (getResources().getConfiguration().smallestScreenWidthDp >= 600) {
+            orientation = ActivityInfo.SCREEN_ORIENTATION_USER;
+        } else {
+            orientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
+        }
+        setRequestedOrientation(orientation);
     }
 
     private void startMediaService() {
