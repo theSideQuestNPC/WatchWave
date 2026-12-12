@@ -15,7 +15,7 @@ import {
   DEFAULT_AMBIENT,
   DEFAULT_CHROME_AMBIENT,
 } from "@/lib/continuousAmbient";
-import { dockShouldCompact } from "@/lib/dockScroll";
+import { PHONE_DOCK_SCALE, LARGE_DOCK_SCALE, dockShouldCompact } from "@/lib/dockScroll";
 import { useDisplayMode } from "@/lib/displayMode";
 
 const TABS = [
@@ -92,15 +92,16 @@ export function MobileBottomDock({
   // MULTIPLIERS — tuned so icons fill the dock nicely,
   // gap is tight, and text is clearly readable.
   // ─────────────────────────────────────────────────────────────
+  const scale = mode === "phone" ? PHONE_DOCK_SCALE : LARGE_DOCK_SCALE;
   const S = {
-    icon: mode === "phone" ? `calc(${base} * 1.3)` : `calc(${base} * 1.55)`,
-    label: `calc(${base} * 0.88)`, // ↑ bigger text  (was 0.82)
-    height: `calc(${base} * 3.4)`, // ↑ taller dock  (was 3.1)
-    padding: `calc(${base} * 0.38)`, // ↓ tighter dock padding
-    gap: `calc(${base} * 0.35)`, // gap between icon and label
-    activePadX: `calc(${base} * 0.6)`, // horizontal padding on active pill
-    tabGap: `calc(${base} * 0.1)`, // ↓↓ MUCH tighter gap between tabs
-    inactivePadX: mode === "phone" ? `calc(${base} * 0.36)` : `calc(${base} * 0.45)`, // ↓ tighter inactive tab padding
+    icon: `calc(${base} * ${scale.icon})`,
+    label: `calc(${base} * ${scale.label})`,
+    height: `calc(${base} * ${scale.height})`,
+    padding: `calc(${base} * ${scale.padding})`,
+    gap: `calc(${base} * ${scale.gap})`, // gap between icon and label
+    activePadX: `calc(${base} * ${scale.activePadX})`, // horizontal padding on active pill
+    tabGap: `calc(${base} * ${scale.tabGap})`,
+    inactivePadX: `calc(${base} * ${scale.inactivePadX})`,
   };
 
   const navMaxWidth = mode === "phone" ? "calc(100vw - 20px)" : "calc(100vw - 32px)";
