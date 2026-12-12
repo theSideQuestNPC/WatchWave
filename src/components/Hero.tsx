@@ -774,6 +774,8 @@ export function Hero({ items }: { items: MediaItem[] }) {
               style={{
                 zIndex: 0,
                 objectPosition: isMobileView ? "center top" : "center",
+                transform: isMobileView && item.poster ? "scale(1.12)" : undefined,
+                transformOrigin: isMobileView && item.poster ? "center top" : undefined,
                 opacity:
                   i === activeSlot ? (trailerVisible && trailerKey && !isMobileView ? 0 : 1) : 0,
                 transition: "opacity 1200ms ease",

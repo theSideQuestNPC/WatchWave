@@ -422,7 +422,7 @@ export const Row = memo(function Row({
   if (!mounted || (feed && settling)) {
     return (
       <div ref={sectionRef} data-tv-row={`row-${title}`} className="group/row relative">
-        <RowSkeleton title={title} big={big} />
+        <RowSkeleton title={title} big={big} portrait={portrait} />
       </div>
     );
   }

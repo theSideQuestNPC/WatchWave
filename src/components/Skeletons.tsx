@@ -1,9 +1,21 @@
 import { AlertTriangle, RefreshCw } from "lucide-react";
 
-export function CardSkeleton({ big = false }: { big?: boolean }) {
+export function CardSkeleton({
+  big = false,
+  portrait = false,
+}: {
+  big?: boolean;
+  portrait?: boolean;
+}) {
   return (
     <div
-      className={`shrink-0 ${big ? "w-[300px] md:w-[360px] aspect-video" : "w-[220px] md:w-[280px] lg:w-[320px] aspect-video"} rounded-[14px] skeleton`}
+      className={`shrink-0 ${
+        portrait
+          ? "w-[130px] md:w-[155px] lg:w-[180px] aspect-[2/3]"
+          : big
+            ? "w-[300px] md:w-[360px] aspect-video"
+            : "w-[220px] md:w-[280px] lg:w-[320px] aspect-video"
+      } rounded-[14px] skeleton`}
     />
   );
 }
@@ -11,10 +23,12 @@ export function CardSkeleton({ big = false }: { big?: boolean }) {
 export function RowSkeleton({
   title,
   big = false,
+  portrait = false,
   count = 8,
 }: {
   title: string;
   big?: boolean;
+  portrait?: boolean;
   count?: number;
 }) {
   return (
@@ -34,7 +48,7 @@ export function RowSkeleton({
       </h3>
       <div className="flex gap-3 px-[4%] pb-2 overflow-hidden">
         {Array.from({ length: count }).map((_, i) => (
-          <CardSkeleton key={i} big={big} />
+          <CardSkeleton key={i} big={big} portrait={portrait} />
         ))}
       </div>
     </section>
