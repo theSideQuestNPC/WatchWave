@@ -1,13 +1,5 @@
 import { useEffect, useRef } from "react";
 
-import {
-  accumulateSnow,
-  advanceSnowSurface,
-  brushSnowSurface,
-  createSnowSurface,
-  snowHeightLimit,
-} from "@/lib/christmasSnowPhysics";
-
 type Snowflake = {
   x: number;
   y: number;
@@ -40,13 +32,10 @@ export function ChristmasSnow() {
     let width = 0;
     let height = 0;
     let scale = 1;
-    let surface = createSnowSurface(1);
-    let snowGradient: CanvasGradient | null = null;
     let flakes: Snowflake[] = [];
     let frame: number | null = null;
     let frameTimeout: number | null = null;
     let lastFrameTime = 0;
-    let previousPointer: { x: number; y: number } | null = null;
     const frameInterval = 1000 / 20;
 
     const createFlake = (startInView: boolean): Snowflake => {
@@ -87,18 +76,6 @@ export function ChristmasSnow() {
       canvas.height = Math.ceil(height * scale);
       context.setTransform(scale, 0, 0, scale, 0, 0);
 
-      const maxSnowHeight = snowHeightLimit(height);
-      surface = createSnowSurface(width, 8, maxSnowHeight);
-      if (reducedMotion.matches) {
-        for (let index = 0; index < surface.heights.length; index += 1) {
-          surface.heights[index] = maxSnowHeight * surface.edgeFactors[index]
-            * (0.78 + 0.1 * Math.sin(index * 0.17) + 0.08 * Math.sin(index * 0.061));
-        }
-      }
-      snowGradient = context.createLinearGradient(0, height - maxSnowHeight, 0, height);
-      snowGradient.addColorStop(0, "rgba(255, 255, 255, 0.99)");
-      snowGradient.addColorStop(0.35, "rgba(252, 253, 255, 0.97)");
-      snowGradient.addColorStop(1, "rgba(240, 246, 252, 0.94)");
       const count = Math.min(140, Math.max(36, Math.round((width * height) / 18_000)));
       flakes = Array.from({ length: count }, () => createFlake(true)).sort(
         (a, b) => a.depth - b.depth,
@@ -106,51 +83,10 @@ export function ChristmasSnow() {
       draw();
     };
 
-    const drawSurfacePath = () => {
-      const heights = surface.heights;
-      context.beginPath();
-      context.moveTo(0, height - heights[0]);
-      for (let index = 1; index < heights.length; index += 1) {
-        const previousX = Math.min((index - 1) * surface.cellWidth, width);
-        const previousY = height - heights[index - 1];
-        const x = Math.min(index * surface.cellWidth, width);
-        const y = height - heights[index];
-        context.quadraticCurveTo(previousX, previousY, (previousX + x) / 2, (previousY + y) / 2);
-      }
-      context.lineTo(width, height - heights[heights.length - 1]);
-    };
-
     const draw = () => {
-      const gradient = snowGradient;
-      if (!width || !height || !gradient) return;
+      if (!width || !height) return;
 
       context.clearRect(0, 0, width, height);
-
-      drawSurfacePath();
-      context.lineTo(width, height);
-      context.lineTo(0, height);
-      context.closePath();
-      context.globalAlpha = 1;
-      context.fillStyle = gradient;
-      context.fill();
-
-      // Deterministic fine grains follow the surface; no filters or new particles.
-      context.fillStyle = "rgba(170, 198, 221, 0.3)";
-      context.beginPath();
-      for (let index = 0; index < surface.heights.length; index += 2) {
-        const depth = surface.heights[index];
-        if (depth < 4) continue;
-        const x = index * surface.cellWidth;
-        const y = height - depth + 3 + ((index * 13) % Math.max(1, depth - 3));
-        context.moveTo(x + 0.8, y);
-        context.arc(x, y, 0.8, 0, Math.PI * 2);
-      }
-      context.fill();
-
-      drawSurfacePath();
-      context.strokeStyle = "rgba(255, 255, 255, 0.88)";
-      context.lineWidth = 1.8;
-      context.stroke();
 
       if (!reducedMotion.matches) {
         context.fillStyle = "#f8fbff";
@@ -186,25 +122,8 @@ export function ChristmasSnow() {
         if (flake.x < -flake.radius) flake.x = width + flake.radius;
         else if (flake.x > width + flake.radius) flake.x = -flake.radius;
 
-        const index = Math.max(
-          0,
-          Math.min(surface.heights.length - 1, Math.round(flake.x / surface.cellWidth)),
-        );
-        if (flake.y + flake.radius >= height - surface.heights[index]) {
-          accumulateSnow(surface, flake.x, 0.7 + flake.depth * 0.9);
-          resetFlake(flake);
-        }
+        if (flake.y - flake.radius > height) resetFlake(flake);
       }
-
-      // Broad settling keeps growth visible without increasing flake count or frame rate.
-      for (let index = 0; index < surface.heights.length; index += 1) {
-        const localCap = surface.maxHeight * surface.edgeFactors[index]
-          * (0.78 + 0.1 * Math.sin(index * 0.17) + 0.08 * Math.sin(index * 0.061));
-        surface.heights[index] = Math.min(surface.maxHeight * surface.edgeFactors[index],
-          surface.heights[index] + Math.max(0, localCap - surface.heights[index]) * delta * 0.025);
-        surface.recoveryTargets[index] = Math.max(surface.recoveryTargets[index], surface.heights[index]);
-      }
-      advanceSnowSurface(surface, delta, 0.42);
     };
 
     const tick = (now: number) => {
@@ -254,42 +173,9 @@ export function ChristmasSnow() {
         start();
       }
     };
-    const onPointerMove = (event: PointerEvent) => {
-      if (reducedMotion.matches || (event.pointerType !== "mouse" && event.pointerType !== "pen")) {
-        previousPointer = null;
-        return;
-      }
-
-      const rect = canvas.getBoundingClientRect();
-      const point = { x: event.clientX - rect.left, y: event.clientY - rect.top };
-      const index = Math.max(
-        0,
-        Math.min(surface.heights.length - 1, Math.round(point.x / surface.cellWidth)),
-      );
-      const snowline = height - surface.heights[index];
-      if (point.y < snowline - 14 || point.y > height) {
-        previousPointer = null;
-        return;
-      }
-
-      const radius = 38;
-      const distance = previousPointer
-        ? Math.hypot(point.x - previousPointer.x, point.y - previousPointer.y)
-        : 0;
-      const steps = Math.max(1, Math.ceil(distance / 12));
-      for (let step = 0; step <= steps; step += 1) {
-        const progress = step / steps;
-        const x = previousPointer
-          ? previousPointer.x + (point.x - previousPointer.x) * progress
-          : point.x;
-        brushSnowSurface(surface, x, radius);
-      }
-      previousPointer = point;
-    };
 
     resize();
     window.addEventListener("resize", resize);
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
     document.addEventListener("visibilitychange", onVisibilityChange);
     reducedMotion.addEventListener("change", onMotionChange);
     if (!reducedMotion.matches) start();
@@ -297,7 +183,6 @@ export function ChristmasSnow() {
     return () => {
       stop();
       window.removeEventListener("resize", resize);
-      window.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       reducedMotion.removeEventListener("change", onMotionChange);
     };
