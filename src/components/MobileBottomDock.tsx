@@ -20,7 +20,7 @@ import { useDisplayMode } from "@/lib/displayMode";
 
 const TABS = [
   { to: "/", label: "Home", icon: House },
-  { to: "/tv", label: "TV Shows", icon: TvMinimal },
+  { to: "/tv", label: "Shows", icon: TvMinimal },
   { to: "/movies", label: "Movies", icon: Clapperboard },
   { to: "/anime", label: "Anime", icon: Sparkles },
   { to: "/sports", label: "Sports", shortLabel: "Sports", icon: Radio },
