@@ -1,27 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { publicPageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/terms")({
-  head: () => ({
-    meta: [
-      { title: "Terms of Use — WatchWave" },
-      {
-        name: "description",
-        content: "WatchWave Terms of Use governing access to and use of the WatchWave service.",
-      },
-      { property: "og:title", content: "Terms of Use — WatchWave" },
-      {
-        property: "og:description",
-        content: "WatchWave Terms of Use governing access to and use of the WatchWave service.",
-      },
-      { property: "og:type", content: "article" },
-      { name: "twitter:card", content: "summary" },
-      { name: "twitter:title", content: "Terms of Use — WatchWave" },
-      {
-        name: "twitter:description",
-        content: "WatchWave Terms of Use governing access to and use of the WatchWave service.",
-      },
-    ],
-  }),
+  head: () =>
+    publicPageHead({
+      path: "/terms",
+      title: "Terms of Use — WatchWave",
+      description: "WatchWave Terms of Use governing access to and use of the WatchWave service.",
+      type: "article",
+    }),
   component: TermsPage,
 });
 
@@ -51,12 +38,12 @@ function TermsPage() {
 
       <Section title="1. Nature of the Service">
         <p>
-          WatchWave is a content aggregator and discovery interface. This includes movies, TV
-          shows, anime, live TV, and live sports. We do not host, upload, store, stream, or
-          distribute any video files, films, live broadcasts, or other media content on our own
-          servers. All media and live streams displayed or linked through WatchWave are hosted by
-          third-party services that are not affiliated with, owned by, or controlled by WatchWave.
-          We simply provide links and an interface for discovering content hosted elsewhere.
+          WatchWave is a content aggregator and discovery interface. This includes movies, TV shows,
+          anime, live TV, and live sports. We do not host, upload, store, stream, or distribute any
+          video files, films, live broadcasts, or other media content on our own servers. All media
+          and live streams displayed or linked through WatchWave are hosted by third-party services
+          that are not affiliated with, owned by, or controlled by WatchWave. We simply provide
+          links and an interface for discovering content hosted elsewhere.
         </p>
         <p>
           WatchWave is not a broadcaster, network, league, or licensed distributor, and holds no
@@ -103,9 +90,9 @@ function TermsPage() {
       <Section title="4. Third-Party Content and Services">
         <ul className="list-disc space-y-1 pl-6">
           <li>
-            WatchWave has no control over, and assumes no responsibility for, the content,
-            accuracy, legality, quality, or availability of any third-party services linked through
-            the platform, including live TV channels and live sports streams. Live streams may be
+            WatchWave has no control over, and assumes no responsibility for, the content, accuracy,
+            legality, quality, or availability of any third-party services linked through the
+            platform, including live TV channels and live sports streams. Live streams may be
             interrupted, delayed, blocked in your region, or removed at any time without notice.
           </li>
           <li>
@@ -122,10 +109,10 @@ function TermsPage() {
       <Section title="Third-Party Media Downloads">
         <p>
           Third-party media downloads: WatchWave does not own, host, upload, store, supply or
-          distribute the movie, episode or other media files offered by external providers.
-          Download options are links to those providers, not files supplied by WatchWave.
-          A link does not grant permission or a copyright licence. Download only content you
-          are legally authorised to access and comply with the provider’s terms and applicable law.
+          distribute the movie, episode or other media files offered by external providers. Download
+          options are links to those providers, not files supplied by WatchWave. A link does not
+          grant permission or a copyright licence. Download only content you are legally authorised
+          to access and comply with the provider’s terms and applicable law.
         </p>
         <p>
           We do not guarantee the legality, safety, accuracy or availability of third-party files.
@@ -148,9 +135,9 @@ function TermsPage() {
             Service belong to their respective owners.
           </li>
           <li>
-            If you believe your copyrighted work has been linked without authorization, please
-            refer to our Copyright and DMCA Notice for how to submit a takedown request. Requests
-            can be sent to{" "}
+            If you believe your copyrighted work has been linked without authorization, please refer
+            to our Copyright and DMCA Notice for how to submit a takedown request. Requests can be
+            sent to{" "}
             <a href={`mailto:${EMAIL}`} className="text-[var(--brand)] hover:underline">
               {EMAIL}
             </a>
@@ -185,7 +172,9 @@ function TermsPage() {
         </p>
         <ul className="list-disc space-y-1 pl-6">
           <li>Your use of, or inability to use, the Service</li>
-          <li>Any content, including live TV and live sports, accessed through third-party services</li>
+          <li>
+            Any content, including live TV and live sports, accessed through third-party services
+          </li>
           <li>Unauthorized access to or alteration of your transmissions or data</li>
           <li>Statements or conduct of any third party using the Service</li>
           <li>Interactions with advertisements displayed on the Service</li>
@@ -194,9 +183,9 @@ function TermsPage() {
 
       <Section title="9. Indemnification">
         <p>
-          You agree to indemnify and hold harmless WatchWave, its operators, and affiliates from
-          any claims, damages, losses, liabilities, and expenses (including legal fees) arising
-          from your use of the Service or violation of these Terms.
+          You agree to indemnify and hold harmless WatchWave, its operators, and affiliates from any
+          claims, damages, losses, liabilities, and expenses (including legal fees) arising from
+          your use of the Service or violation of these Terms.
         </p>
       </Section>
 

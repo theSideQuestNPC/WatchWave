@@ -1,8 +1,7 @@
 const SITE_ORIGIN = "https://watchwave.pro";
-const DEFAULT_IMAGE =
-  "https://watchwave.pro/__l5e/assets-v1/6279482e-b3bd-466a-af2d-6c318a099ec7/watchwave-share.jpg";
-// Branded share card for Live TV and Sports pages.
-const LIVE_IMAGE = "https://watchwave.pro/__l5e/assets-v1/504b3d2a-19d3-4d49-a93f-ad33c816b082/watchwave-live-share.jpg";
+const DEFAULT_IMAGE = `${SITE_ORIGIN}/images/watchwave-share.jpg`;
+// Branded share card for Sports pages and old Live TV links.
+const LIVE_IMAGE = `${SITE_ORIGIN}/images/watchwave-sports-share.jpg`;
 // Only intercept dedicated social-card fetchers. In-app browser tokens (Line,
 // Snapchat, KakaoTalk, Teams, etc.) belong to real people too, and search bots
 // must receive the complete SSR document rather than metadata with an empty body.
@@ -289,6 +288,10 @@ function previewTags(url: URL, preview: Preview): string {
   const description = escapeHtml(preview.description.slice(0, 500));
   const image = escapeHtml(preview.image);
   const canonical = escapeHtml(`${SITE_ORIGIN}${url.pathname}`);
+  const brandedImageSize =
+    preview.image === DEFAULT_IMAGE || preview.image === LIVE_IMAGE
+      ? '\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">'
+      : "";
   const openGraphType =
     preview.mediaType === "movie"
       ? "video.movie"
@@ -305,7 +308,7 @@ function previewTags(url: URL, preview: Preview): string {
 <meta property="og:url" content="${canonical}">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
-<meta property="og:image" content="${image}">
+<meta property="og:image" content="${image}">${brandedImageSize}
 <meta property="og:image:alt" content="${title}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${title}">
@@ -341,7 +344,6 @@ export async function getSocialPreviewResponse(request: Request): Promise<Respon
   return preview ? renderPreviewPage(url, preview) : null;
 }
 
-
 /**
  * Link-preview apps that don't announce themselves as bots (Signal, some
  * iMessage/Teams fetches, chat apps using a browser user agent) get the normal
@@ -349,7 +351,10 @@ export async function getSocialPreviewResponse(request: Request): Promise<Respon
  * for the title's own poster, name and description so every app shows the
  * right thumbnail. Gives up quietly if the lookup is slow.
  */
-export async function withTitlePreviewTags(request: Request, response: Response): Promise<Response> {
+export async function withTitlePreviewTags(
+  request: Request,
+  response: Response,
+): Promise<Response> {
   if (request.method !== "GET" || response.status !== 200) return response;
   if (!(response.headers.get("content-type") ?? "").includes("text/html")) return response;
   // A real browser navigation gets the original streamed SSR response. Only
@@ -377,5 +382,9 @@ export async function withTitlePreviewTags(request: Request, response: Response)
   const withTags = cleaned.replace(/<\/head>/i, `${previewTags(url, preview)}</head>`);
   const headers = new Headers(response.headers);
   headers.delete("content-length");
-  return new Response(withTags, { status: response.status, statusText: response.statusText, headers });
+  return new Response(withTags, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
 }

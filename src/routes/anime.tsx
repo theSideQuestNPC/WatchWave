@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { publicPageHead } from "@/lib/seo";
 import { useEffect, useMemo, useState } from "react";
 import { type MediaItem, getSeasonStart, tmdbAnimeTv, tmdbAnimeMovie } from "@/lib/api";
 import { useQuery } from "@/lib/dataFetch";
@@ -9,13 +10,13 @@ import { filterKids, isKidsProfile } from "@/lib/kidsMode";
 
 export const Route = createFileRoute("/anime")({
   component: Anime,
-  head: () => ({ meta: [{ title: "Anime — WatchWave" },
-      { name: "description", content: "Browse anime series and films on WatchWave." },
-      { property: "og:title", content: "Anime — WatchWave" },
-      { property: "og:description", content: "Browse anime series and films on WatchWave." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ] }),
+  head: () =>
+    publicPageHead({
+      path: "/anime",
+      title: "Anime Series & Films — WatchWave",
+      description:
+        "Browse popular anime series, seasonal releases and all-time favorites on WatchWave.",
+    }),
 });
 
 // ── Row data layer ─────────────────────────────────────────────────────────

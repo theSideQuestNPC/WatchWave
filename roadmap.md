@@ -24,3 +24,8 @@
 # Sports-only navigation
 - [x] Remove Live TV page imports and Home/Categories channel shelves; keep Sports and redirect old links.
 - [x] Check navigation, no TV-guide requests, tests and build; guest browser check passes and independent review found no retained issues.
+
+# Search and link previews
+- [x] Replace broken preview images with branded, correctly sized WatchWave and Sports cards.
+- [x] Add consistent public-page search/social tags, self-referencing canonicals and complete sitemap discovery.
+- [x] Verify rendered metadata, image sizes, targeted tests and build; Home, Movies and Sports browser checks pass with no page errors.

@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { publicPageHead } from "@/lib/seo";
 import { useQuery } from "@/lib/dataFetch";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowUpRight } from "lucide-react";
@@ -39,13 +40,12 @@ const rowTitleStyle: CSSProperties = {
 export const Route = createFileRoute("/explore")({
   ssr: false,
   component: ExplorePage,
-  head: () => ({ meta: [{ title: "Explore Genres — WatchWave" },
-      { name: "description", content: "Explore movie, TV and anime genres on WatchWave." },
-      { property: "og:title", content: "Explore Genres — WatchWave" },
-      { property: "og:description", content: "Explore movie, TV and anime genres on WatchWave." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ] }),
+  head: () =>
+    publicPageHead({
+      path: "/explore",
+      title: "Explore Movie, TV & Anime Genres — WatchWave",
+      description: "Explore movie, TV and anime genres on WatchWave.",
+    }),
 });
 
 interface GenreCard {

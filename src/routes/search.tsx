@@ -4,6 +4,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { publicPageHead } from "@/lib/seo";
 import { Search as SearchIcon, Radio, Film } from "lucide-react";
 import { useQuery } from "@/lib/dataFetch";
 import { api, mapTmdb, withAnimeFlag, type MediaItem } from "@/lib/api";
@@ -25,23 +26,13 @@ import { useDisplayMode } from "@/lib/displayMode";
 export const Route = createFileRoute("/search")({
   validateSearch: (s: Record<string, unknown>) => ({ q: typeof s.q === "string" ? s.q : "" }),
   component: Search,
-  head: () => ({
-    meta: [
-      { title: "Search Movies, TV Shows & Anime — WatchWave" },
-      {
-        name: "description",
-        content:
-          "Search WatchWave and filter by genre, year, studio, rating, maturity and more across movies, TV shows and anime.",
-      },
-      { property: "og:title", content: "Search Movies, TV Shows & Anime — WatchWave" },
-      {
-        property: "og:description",
-        content: "Advanced search filters for movies, TV shows and anime on WatchWave.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () =>
+    publicPageHead({
+      path: "/search",
+      title: "Search Movies, TV Shows & Anime — WatchWave",
+      description:
+        "Search WatchWave and filter movies, TV shows and anime by genre, year, studio, rating and more.",
+    }),
 });
 
 // Grid layout for horizontal landscape cards — consistent 15px gaps
@@ -512,7 +503,8 @@ function Search() {
 
   const enriched = useMemo(() => {
     const meta = metaQ.data as
-      Record<string, { studios: string[]; certification: string; genres: string[] }> | undefined;
+      | Record<string, { studios: string[]; certification: string; genres: string[] }>
+      | undefined;
     if (!meta) return base;
     return base.map((item) => {
       const m = meta[`${item.type}:${item.id}`];

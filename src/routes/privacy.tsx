@@ -1,27 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { publicPageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/privacy")({
-  head: () => ({
-    meta: [
-      { title: "Privacy Policy — WatchWave" },
-      {
-        name: "description",
-        content: "How WatchWave handles information when you use our website and services.",
-      },
-      { property: "og:title", content: "Privacy Policy — WatchWave" },
-      {
-        property: "og:description",
-        content: "How WatchWave handles information when you use our website and services.",
-      },
-      { property: "og:type", content: "article" },
-      { name: "twitter:card", content: "summary" },
-      { name: "twitter:title", content: "Privacy Policy — WatchWave" },
-      {
-        name: "twitter:description",
-        content: "How WatchWave handles information when you use our website and services.",
-      },
-    ],
-  }),
+  head: () =>
+    publicPageHead({
+      path: "/privacy",
+      title: "Privacy Policy — WatchWave",
+      description: "How WatchWave handles information when you use our website and services.",
+      type: "article",
+    }),
   component: PrivacyPage,
 });
 
@@ -53,25 +40,25 @@ function PrivacyPage() {
           WatchWave is designed with privacy in mind. We do not sell, rent, or share your personal
           information with third parties for marketing purposes. WatchWave is a content aggregator:
           we do not host the movies, shows, anime, live TV, or live sports streams available through
-          our platform, and we save viewing progress reported to WatchWave so you can resume watching.
+          our platform, and we save viewing progress reported to WatchWave so you can resume
+          watching.
         </p>
       </Section>
 
       <Section title="2. Information We Collect">
         <p>
-          WatchWave uses Lovable Cloud to power core
-          functionality such as account authentication and data storage. Through Lovable Cloud, the
-          following may be collected:
+          WatchWave uses Lovable Cloud to power core functionality such as account authentication
+          and data storage. Through Lovable Cloud, the following may be collected:
         </p>
         <ul className="list-disc space-y-1 pl-6">
           <li>
-            <strong className="text-foreground">Account information:</strong> such as your email address,
-            if you create an account or sign in.
+            <strong className="text-foreground">Account information:</strong> such as your email
+            address, if you create an account or sign in.
           </li>
           <li>
-            <strong className="text-foreground">Basic usage data:</strong> such as watchlist entries,
-            viewing progress, or preferences you save within the app, so your experience syncs
-            across sessions.
+            <strong className="text-foreground">Basic usage data:</strong> such as watchlist
+            entries, viewing progress, or preferences you save within the app, so your experience
+            syncs across sessions.
           </li>
           <li>
             <strong className="text-foreground">Technical data:</strong> such as IP address and
@@ -104,10 +91,10 @@ function PrivacyPage() {
             WatchWave links to third-party content providers, including providers of movies, shows,
             anime, live TV, and live sports. We are not responsible for the privacy practices of
             these third parties, and we encourage you to review their respective privacy policies.
-            When you open third-party content or download links, your browser contacts that provider,
-            which may collect your IP address, browser information and cookies under its own policy.
-            WatchWave does not store downloaded third-party media files; it may process link and
-            source metadata to display download options.
+            When you open third-party content or download links, your browser contacts that
+            provider, which may collect your IP address, browser information and cookies under its
+            own policy. WatchWave does not store downloaded third-party media files; it may process
+            link and source metadata to display download options.
           </li>
           <li>
             Lovable Cloud processes certain data on our behalf as described above. You can review
@@ -125,10 +112,10 @@ function PrivacyPage() {
       <Section title="Third-Party Media Downloads">
         <p>
           Third-party media downloads: WatchWave does not own, host, upload, store, supply or
-          distribute the movie, episode or other media files offered by external providers.
-          Download options are links to those providers, not files supplied by WatchWave.
-          A link does not grant permission or a copyright licence. Download only content you
-          are legally authorised to access and comply with the provider’s terms and applicable law.
+          distribute the movie, episode or other media files offered by external providers. Download
+          options are links to those providers, not files supplied by WatchWave. A link does not
+          grant permission or a copyright licence. Download only content you are legally authorised
+          to access and comply with the provider’s terms and applicable law.
         </p>
         <p>
           We do not guarantee the legality, safety, accuracy or availability of third-party files.
@@ -159,8 +146,8 @@ function PrivacyPage() {
       <Section title="7. Your Choices">
         <ul className="list-disc space-y-1 pl-6">
           <li>
-            Guest progress and history are stored in your browser on this device. When you sign
-            in and select a profile, guest viewing data may be merged into that profile and synced.
+            Guest progress and history are stored in your browser on this device. When you sign in
+            and select a profile, guest viewing data may be merged into that profile and synced.
             Clearing browser storage can erase device-only data.
           </li>
           <li>

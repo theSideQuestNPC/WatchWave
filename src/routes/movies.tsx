@@ -1,5 +1,6 @@
 import { ChristmasShelves } from "@/components/ChristmasShelves";
 import { createFileRoute } from "@tanstack/react-router";
+import { publicPageHead } from "@/lib/seo";
 import { useEffect, useMemo, useState } from "react";
 import { api, type MediaItem } from "@/lib/api";
 import { useQuery } from "@/lib/dataFetch";
@@ -8,22 +9,13 @@ import { Row, makeRowFetcher, rowId, ROW_STALE_MS, type FetchPage } from "@/comp
 
 export const Route = createFileRoute("/movies")({
   component: Movies,
-  head: () => ({
-    meta: [
-      { title: "Movies — WatchWave" },
-      {
-        name: "description",
-        content: "Discover movies and personalized movie recommendations on WatchWave.",
-      },
-      { property: "og:title", content: "Movies — WatchWave" },
-      {
-        property: "og:description",
-        content: "Discover movies and personalized movie recommendations on WatchWave.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () =>
+    publicPageHead({
+      path: "/movies",
+      title: "Movies — WatchWave",
+      description:
+        "Discover popular movies, new releases and personalized movie recommendations on WatchWave.",
+    }),
 });
 
 // ── Row data layer ─────────────────────────────────────────────────────────

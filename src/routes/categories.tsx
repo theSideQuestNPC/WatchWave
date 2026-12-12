@@ -1,6 +1,7 @@
 import { ChristmasShelves } from "@/components/ChristmasShelves";
 import { isGuestMode } from "@/lib/profileDb";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { publicPageHead } from "@/lib/seo";
 import { useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -48,24 +49,13 @@ export const Route = createFileRoute("/categories")({
     create: search.create === true || search.create === "1",
   }),
   component: CategoriesPage,
-  head: () => ({
-    meta: [
-      { title: "Categories — WatchWave" },
-      {
-        name: "description",
-        content:
-          "Browse WatchWave's genres, services, productions, nostalgia, franchises and awards.",
-      },
-      { property: "og:title", content: "Categories — WatchWave" },
-      {
-        property: "og:description",
-        content:
-          "Browse WatchWave's genres, services, productions, nostalgia, franchises and awards.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () =>
+    publicPageHead({
+      path: "/categories",
+      title: "Categories, Franchises & Collections — WatchWave",
+      description:
+        "Browse WatchWave genres, services, studios, franchises, nostalgic favorites and awards.",
+    }),
 });
 
 function CategoriesPage() {

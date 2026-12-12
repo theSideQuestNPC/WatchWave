@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { publicPageHead } from "@/lib/seo";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@/lib/dataFetch";
 import { toast } from "sonner";
@@ -24,19 +25,12 @@ import { useAllTitles, type TitleState } from "@/lib/titleState";
 import { getEnglishCollectionBackdrop } from "@/lib/collectionArtwork";
 
 export const Route = createFileRoute("/upcoming")({
-  head: () => ({
-    meta: [
-      { title: "Upcoming & New — Movies, Shows & Anime" },
-      {
-        name: "description",
-        content: "Countdown to the newest movies, TV series and anime releases.",
-      },
-      { property: "og:title", content: "Upcoming & New — Movies, Shows & Anime" },
-      { property: "og:description", content: "Countdown to the newest movies, TV series and anime releases." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () =>
+    publicPageHead({
+      path: "/upcoming",
+      title: "Upcoming & New Releases — WatchWave",
+      description: "Countdown to the newest movies, TV series and anime releases on WatchWave.",
+    }),
   component: UpcomingPage,
 });
 

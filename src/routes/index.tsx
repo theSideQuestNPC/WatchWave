@@ -8,6 +8,7 @@ import { ChristmasShelves } from "@/components/ChristmasShelves";
 // =============================================================
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { publicPageHead } from "@/lib/seo";
 import { ChevronDown } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -54,24 +55,13 @@ const CHRISTMAS_MOVIE_KEYWORD_ID = 207317; // TMDB's Christmas keyword
 export const Route = createFileRoute("/")({
   ssr: false,
   component: Home,
-  head: () => ({
-    meta: [
-      { title: "WatchWave — Home" },
-      {
-        name: "description",
-        content:
-          "Discover movies, TV shows, anime, live TV, and live sports with personalized WatchWave features.",
-      },
-      { property: "og:title", content: "WatchWave — Home" },
-      {
-        property: "og:description",
-        content:
-          "Discover movies, TV shows, anime, live TV, and live sports with personalized WatchWave features.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () =>
+    publicPageHead({
+      path: "/",
+      title: "WatchWave — Movies, TV Shows, Anime & Sports",
+      description:
+        "Discover movies, TV shows, anime and live sports with personalized recommendations, profiles and watchlists on WatchWave.",
+    }),
 });
 
 const ROW_DEFS: {

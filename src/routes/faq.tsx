@@ -1,30 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { publicPageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/faq")({
-  head: () => ({
-    meta: [
-      { title: "FAQ — WatchWave" },
-      {
-        name: "description",
-        content:
-          "Frequently asked questions about WatchWave, streaming, accounts, data, and copyright.",
-      },
-      { property: "og:title", content: "FAQ — WatchWave" },
-      {
-        property: "og:description",
-        content:
-          "Frequently asked questions about WatchWave, streaming, accounts, data, and copyright.",
-      },
-      { property: "og:type", content: "article" },
-      { name: "twitter:card", content: "summary" },
-      { name: "twitter:title", content: "FAQ — WatchWave" },
-      {
-        name: "twitter:description",
-        content:
-          "Frequently asked questions about WatchWave, streaming, accounts, data, and copyright.",
-      },
-    ],
-  }),
+  head: () =>
+    publicPageHead({
+      path: "/faq",
+      title: "WatchWave FAQ — Streaming, Accounts & Data",
+      description:
+        "Answers to common questions about WatchWave, streaming, accounts, data and copyright.",
+      type: "article",
+    }),
   component: FAQPage,
 });
 
@@ -66,8 +51,8 @@ function FAQPage() {
         <QA q="What is WatchWave?">
           <p>
             WatchWave is a content aggregator that lets you discover and watch movies, TV shows,
-            anime, live TV, and live sports by linking to third-party hosting services. We don’t host
-            any video files or streams ourselves. We simply organize and link to content hosted
+            anime, live TV, and live sports by linking to third-party hosting services. We don’t
+            host any video files or streams ourselves. We simply organize and link to content hosted
             elsewhere.
           </p>
         </QA>
@@ -87,8 +72,8 @@ function FAQPage() {
         <QA q="Why is a video not loading or buffering?">
           <p>
             Since content is hosted by third-party providers, playback issues are sometimes on their
-            end rather than ours. Try refreshing the page, switching to a different source/server
-            if available, or trying again later.
+            end rather than ours. Try refreshing the page, switching to a different source/server if
+            available, or trying again later.
           </p>
         </QA>
         <QA q="Why is a movie, show, or live channel missing or removed?">

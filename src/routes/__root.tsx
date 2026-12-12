@@ -174,36 +174,24 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: "WatchWave — Home" },
+      { title: "WatchWave — Movies, TV Shows, Anime & Sports" },
       {
         name: "description",
-        content:
-          "WatchWave: discover movies, TV shows, anime, live TV, and live sports in one place.",
+        content: "WatchWave: discover movies, TV shows, anime and live sports in one place.",
       },
       { name: "theme-color", content: "#000000" },
       { name: "google-site-verification", content: "tz06LttyiqHKB-GS2RUlGGsxVJMYwpJBm33GfQVabpQ" },
-      { property: "og:title", content: "WatchWave — Home" },
+      { property: "og:title", content: "WatchWave — Movies, TV Shows, Anime & Sports" },
       {
         property: "og:description",
-        content:
-          "WatchWave: discover movies, TV shows, anime, live TV, and live sports in one place.",
+        content: "WatchWave: discover movies, TV shows, anime and live sports in one place.",
       },
       { property: "og:type", content: "website" },
-      { name: "twitter:title", content: "WatchWave — Home" },
+      { property: "og:site_name", content: "WatchWave" },
+      { name: "twitter:title", content: "WatchWave — Movies, TV Shows, Anime & Sports" },
       {
         name: "twitter:description",
-        content:
-          "WatchWave: discover movies, TV shows, anime, live TV, and live sports in one place.",
-      },
-      {
-        property: "og:image",
-        content:
-          "https://watchwave.pro/__l5e/assets-v1/6279482e-b3bd-466a-af2d-6c318a099ec7/watchwave-share.jpg",
-      },
-      {
-        name: "twitter:image",
-        content:
-          "https://watchwave.pro/__l5e/assets-v1/6279482e-b3bd-466a-af2d-6c318a099ec7/watchwave-share.jpg",
+        content: "WatchWave: discover movies, TV shows, anime and live sports in one place.",
       },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -214,7 +202,8 @@ export const Route = createRootRoute({
           "@context": "https://schema.org",
           "@type": "WebSite",
           name: "WatchWave",
-          description: "Discover movies, TV shows, anime, live TV, and live sports with WatchWave.",
+          url: "https://watchwave.pro",
+          description: "Discover movies, TV shows, anime and live sports with WatchWave.",
         }),
       },
     ],
@@ -703,9 +692,7 @@ function RootChrome() {
                 ? ""
                 : undefined
             }
-            className={`min-h-screen pb-[104px] ${
-              path === "/profile" ? "relative z-[150]" : ""
-            } ${
+            className={`min-h-screen pb-[104px] ${path === "/profile" ? "relative z-[150]" : ""} ${
               christmasModeEnabled ? "christmas-card-snow-enabled" : ""
             } ${christmasModeEnabled ? "christmas-page-background" : ""} ${
               navigationStyle === "dock" ? "lg:pb-[104px]" : "lg:pb-0"
