@@ -207,12 +207,12 @@ export function HeroSkeleton() {
       aria-hidden="true"
     >
       <div
-        className="ww-hero-surface relative mx-0 animate-pulse overflow-hidden rounded-none bg-[#1b1b1b] pt-[150%] sm:mx-[4%] sm:h-[82vh] sm:min-h-[640px] sm:pt-0 sm:rounded-[18px] md:h-[clamp(640px,84vh,900px)]"
+        className="ww-hero-surface relative mx-0 flex h-[100dvh] animate-pulse flex-col justify-end overflow-hidden rounded-none bg-[#1b1b1b] sm:mx-[4%] sm:block sm:h-[82vh] sm:min-h-[640px] sm:rounded-[18px] md:h-[clamp(640px,84vh,900px)]"
         style={{
           boxShadow: "0 18px 50px rgba(0,0,0,0.8)",
         }}
       >
-        <div className="relative flex min-h-[220px] flex-col items-center gap-3 px-[18px] py-4 sm:absolute sm:inset-x-auto sm:bottom-10 sm:left-10 sm:min-h-0 sm:items-start sm:p-0">
+        <div className="relative flex min-h-[220px] shrink-0 flex-col items-center gap-3 px-[18px] pb-[calc(var(--safe-bottom,0px)+86px)] pt-4 sm:absolute sm:inset-x-auto sm:bottom-10 sm:left-10 sm:min-h-0 sm:items-start sm:p-0">
           <div className="h-8 sm:h-12 w-56 sm:w-72 rounded bg-white/10" />
           <div className="h-4 w-40 rounded bg-white/10" />
           <div className="h-9 w-full max-w-[420px] rounded bg-white/10 sm:h-4" />
@@ -734,7 +734,7 @@ export function Hero({ items }: { items: MediaItem[] }) {
           Desktop (sm+): keeps its rounded corners, dark base and shadow. */}
       <div
         ref={heroCardRef}
-        className="ww-hero-surface relative mx-0 overflow-hidden rounded-none bg-[var(--theme)] pt-[150%] sm:mx-[4%] sm:h-[82vh] sm:min-h-[640px] sm:pt-0 sm:rounded-[18px] sm:bg-[#0A1A12] sm:shadow-[0_14px_48px_rgba(0,0,0,0.28)] md:h-[clamp(640px,84vh,900px)]"
+        className="ww-hero-surface relative mx-0 flex h-[100dvh] flex-col overflow-hidden rounded-none bg-[var(--theme)] sm:mx-[4%] sm:block sm:h-[82vh] sm:min-h-[640px] sm:rounded-[18px] sm:bg-[#0A1A12] sm:shadow-[0_14px_48px_rgba(0,0,0,0.28)] md:h-[clamp(640px,84vh,900px)]"
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
         onPointerEnter={onPointerEnter}
@@ -748,101 +748,104 @@ export function Hero({ items }: { items: MediaItem[] }) {
           touchAction: "pan-y",
         }}
       >
-        {/* Backdrop crossfade */}
-        {slots.map((src, i) =>
-          src ? (
-            <img
-              key={i}
-              src={src}
-              srcSet={getResponsiveTmdbSrcSet(src) || undefined}
-              sizes="92vw"
-              alt={i === activeSlot ? item.title : ""}
-              aria-hidden={i !== activeSlot}
-              loading="eager"
-              decoding="async"
-              fetchPriority={i === activeSlot ? "high" : "auto"}
-              draggable={false}
-              onLoad={() => {
-                const pending = pendingSlotRef.current;
-                if (pending?.slot === i && pending.src === src) {
-                  pendingSlotRef.current = null;
-                  activeSlotRef.current = pending.slot;
-                  setActiveSlot(pending.slot);
-                }
-              }}
-              className="ww-hero-fade absolute inset-x-0 top-0 aspect-[2/3] w-full object-contain sm:aspect-auto sm:h-full sm:object-cover"
-              style={{
-                zIndex: 0,
-                objectPosition: isMobileView ? "center top" : "center",
-                opacity:
-                  i === activeSlot ? (trailerVisible && trailerKey && !isMobileView ? 0 : 1) : 0,
-                transition: "opacity 1200ms ease",
-              }}
-            />
-          ) : null,
-        )}
+        {/* Artwork area: fills the space above the details on mobile and the
+            whole card on desktop. */}
+        <div className="relative min-h-0 flex-1 sm:absolute sm:inset-0">
+          {/* Backdrop crossfade */}
+          {slots.map((src, i) =>
+            src ? (
+              <img
+                key={i}
+                src={src}
+                srcSet={getResponsiveTmdbSrcSet(src) || undefined}
+                sizes="92vw"
+                alt={i === activeSlot ? item.title : ""}
+                aria-hidden={i !== activeSlot}
+                loading="eager"
+                decoding="async"
+                fetchPriority={i === activeSlot ? "high" : "auto"}
+                draggable={false}
+                onLoad={() => {
+                  const pending = pendingSlotRef.current;
+                  if (pending?.slot === i && pending.src === src) {
+                    pendingSlotRef.current = null;
+                    activeSlotRef.current = pending.slot;
+                    setActiveSlot(pending.slot);
+                  }
+                }}
+                className="ww-hero-fade absolute inset-0 h-full w-full object-contain sm:object-cover"
+                style={{
+                  zIndex: 0,
+                  objectPosition: isMobileView ? "center top" : "center",
+                  opacity:
+                    i === activeSlot ? (trailerVisible && trailerKey && !isMobileView ? 0 : 1) : 0,
+                  transition: "opacity 1200ms ease",
+                }}
+              />
+            ) : null,
+          )}
 
-        {/* Trailer - completely disabled on mobile */}
-        {trailerAllowed && !isMobileView && trailerKey && iframeLoaded && (
+          {/* Trailer - completely disabled on mobile */}
+          {trailerAllowed && !isMobileView && trailerKey && iframeLoaded && (
+            <div
+              className="ww-hero-fade absolute inset-0 pointer-events-none"
+              style={{
+                zIndex: 1,
+                overflow: "hidden",
+                opacity: trailerVisible ? 1 : 0,
+                transition: "opacity 1000ms ease",
+              }}
+            >
+              <iframe
+                key={`${safeIndex}-${altIdx}-${trailerKey}`}
+                ref={iframeRef}
+                src={ytSrc}
+                referrerPolicy="strict-origin-when-cross-origin"
+                allow="autoplay; encrypted-media"
+                title="Trailer"
+                className="absolute top-1/2 left-1/2 pointer-events-none"
+                style={{
+                  width: "100vw",
+                  height: "56.25vw",
+                  minHeight: "100vh",
+                  minWidth: "177.78vh",
+                  transform: "translate(-50%, -50%) scale(1.18)",
+                  border: 0,
+                }}
+              />
+            </div>
+          )}
+
+          {/* Scrims - only show when trailer is not playing */}
           <div
-            className="ww-hero-fade absolute inset-0 pointer-events-none"
+            className="pointer-events-none absolute inset-0 hidden sm:block"
             style={{
-              zIndex: 1,
-              overflow: "hidden",
-              opacity: trailerVisible ? 1 : 0,
+              zIndex: 2,
+              opacity: trailerVisible && trailerKey && !isMobileView ? 0 : 1,
               transition: "opacity 1000ms ease",
+              background: "linear-gradient(to right, rgba(13,13,13,0.85) 0%, transparent 62%)",
             }}
-          >
-            <iframe
-              key={`${safeIndex}-${altIdx}-${trailerKey}`}
-              ref={iframeRef}
-              src={ytSrc}
-              referrerPolicy="strict-origin-when-cross-origin"
-              allow="autoplay; encrypted-media"
-              title="Trailer"
-              className="absolute top-1/2 left-1/2 pointer-events-none"
-              style={{
-                width: "100vw",
-                height: "56.25vw",
-                minHeight: "100vh",
-                minWidth: "177.78vh",
-                transform: "translate(-50%, -50%) scale(1.18)",
-                border: 0,
-              }}
-            />
-          </div>
-        )}
+            aria-hidden="true"
+          />
+          <div
+            className="absolute inset-x-0 bottom-0 hidden h-[65%] pointer-events-none sm:block"
+            style={{
+              zIndex: 2,
+              opacity: trailerVisible && trailerKey && !isMobileView ? 0 : 1,
+              transition: "opacity 1000ms ease",
+              background:
+                "linear-gradient(to top, rgba(13,13,13,0.72) 0%, rgba(13,13,13,0.26) 50%, transparent 100%)",
+            }}
+          />
 
-        {/* Scrims - only show when trailer is not playing */}
-        <div
-          className="pointer-events-none absolute inset-0 hidden sm:block"
-          style={{
-            zIndex: 2,
-            opacity: trailerVisible && trailerKey && !isMobileView ? 0 : 1,
-            transition: "opacity 1000ms ease",
-            background: "linear-gradient(to right, rgba(13,13,13,0.85) 0%, transparent 62%)",
-          }}
-          aria-hidden="true"
-        />
-        <div
-          className="absolute inset-x-0 bottom-0 hidden h-[65%] pointer-events-none sm:block"
-          style={{
-            zIndex: 2,
-            opacity: trailerVisible && trailerKey && !isMobileView ? 0 : 1,
-            transition: "opacity 1000ms ease",
-            background:
-              "linear-gradient(to top, rgba(13,13,13,0.72) 0%, rgba(13,13,13,0.26) 50%, transparent 100%)",
-          }}
-        />
-
-        {/* Mobile bottom blend: tall, eased fade into the flat theme colour so
+          {/* Mobile bottom blend: tall, eased fade into the flat theme colour so
             there is no visible seam where the card meets the page. */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-[calc(150vw-64px)] h-16 sm:hidden"
-          style={{
-            zIndex: 3,
-            background: `linear-gradient(to bottom,
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-24 sm:hidden"
+            style={{
+              zIndex: 3,
+              background: `linear-gradient(to bottom,
               transparent 0%,
               color-mix(in srgb, var(--theme) 4%, transparent) 12%,
               color-mix(in srgb, var(--theme) 12%, transparent) 24%,
@@ -852,12 +855,13 @@ export function Hero({ items }: { items: MediaItem[] }) {
               color-mix(in srgb, var(--theme) 82%, transparent) 74%,
               color-mix(in srgb, var(--theme) 94%, transparent) 88%,
               var(--theme) 100%)`,
-          }}
-        />
+            }}
+          />
+        </div>
 
         {/* ── Content, bottom-left ── */}
         <div
-          className="relative flex flex-col items-center justify-end px-[18px] pb-3 pt-4 text-center sm:absolute sm:inset-x-auto sm:bottom-10 sm:left-10 sm:items-start sm:p-0 sm:text-left"
+          className="relative flex shrink-0 flex-col items-center justify-end px-[18px] pb-[calc(var(--safe-bottom,0px)+86px)] pt-3 text-center sm:absolute sm:inset-x-auto sm:bottom-10 sm:left-10 sm:items-start sm:p-0 sm:text-left"
           style={{ zIndex: 4, maxWidth: 560 }}
         >
           {/* Mobile posters include their own title artwork. */}
