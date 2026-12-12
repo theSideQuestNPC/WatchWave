@@ -109,7 +109,7 @@ test("resolves anime share titles through TMDB rather than an AniList id", async
     expect(html).toContain('<meta property="og:type" content="video.tv_show">');
     expect(html).toContain("Example Anime — WatchWave");
     expect(html).toContain(
-      "https://watchwave.pro/api/public/title-card/anime/456?v=3&amp;title=Example+Anime&amp;year=2024",
+      "https://watchwave.pro/api/public/title-card/anime/456?v=4&amp;title=Example+Anime&amp;year=2024",
     );
   } finally {
     globalThis.fetch = originalFetch;
@@ -167,7 +167,7 @@ test("metadata-less title preview fetches get the title's tags instead of the ho
     const html = await out.text();
     expect(html).toContain('<meta property="og:title" content="Fight Club — WatchWave">');
     expect(html).toContain(
-      '<meta property="og:image" content="https://watchwave.pro/api/public/title-card/movie/550?v=3">',
+      '<meta property="og:image" content="https://watchwave.pro/api/public/title-card/movie/550?v=4">',
     );
     expect(html).not.toContain("home.png");
     expect(html).toContain("<body>app</body>");
@@ -277,7 +277,7 @@ test("a failed movie metadata lookup still advertises a title-specific image", a
       }),
     );
     const html = await response?.text();
-    expect(html).toContain("https://watchwave.pro/api/public/title-card/movie/508965?v=3");
+    expect(html).toContain("https://watchwave.pro/api/public/title-card/movie/508965?v=4");
     expect(html).not.toContain("/images/watchwave-share.jpg");
   } finally {
     globalThis.fetch = originalFetch;

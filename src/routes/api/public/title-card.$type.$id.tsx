@@ -150,7 +150,7 @@ function titleCard(preview: Preview, watchwaveLogo: string) {
           style={{
             display: "flex",
             fontSize: 24,
-            color: "rgba(255,255,255,0.88)",
+            color: "#010203",
             fontWeight: 600,
             letterSpacing: "0.2px",
           }}
@@ -192,6 +192,7 @@ export const Route = createFileRoute("/api/public/title-card/$type/$id")({
           const response = new ImageResponse(card, {
             width: 1200,
             height: 630,
+            adaptiveDetails: true,
             fonts: [
               {
                 name: "Inter",

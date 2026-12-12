@@ -307,7 +307,7 @@ export async function fetchTmdbAnimePreview(title: string, year?: string): Promi
 
 function titleCardImage(source: URL, type: "movie" | "tv" | "anime", id: number): string {
   const image = new URL(`${SITE_ORIGIN}/api/public/title-card/${type}/${id}`);
-  image.searchParams.set("v", "3");
+  image.searchParams.set("v", "4");
   if (type === "anime") {
     const title = source.searchParams.get("title")?.trim().slice(0, 160);
     const year = source.searchParams.get("year")?.trim();

@@ -1,3 +1,4 @@
+import { shareCardTextColor } from "../shareCardContrast";
 const asset_origin = process.env.NODE_ENV === "development" ? "http://localhost:8080" : "https://watchwave.pro";
 const yoga_wasm = `${asset_origin}/wasm/yoga.wasm`;
 const resvg_wasm = `${asset_origin}/wasm/resvg.wasm`;
@@ -23593,7 +23594,19 @@ async function render(satori, resvg, sharp, opts, defaultFonts, element) {
       }
     });
     const pngData = resvgJS.render();
-    pngBuffer = pngData.asPng();
+    if (options.adaptiveDetails) {
+      const color = shareCardTextColor(pngData.pixels, options.width);
+      const adaptiveSvg = svg.replaceAll("#010203", color);
+      const adaptiveRenderer = new resvg.Resvg(adaptiveSvg, {
+        fitTo: { mode: "width", value: options.width }
+      });
+      const adaptiveImage = adaptiveRenderer.render();
+      pngBuffer = adaptiveImage.asPng();
+      adaptiveImage.free();
+      adaptiveRenderer.free();
+    } else {
+      pngBuffer = pngData.asPng();
+    }
     pngData.free();
     resvgJS.free();
   }
