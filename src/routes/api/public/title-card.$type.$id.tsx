@@ -1,17 +1,20 @@
 import { ImageResponse } from "@/lib/og/index.edge.js";
 import { createFileRoute } from "@tanstack/react-router";
 import { DEFAULT_SHARE_IMAGE } from "@/lib/seo";
+import wordmark from "@/assets/watchwave-share-wordmark.png.asset.json";
 import { fetchTmdbAnimePreview, fetchTmdbPreview, type Preview } from "@/lib/socialPreview.server";
 
-const WATCHWAVE_LOGO = "https://watchwave.pro/assets/wlogonobg.png";
+const ASSET_ORIGIN = import.meta.env.DEV ? "http://localhost:8080" : "https://watchwave.pro";
+const WATCHWAVE_LOGO = new URL(wordmark.url, ASSET_ORIGIN).href;
 
 async function inlineImage(url: string | undefined): Promise<string | null> {
   if (!url) return null;
   try {
     const parsed = new URL(url);
     const allowed =
-      parsed.protocol === "https:" &&
-      (parsed.hostname === "image.tmdb.org" || parsed.hostname === "watchwave.pro");
+      (parsed.protocol === "https:" &&
+        (parsed.hostname === "image.tmdb.org" || parsed.hostname === "watchwave.pro")) ||
+      (import.meta.env.DEV && parsed.origin === ASSET_ORIGIN);
     if (!allowed) return null;
     const response = await fetch(parsed, { signal: AbortSignal.timeout(5000) });
     if (!response.ok) return null;
@@ -63,7 +66,7 @@ function titleCard(preview: Preview, watchwaveLogo: string) {
         overflow: "hidden",
         background: "#08080b",
         color: "white",
-        fontFamily: "sans-serif",
+        fontFamily: "Inter",
       }}
     >
       <img
@@ -78,7 +81,7 @@ function titleCard(preview: Preview, watchwaveLogo: string) {
           inset: 0,
           display: "flex",
           background:
-            "linear-gradient(90deg, rgba(4,4,8,0.97) 0%, rgba(4,4,8,0.82) 48%, rgba(4,4,8,0.24) 100%)",
+            "linear-gradient(90deg, rgba(4,4,8,0.65) 0%, rgba(4,4,8,0.25) 48%, rgba(4,4,8,0.02) 100%)",
         }}
       />
       <div
@@ -91,8 +94,8 @@ function titleCard(preview: Preview, watchwaveLogo: string) {
       />
       <img
         src={watchwaveLogo}
-        width={220}
-        height={112}
+        width={300}
+        height={67}
         style={{
           position: "absolute",
           top: 38,
@@ -101,18 +104,6 @@ function titleCard(preview: Preview, watchwaveLogo: string) {
           objectPosition: "left top",
         }}
       />
-      <div
-        style={{
-          position: "absolute",
-          top: 54,
-          right: 58,
-          display: "flex",
-          fontSize: 22,
-          color: "rgba(255,255,255,0.78)",
-        }}
-      >
-        watchwave.pro
-      </div>
       <div
         style={{
           position: "absolute",
@@ -139,7 +130,7 @@ function titleCard(preview: Preview, watchwaveLogo: string) {
               marginBottom: 28,
               fontSize: name.length > 42 ? 52 : 68,
               lineHeight: 1.06,
-              fontWeight: 700,
+              fontWeight: 600,
               letterSpacing: "-1.5px",
             }}
           >
@@ -149,11 +140,8 @@ function titleCard(preview: Preview, watchwaveLogo: string) {
         <div
           style={{
             display: "flex",
-            padding: "13px 20px",
-            borderRadius: 12,
-            background: "rgba(8,8,12,0.76)",
-            border: "1px solid rgba(255,255,255,0.24)",
-            fontSize: 25,
+            fontSize: 24,
+            color: "rgba(255,255,255,0.88)",
             fontWeight: 600,
             letterSpacing: "0.2px",
           }}
@@ -176,17 +164,26 @@ export const Route = createFileRoute("/api/public/title-card/$type/$id")({
         try {
           const preview = await loadPreview(params.type, id, new URL(request.url).searchParams);
           if (!preview) return Response.redirect(DEFAULT_SHARE_IMAGE, 302);
-          const [backdrop, watchwaveLogo, titleLogo] = await Promise.all([
+          const [backdrop, watchwaveLogo, titleLogo, fontResponse] = await Promise.all([
             inlineImage(preview.image),
             inlineImage(WATCHWAVE_LOGO),
             inlineImage(preview.titleLogo),
+            fetch(`${ASSET_ORIGIN}/fonts/inter-social.ttf`, {
+              signal: AbortSignal.timeout(5000),
+            }),
           ]);
-          if (!backdrop || !watchwaveLogo) return Response.redirect(DEFAULT_SHARE_IMAGE, 302);
+          if (!backdrop || !watchwaveLogo || !fontResponse.ok) {
+            return Response.redirect(DEFAULT_SHARE_IMAGE, 302);
+          }
           const card = titleCard(
             { ...preview, image: backdrop, titleLogo: titleLogo ?? "" },
             watchwaveLogo,
           );
-          const response = new ImageResponse(card, { width: 1200, height: 630 });
+          const response = new ImageResponse(card, {
+            width: 1200,
+            height: 630,
+            fonts: [{ name: "Inter", data: await fontResponse.arrayBuffer(), weight: 600, style: "normal" }],
+          });
           const body = await response.arrayBuffer();
           return new Response(body, {
             headers: {

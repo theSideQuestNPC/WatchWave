@@ -27,3 +27,4 @@
 
 - Sports uses /sports; /live permanently redirects without importing the TV guide. Home and Categories must not mount TV channel shelves while Live TV is disabled.
 - Dynamic title share cards use the vendored Worker-safe renderer in src/lib/og with public/wasm binaries loaded by URL and embedded remote artwork; generate them only for public share-image requests and keep normal navigation free of metadata lookups.
+- Title share cards load a static Inter instance from public/fonts and a tightly cropped CDN wordmark; keep details unboxed so the typography matches the app and artwork stays visible.
