@@ -58,6 +58,7 @@ import { Route as TitleTypeIdRouteImport } from './routes/title.$type.$id'
 import { Route as ApiPublicTmdbSplatRouteImport } from './routes/api/public/tmdb.$'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
+import { Route as ApiPublicTitleCardTypeIdRouteImport } from './routes/api/public/title-card.$type.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -305,6 +306,12 @@ const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
   path: '/lovable/email/auth/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicTitleCardTypeIdRoute =
+  ApiPublicTitleCardTypeIdRouteImport.update({
+    id: '/api/public/title-card/$type/$id',
+    path: '/api/public/title-card/$type/$id',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -356,6 +363,7 @@ export interface FileRoutesByFullPath {
   '/api/public/tmdb/$': typeof ApiPublicTmdbSplatRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
+  '/api/public/title-card/$type/$id': typeof ApiPublicTitleCardTypeIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -407,6 +415,7 @@ export interface FileRoutesByTo {
   '/api/public/tmdb/$': typeof ApiPublicTmdbSplatRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
+  '/api/public/title-card/$type/$id': typeof ApiPublicTitleCardTypeIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -459,6 +468,7 @@ export interface FileRoutesById {
   '/api/public/tmdb/$': typeof ApiPublicTmdbSplatRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
+  '/api/public/title-card/$type/$id': typeof ApiPublicTitleCardTypeIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -512,6 +522,7 @@ export interface FileRouteTypes {
     | '/api/public/tmdb/$'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
+    | '/api/public/title-card/$type/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -563,6 +574,7 @@ export interface FileRouteTypes {
     | '/api/public/tmdb/$'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
+    | '/api/public/title-card/$type/$id'
   id:
     | '__root__'
     | '/'
@@ -614,6 +626,7 @@ export interface FileRouteTypes {
     | '/api/public/tmdb/$'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
+    | '/api/public/title-card/$type/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -666,6 +679,7 @@ export interface RootRouteChildren {
   ApiPublicTmdbSplatRoute: typeof ApiPublicTmdbSplatRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
+  ApiPublicTitleCardTypeIdRoute: typeof ApiPublicTitleCardTypeIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1013,6 +1027,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LovableEmailAuthWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/title-card/$type/$id': {
+      id: '/api/public/title-card/$type/$id'
+      path: '/api/public/title-card/$type/$id'
+      fullPath: '/api/public/title-card/$type/$id'
+      preLoaderRoute: typeof ApiPublicTitleCardTypeIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1066,6 +1087,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicTmdbSplatRoute: ApiPublicTmdbSplatRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
+  ApiPublicTitleCardTypeIdRoute: ApiPublicTitleCardTypeIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

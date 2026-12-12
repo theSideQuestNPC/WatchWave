@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { getSocialPreviewResponse } from "../socialPreview.server";
+import { fetchTmdbPreview, getSocialPreviewResponse } from "../socialPreview.server";
 
 test("returns social metadata for crawlers but not regular visitors", async () => {
   const crawlerRequest = new Request("https://watchwave.pro/movies", {
@@ -21,19 +21,26 @@ test("returns social metadata for crawlers but not regular visitors", async () =
   ).toBeNull();
 });
 
-test("uses escaped title metadata and official artwork for movie share links", async () => {
+test("uses escaped details, logos and a generated card for movie share links", async () => {
   const originalFetch = globalThis.fetch;
   const originalApiKey = process.env.TMDB_API_KEY;
   process.env.TMDB_API_KEY = "server-only-test-key";
-  globalThis.fetch = async () =>
-    new Response(
+  let requestedUrl = "";
+  globalThis.fetch = async (input) => {
+    requestedUrl = String(input);
+    return new Response(
       JSON.stringify({
         title: 'A & "Great" Movie',
         overview: "A <great> story & more.",
         backdrop_path: "/safe-art.jpg",
+        release_date: "2024-03-01",
+        vote_average: 8.74,
+        genres: [{ name: "Drama" }, { name: "Thriller" }, { name: "Mystery" }, { name: "Crime" }],
+        images: { logos: [{ iso_639_1: "en", file_path: "/movie-logo.png" }] },
       }),
       { headers: { "content-type": "application/json" } },
     );
+  };
 
   try {
     const response = await getSocialPreviewResponse(
@@ -42,10 +49,15 @@ test("uses escaped title metadata and official artwork for movie share links", a
       }),
     );
     const html = await response?.text();
+    const preview = await fetchTmdbPreview("movie", 123);
 
     expect(html).toContain("A &amp; &quot;Great&quot; Movie — WatchWave");
+    expect(html).toContain("Movie · 2024 · ★ 8.7 · Drama · Thriller · Mystery");
     expect(html).toContain("A &lt;great&gt; story &amp; more.");
-    expect(html).toContain("https://image.tmdb.org/t/p/w1280/safe-art.jpg");
+    expect(html).toContain("https://watchwave.pro/api/public/title-card/movie/123");
+    expect(html).not.toContain("Crime");
+    expect(preview?.titleLogo).toBe("https://image.tmdb.org/t/p/w500/movie-logo.png");
+    expect(new URL(requestedUrl).searchParams.get("append_to_response")).toBe("images");
     expect(html).not.toContain("server-only-test-key");
   } finally {
     globalThis.fetch = originalFetch;
@@ -92,7 +104,9 @@ test("resolves anime share titles through TMDB rather than an AniList id", async
     expect(searchUrl.searchParams.get("year")).toBe("2024");
     expect(html).toContain('<meta property="og:type" content="video.tv_show">');
     expect(html).toContain("Example Anime — WatchWave");
-    expect(html).toContain("https://image.tmdb.org/t/p/w1280/anime-art.jpg");
+    expect(html).toContain(
+      "https://watchwave.pro/api/public/title-card/anime/456?title=Example+Anime&amp;year=2024",
+    );
   } finally {
     globalThis.fetch = originalFetch;
     if (originalApiKey === undefined) delete process.env.TMDB_API_KEY;
@@ -128,9 +142,12 @@ test("metadata-less title preview fetches get the title's tags instead of the ho
   const originalApiKey = process.env.TMDB_API_KEY;
   process.env.TMDB_API_KEY = "server-only-test-key";
   globalThis.fetch = async () =>
-    new Response(JSON.stringify({ title: "Fight Club", overview: "Soap.", poster_path: "/p.jpg" }), {
-      headers: { "content-type": "application/json" },
-    });
+    new Response(
+      JSON.stringify({ title: "Fight Club", overview: "Soap.", poster_path: "/p.jpg" }),
+      {
+        headers: { "content-type": "application/json" },
+      },
+    );
   try {
     const { withTitlePreviewTags } = await import("../socialPreview.server");
     const page = new Response(
@@ -138,12 +155,16 @@ test("metadata-less title preview fetches get the title's tags instead of the ho
       { headers: { "content-type": "text/html; charset=utf-8" } },
     );
     const out = await withTitlePreviewTags(
-      new Request("https://watchwave.pro/title/movie/550", { headers: { "user-agent": "Mozilla/5.0" } }),
+      new Request("https://watchwave.pro/title/movie/550", {
+        headers: { "user-agent": "Mozilla/5.0" },
+      }),
       page,
     );
     const html = await out.text();
     expect(html).toContain('<meta property="og:title" content="Fight Club — WatchWave">');
-    expect(html).toContain('<meta property="og:image" content="https://image.tmdb.org/t/p/w1280/p.jpg">');
+    expect(html).toContain(
+      '<meta property="og:image" content="https://watchwave.pro/api/public/title-card/movie/550">',
+    );
     expect(html).not.toContain("home.png");
     expect(html).toContain("<body>app</body>");
   } finally {

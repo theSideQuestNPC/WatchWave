@@ -17,7 +17,7 @@ export function publicPageHead({
   title,
   description,
   image = DEFAULT_SHARE_IMAGE,
-  imageAlt = "WatchWave — movies, TV shows, anime and sports",
+  imageAlt = "WatchWave — movies, shows, anime, live TV and sports in one place with no ads",
   type = "website",
 }: PublicPageMetadata) {
   const url = `${SITE_URL}${path}`;

@@ -29,3 +29,8 @@
 - [x] Replace broken preview images with branded, correctly sized WatchWave and Sports cards.
 - [x] Add consistent public-page search/social tags, self-referencing canonicals and complete sitemap discovery.
 - [x] Verify rendered metadata, image sizes, targeted tests and build; Home, Movies and Sports browser checks pass with no page errors.
+
+# Favicon and richer link previews
+- [x] Add a standard WatchWave favicon and the requested generic share-card wording.
+- [x] Add title-specific cards with artwork, title logo, type, year, rating and up to three genres.
+- [x] Verify generated images, crawler metadata, tests and build without changing normal navigation; Fight Club renders as a 1200×630 PNG and ten tests pass.

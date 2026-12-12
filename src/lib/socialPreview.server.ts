@@ -8,17 +8,22 @@ const LIVE_IMAGE = `${SITE_ORIGIN}/images/watchwave-sports-share.jpg`;
 const SOCIAL_CRAWLER =
   /telegrambot|discordbot|whatsapp|twitterbot|facebookexternalhit|facebot|meta-externalagent|slackbot|linkedinbot|pinterest|vkshare|skypeuripreview|microsoftpreview|redditbot|embedly|iframely|mastodon|bluesky|cardyb|tumblr|outbrain|bitlybot/i;
 
-type Preview = {
+export type Preview = {
   title: string;
   description: string;
   image: string;
   mediaType?: "movie" | "tv" | "anime";
+  name?: string;
+  year?: string;
+  rating?: number;
+  genres?: string[];
+  titleLogo?: string;
 };
 
 const PAGE_PREVIEWS: Record<string, Omit<Preview, "image">> = {
   "/": {
-    title: "WatchWave — Home",
-    description: "Discover movies, TV shows, anime, and live sports with WatchWave.",
+    title: "WatchWave — Movies, Shows, Anime, Live TV & Sports",
+    description: "Movies, shows, anime, live TV and sports in one place with no ads.",
   },
   "/movies": {
     title: "Movies — WatchWave",
@@ -114,19 +119,32 @@ function isSocialCrawler(request: Request): boolean {
   return SOCIAL_CRAWLER.test(request.headers.get("user-agent") ?? "");
 }
 
-function tmdbImage(path: unknown): string | null {
+function tmdbImage(path: unknown, size: "w500" | "w1280" = "w1280"): string | null {
   return typeof path === "string" && /^\/[a-zA-Z0-9/_-]+\.(?:jpg|jpeg|png|webp)$/.test(path)
-    ? `https://image.tmdb.org/t/p/w1280${path}`
+    ? `https://image.tmdb.org/t/p/${size}${path}`
     : null;
 }
 
-async function fetchTmdbPreview(type: "movie" | "tv", id: number): Promise<Preview | null> {
+function titleLogo(record: Record<string, unknown>): string | null {
+  if (!record.images || typeof record.images !== "object") return null;
+  const logos = (record.images as Record<string, unknown>).logos;
+  if (!Array.isArray(logos)) return null;
+  const entries = logos.filter((entry): entry is Record<string, unknown> =>
+    Boolean(entry && typeof entry === "object"),
+  );
+  const english = entries.find((entry) => entry.iso_639_1 === "en");
+  return tmdbImage((english ?? entries[0])?.file_path, "w500");
+}
+
+export async function fetchTmdbPreview(type: "movie" | "tv", id: number): Promise<Preview | null> {
   const apiKey = typeof process !== "undefined" ? process.env.TMDB_API_KEY?.trim() : undefined;
   if (!apiKey) return null;
 
   const url = new URL(`https://api.themoviedb.org/3/${type}/${id}`);
   url.searchParams.set("api_key", apiKey);
   url.searchParams.set("language", "en-US");
+  url.searchParams.set("append_to_response", "images");
+  url.searchParams.set("include_image_language", "en,null");
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 5000);
@@ -139,23 +157,52 @@ async function fetchTmdbPreview(type: "movie" | "tv", id: number): Promise<Previ
     const data: unknown = await response.json();
     if (!data || typeof data !== "object") return null;
     const record = data as Record<string, unknown>;
-    const title = record.title ?? record.name;
-    if (typeof title !== "string" || !title.trim()) return null;
+    const rawTitle = record.title ?? record.name;
+    if (typeof rawTitle !== "string" || !rawTitle.trim()) return null;
+    const name = rawTitle.trim();
+    const date = record.release_date ?? record.first_air_date;
+    const year = typeof date === "string" && /^\d{4}/.test(date) ? date.slice(0, 4) : undefined;
+    const rating =
+      typeof record.vote_average === "number" && record.vote_average > 0
+        ? Math.round(record.vote_average * 10) / 10
+        : undefined;
+    const genres = Array.isArray(record.genres)
+      ? record.genres
+          .map((genre) => {
+            const name =
+              genre && typeof genre === "object"
+                ? (genre as Record<string, unknown>).name
+                : undefined;
+            return typeof name === "string" ? name : "";
+          })
+          .filter(Boolean)
+          .slice(0, 3)
+      : [];
+    const details = [
+      type === "movie" ? "Movie" : "TV Show",
+      year,
+      rating ? `★ ${rating.toFixed(1)}` : undefined,
+      ...genres,
+    ].filter(Boolean);
+    const overview = typeof record.overview === "string" ? record.overview.trim() : "";
+    const logo = titleLogo(record);
     return {
-      title: `${title.trim()} — WatchWave`,
+      name,
+      title: `${name} — WatchWave`,
       mediaType: type,
-      description:
-        typeof record.overview === "string" && record.overview.trim()
-          ? record.overview.trim()
-          : `Discover ${title.trim()} on WatchWave.`,
+      description: `${details.join(" · ")}${overview ? ` — ${overview}` : ` — Discover ${name} on WatchWave.`}`,
       image: tmdbImage(record.backdrop_path) ?? tmdbImage(record.poster_path) ?? DEFAULT_IMAGE,
+      genres,
+      ...(year ? { year } : {}),
+      ...(rating ? { rating } : {}),
+      ...(logo ? { titleLogo: logo } : {}),
     };
   } finally {
     clearTimeout(timeout);
   }
 }
 
-async function fetchTmdbAnimePreview(title: string, year?: string): Promise<Preview | null> {
+export async function fetchTmdbAnimePreview(title: string, year?: string): Promise<Preview | null> {
   const query = title.trim().slice(0, 160);
   if (!query) return null;
 
@@ -204,18 +251,48 @@ async function fetchTmdbAnimePreview(title: string, year?: string): Promise<Prev
     const resultTitle = record.title ?? record.name;
     if (typeof resultTitle !== "string" || !resultTitle.trim()) return null;
     const type = record.media_type as "movie" | "tv";
+    const id = Number(record.id);
+    if (Number.isSafeInteger(id) && id > 0) {
+      const detailed = await fetchTmdbPreview(type, id);
+      if (detailed) return detailed;
+    }
+    const name = resultTitle.trim();
+    const date = record.release_date ?? record.first_air_date;
+    const resultYear =
+      typeof date === "string" && /^\d{4}/.test(date) ? date.slice(0, 4) : undefined;
+    const rating =
+      typeof record.vote_average === "number" && record.vote_average > 0
+        ? Math.round(record.vote_average * 10) / 10
+        : undefined;
+    const details = [
+      type === "movie" ? "Movie" : "TV Show",
+      resultYear,
+      rating ? `★ ${rating.toFixed(1)}` : undefined,
+    ].filter(Boolean);
+    const overview = typeof record.overview === "string" ? record.overview.trim() : "";
     return {
-      title: `${resultTitle.trim()} — WatchWave`,
+      name,
+      title: `${name} — WatchWave`,
       mediaType: type,
-      description:
-        typeof record.overview === "string" && record.overview.trim()
-          ? record.overview.trim()
-          : `Discover ${resultTitle.trim()} on WatchWave.`,
+      description: `${details.join(" · ")}${overview ? ` — ${overview}` : ` — Discover ${name} on WatchWave.`}`,
       image: tmdbImage(record.backdrop_path) ?? tmdbImage(record.poster_path) ?? DEFAULT_IMAGE,
+      ...(resultYear ? { year: resultYear } : {}),
+      ...(rating ? { rating } : {}),
     };
   } finally {
     clearTimeout(timeout);
   }
+}
+
+function titleCardImage(source: URL, type: "movie" | "tv" | "anime", id: number): string {
+  const image = new URL(`${SITE_ORIGIN}/api/public/title-card/${type}/${id}`);
+  if (type === "anime") {
+    const title = source.searchParams.get("title")?.trim().slice(0, 160);
+    const year = source.searchParams.get("year")?.trim();
+    if (title) image.searchParams.set("title", title);
+    if (year && /^\d{4}$/.test(year)) image.searchParams.set("year", year);
+  }
+  return image.toString();
 }
 
 async function previewForUrl(url: URL): Promise<Preview | null> {
@@ -230,25 +307,25 @@ async function previewForUrl(url: URL): Promise<Preview | null> {
         const title = url.searchParams.get("title")?.trim().slice(0, 160);
         const year = url.searchParams.get("year")?.trim();
         const preview = title ? await fetchTmdbAnimePreview(title, year) : null;
-        return (
-          preview ?? {
-            title: title ? `${title} — WatchWave` : "Anime on WatchWave",
-            description: "Discover anime on WatchWave.",
-            image: DEFAULT_IMAGE,
-            mediaType: "anime",
-          }
-        );
+        return preview
+          ? { ...preview, image: titleCardImage(url, type, id) }
+          : {
+              title: title ? `${title} — WatchWave` : "Anime on WatchWave",
+              description: "Discover anime on WatchWave.",
+              image: DEFAULT_IMAGE,
+              mediaType: "anime",
+            };
       }
       if (type === "movie" || type === "tv") {
         const preview = await fetchTmdbPreview(type, id);
-        return (
-          preview ?? {
-            title: `${type === "movie" ? "Movie" : "TV show"} on WatchWave`,
-            description: "Discover movies and TV shows on WatchWave.",
-            image: DEFAULT_IMAGE,
-            mediaType: type,
-          }
-        );
+        return preview
+          ? { ...preview, image: titleCardImage(url, type, id) }
+          : {
+              title: `${type === "movie" ? "Movie" : "TV show"} on WatchWave`,
+              description: "Discover movies and TV shows on WatchWave.",
+              image: DEFAULT_IMAGE,
+              mediaType: type,
+            };
       }
       return null;
     } catch (error) {
@@ -289,7 +366,9 @@ function previewTags(url: URL, preview: Preview): string {
   const image = escapeHtml(preview.image);
   const canonical = escapeHtml(`${SITE_ORIGIN}${url.pathname}`);
   const brandedImageSize =
-    preview.image === DEFAULT_IMAGE || preview.image === LIVE_IMAGE
+    preview.image === DEFAULT_IMAGE ||
+    preview.image === LIVE_IMAGE ||
+    preview.image.startsWith(`${SITE_ORIGIN}/api/public/title-card/`)
       ? '\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">'
       : "";
   const openGraphType =

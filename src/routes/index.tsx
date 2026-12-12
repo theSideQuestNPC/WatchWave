@@ -58,9 +58,8 @@ export const Route = createFileRoute("/")({
   head: () =>
     publicPageHead({
       path: "/",
-      title: "WatchWave — Movies, TV Shows, Anime & Sports",
-      description:
-        "Discover movies, TV shows, anime and live sports with personalized recommendations, profiles and watchlists on WatchWave.",
+      title: "WatchWave — Movies, Shows, Anime, Live TV & Sports",
+      description: "Movies, shows, anime, live TV and sports in one place with no ads.",
     }),
 });
 
