@@ -750,7 +750,7 @@ export function Hero({ items }: { items: MediaItem[] }) {
       >
         {/* Artwork area: fills the space above the details on mobile and the
             whole card on desktop. */}
-        <div className="absolute inset-x-0 top-0 bottom-[calc(var(--safe-bottom,0px)+80px)] sm:inset-0">
+        <div className="absolute inset-0">
           {/* Backdrop crossfade */}
           {slots.map((src, i) =>
             src ? (
