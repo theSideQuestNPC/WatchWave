@@ -5,7 +5,8 @@ import { X, Monitor, Smartphone, Tv } from "lucide-react";
 
 // The Android download points to the current v2.2.3 release asset.
 export const APP_LINKS = {
-  desktop: "https://github.com/theSideQuestNPC/WatchWave/releases/download/v2.2.1/WatchWave-Setup-latest-v2.2.1.exe",
+  desktop:
+    "https://github.com/theSideQuestNPC/WatchWave/releases/download/v2.2.1/WatchWave-Setup-latest-v2.2.1.exe",
   android: "https://github.com/theSideQuestNPC/WatchWave/releases/download/v2.2.3/WatchWave.apk",
 };
 
@@ -99,7 +100,7 @@ export function AppDownloadModal({ open, onClose }: { open: boolean; onClose: ()
         </div>
 
         <p className="text-[11px] text-white/40 mt-4">
-          Links open Google Drive in a new tab. Disable your popup blocker if nothing opens.
+          Downloads are hosted on GitHub Releases.
         </p>
       </div>
     </div>
