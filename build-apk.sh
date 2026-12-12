@@ -10,6 +10,7 @@ PLATFORM="${ANDROID_JAR:-$SDK/platforms/android-36/android.jar}"
 [ -f "$PLATFORM" ] || PLATFORM="$SDK/platforms/android-34/android.jar"
 OUT=build/out
 KEYSTORE=build/keys/watchwave-debug.keystore
+FIND="${FIND:-/usr/bin/find}"
 
 [ -x "$BT/aapt2.exe" ] || { echo "aapt2 not found in $BT" >&2; exit 1; }
 [ -f "$PLATFORM" ] || { echo "android.jar not found at $PLATFORM" >&2; exit 1; }
@@ -45,13 +46,13 @@ echo "==> aapt2 link"
   "$OUT/res/resources.zip"
 
 echo "==> javac"
-find app/src/main/java -name '*.java' > "$OUT/sources.txt"
+"$FIND" app/src/main/java -name '*.java' > "$OUT/sources.txt"
 javac -nowarn -source 8 -target 8 \
   -bootclasspath "$PLATFORM;$BT/core-lambda-stubs.jar" \
   -d "$OUT/classes" @"$OUT/sources.txt"
 
 echo "==> d8"
-find "$OUT/classes" -name '*.class' > "$OUT/classes.txt"
+"$FIND" "$OUT/classes" -name '*.class' > "$OUT/classes.txt"
 "$BT/d8.bat" --lib "$PLATFORM" --min-api 23 --output "$OUT/dex" @"$OUT/classes.txt"
 
 echo "==> package classes.dex"
