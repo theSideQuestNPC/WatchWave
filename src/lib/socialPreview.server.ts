@@ -20,6 +20,27 @@ export type Preview = {
   titleLogo?: string;
 };
 
+// Failed title rendering may show that title's artwork, never the website card.
+export function titleArtworkFallback(preview: Preview | null): Response {
+  if (preview?.image) {
+    try {
+      const image = new URL(preview.image);
+      if (image.protocol === "https:" && image.hostname === "image.tmdb.org") {
+        return new Response(null, {
+          status: 302,
+          headers: { location: image.href, "cache-control": "no-store" },
+        });
+      }
+    } catch {
+      // An unavailable title must not be replaced by unrelated website artwork.
+    }
+  }
+  return new Response("Title artwork temporarily unavailable", {
+    status: 503,
+    headers: { "cache-control": "no-store", "retry-after": "30" },
+  });
+}
+
 const PAGE_PREVIEWS: Record<string, Omit<Preview, "image">> = {
   "/": {
     title: "WatchWave — Movies, Shows, Anime, Live TV & Sports",
@@ -191,7 +212,7 @@ export async function fetchTmdbPreview(type: "movie" | "tv", id: number): Promis
       title: `${name} — WatchWave`,
       mediaType: type,
       description: `${details.join(" · ")}${overview ? ` — ${overview}` : ` — Discover ${name} on WatchWave.`}`,
-      image: tmdbImage(record.backdrop_path) ?? tmdbImage(record.poster_path) ?? DEFAULT_IMAGE,
+      image: tmdbImage(record.backdrop_path) ?? tmdbImage(record.poster_path) ?? "",
       genres,
       ...(year ? { year } : {}),
       ...(rating ? { rating } : {}),
@@ -275,7 +296,7 @@ export async function fetchTmdbAnimePreview(title: string, year?: string): Promi
       title: `${name} — WatchWave`,
       mediaType: type,
       description: `${details.join(" · ")}${overview ? ` — ${overview}` : ` — Discover ${name} on WatchWave.`}`,
-      image: tmdbImage(record.backdrop_path) ?? tmdbImage(record.poster_path) ?? DEFAULT_IMAGE,
+      image: tmdbImage(record.backdrop_path) ?? tmdbImage(record.poster_path) ?? "",
       ...(resultYear ? { year: resultYear } : {}),
       ...(rating ? { rating } : {}),
     };
@@ -286,7 +307,7 @@ export async function fetchTmdbAnimePreview(title: string, year?: string): Promi
 
 function titleCardImage(source: URL, type: "movie" | "tv" | "anime", id: number): string {
   const image = new URL(`${SITE_ORIGIN}/api/public/title-card/${type}/${id}`);
-  image.searchParams.set("v", "2");
+  image.searchParams.set("v", "3");
   if (type === "anime") {
     const title = source.searchParams.get("title")?.trim().slice(0, 160);
     const year = source.searchParams.get("year")?.trim();
@@ -302,6 +323,7 @@ async function previewForUrl(url: URL): Promise<Preview | null> {
   if (titleMatch) {
     const id = Number(titleMatch[2]);
     const type = titleMatch[1];
+    if (type !== "movie" && type !== "tv" && type !== "anime") return null;
     if (!Number.isSafeInteger(id) || id <= 0) return null;
     try {
       if (type === "anime") {
@@ -313,7 +335,7 @@ async function previewForUrl(url: URL): Promise<Preview | null> {
           : {
               title: title ? `${title} — WatchWave` : "Anime on WatchWave",
               description: "Discover anime on WatchWave.",
-              image: DEFAULT_IMAGE,
+              image: titleCardImage(url, type, id),
               mediaType: "anime",
             };
       }
@@ -324,7 +346,7 @@ async function previewForUrl(url: URL): Promise<Preview | null> {
           : {
               title: `${type === "movie" ? "Movie" : "TV show"} on WatchWave`,
               description: "Discover movies and TV shows on WatchWave.",
-              image: DEFAULT_IMAGE,
+              image: titleCardImage(url, type, id),
               mediaType: type,
             };
       }
@@ -334,7 +356,7 @@ async function previewForUrl(url: URL): Promise<Preview | null> {
       return {
         title: `${type === "movie" ? "Movie" : type === "tv" ? "TV show" : "Anime"} on WatchWave`,
         description: "Discover movies, TV shows, and anime on WatchWave.",
-        image: DEFAULT_IMAGE,
+        image: titleCardImage(url, type, id),
         ...(type === "movie" || type === "tv" || type === "anime" ? { mediaType: type } : {}),
       };
     }

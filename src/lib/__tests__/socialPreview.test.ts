@@ -1,5 +1,9 @@
 import { expect, test } from "bun:test";
-import { fetchTmdbPreview, getSocialPreviewResponse } from "../socialPreview.server";
+import {
+  fetchTmdbPreview,
+  getSocialPreviewResponse,
+  titleArtworkFallback,
+} from "../socialPreview.server";
 
 test("returns social metadata for crawlers but not regular visitors", async () => {
   const crawlerRequest = new Request("https://watchwave.pro/movies", {
@@ -105,7 +109,7 @@ test("resolves anime share titles through TMDB rather than an AniList id", async
     expect(html).toContain('<meta property="og:type" content="video.tv_show">');
     expect(html).toContain("Example Anime — WatchWave");
     expect(html).toContain(
-      "https://watchwave.pro/api/public/title-card/anime/456?v=2&amp;title=Example+Anime&amp;year=2024",
+      "https://watchwave.pro/api/public/title-card/anime/456?v=3&amp;title=Example+Anime&amp;year=2024",
     );
   } finally {
     globalThis.fetch = originalFetch;
@@ -163,7 +167,7 @@ test("metadata-less title preview fetches get the title's tags instead of the ho
     const html = await out.text();
     expect(html).toContain('<meta property="og:title" content="Fight Club — WatchWave">');
     expect(html).toContain(
-      '<meta property="og:image" content="https://watchwave.pro/api/public/title-card/movie/550?v=2">',
+      '<meta property="og:image" content="https://watchwave.pro/api/public/title-card/movie/550?v=3">',
     );
     expect(html).not.toContain("home.png");
     expect(html).toContain("<body>app</body>");
@@ -234,5 +238,50 @@ test("legacy Live TV and Sports share cards advertise only Sports", async () => 
     const html = await response?.text();
     expect(html).toContain('<meta property="og:title" content="Sports — WatchWave">');
     expect(html).not.toContain("Live TV");
+  }
+});
+
+test("a failed title card falls back to that title's artwork, not the website card", () => {
+  const image = "https://image.tmdb.org/t/p/w1280/klaus.jpg";
+  const response = titleArtworkFallback({ title: "Klaus", description: "Movie", image });
+  expect(response.status).toBe(302);
+  expect(response.headers.get("location")).toBe(image);
+  expect(response.headers.get("cache-control")).toBe("no-store");
+});
+
+test("unavailable title artwork never redirects to the generic website image", () => {
+  for (const preview of [
+    null,
+    {
+      title: "Klaus",
+      description: "Movie",
+      image: "https://watchwave.pro/images/watchwave-share.jpg",
+    },
+  ]) {
+    const response = titleArtworkFallback(preview);
+    expect(response.status).toBe(503);
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.headers.get("cache-control")).toBe("no-store");
+  }
+});
+
+test("a failed movie metadata lookup still advertises a title-specific image", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalApiKey = process.env.TMDB_API_KEY;
+  process.env.TMDB_API_KEY = "server-only-test-key";
+  globalThis.fetch = async () => new Response("Unavailable", { status: 503 });
+  try {
+    const response = await getSocialPreviewResponse(
+      new Request("https://watchwave.pro/title/movie/508965", {
+        headers: { "user-agent": "TelegramBot" },
+      }),
+    );
+    const html = await response?.text();
+    expect(html).toContain("https://watchwave.pro/api/public/title-card/movie/508965?v=3");
+    expect(html).not.toContain("/images/watchwave-share.jpg");
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalApiKey === undefined) delete process.env.TMDB_API_KEY;
+    else process.env.TMDB_API_KEY = originalApiKey;
   }
 });

@@ -1,11 +1,14 @@
 import { ImageResponse } from "@/lib/og/index.edge.js";
 import { createFileRoute } from "@tanstack/react-router";
-import { DEFAULT_SHARE_IMAGE } from "@/lib/seo";
-import wordmark from "@/assets/watchwave-share-wordmark.png.asset.json";
-import { fetchTmdbAnimePreview, fetchTmdbPreview, type Preview } from "@/lib/socialPreview.server";
+import {
+  fetchTmdbAnimePreview,
+  fetchTmdbPreview,
+  titleArtworkFallback,
+  type Preview,
+} from "@/lib/socialPreview.server";
 
 const ASSET_ORIGIN = import.meta.env.DEV ? "http://localhost:8080" : "https://watchwave.pro";
-const WATCHWAVE_LOGO = new URL(wordmark.url, ASSET_ORIGIN).href;
+const WATCHWAVE_LOGO = `${ASSET_ORIGIN}/assets/wlogonobg.png`;
 
 async function inlineImage(url: string | undefined): Promise<string | null> {
   if (!url) return null;
@@ -92,18 +95,24 @@ function titleCard(preview: Preview, watchwaveLogo: string) {
           background: "linear-gradient(0deg, rgba(4,4,8,0.94) 0%, transparent 62%)",
         }}
       />
-      <img
-        src={watchwaveLogo}
-        width={300}
-        height={67}
+      <div
         style={{
+          display: "flex",
           position: "absolute",
           top: 38,
           left: 54,
-          objectFit: "contain",
-          objectPosition: "left top",
+          width: 300,
+          height: 67,
+          overflow: "hidden",
         }}
-      />
+      >
+        <img
+          src={watchwaveLogo}
+          width={347}
+          height={181}
+          style={{ position: "absolute", left: -23, top: -58 }}
+        />
+      </div>
       <div
         style={{
           position: "absolute",
@@ -159,11 +168,12 @@ export const Route = createFileRoute("/api/public/title-card/$type/$id")({
       GET: async ({ request, params }) => {
         const id = Number(params.id);
         if (!Number.isSafeInteger(id) || id <= 0) {
-          return Response.redirect(DEFAULT_SHARE_IMAGE, 302);
+          return new Response("Invalid title", { status: 404 });
         }
+        let preview: Preview | null = null;
         try {
-          const preview = await loadPreview(params.type, id, new URL(request.url).searchParams);
-          if (!preview) return Response.redirect(DEFAULT_SHARE_IMAGE, 302);
+          preview = await loadPreview(params.type, id, new URL(request.url).searchParams);
+          if (!preview) return titleArtworkFallback(preview);
           const [backdrop, watchwaveLogo, titleLogo, fontResponse] = await Promise.all([
             inlineImage(preview.image),
             inlineImage(WATCHWAVE_LOGO),
@@ -173,7 +183,7 @@ export const Route = createFileRoute("/api/public/title-card/$type/$id")({
             }),
           ]);
           if (!backdrop || !watchwaveLogo || !fontResponse.ok) {
-            return Response.redirect(DEFAULT_SHARE_IMAGE, 302);
+            return titleArtworkFallback(preview);
           }
           const card = titleCard(
             { ...preview, image: backdrop, titleLogo: titleLogo ?? "" },
@@ -182,7 +192,14 @@ export const Route = createFileRoute("/api/public/title-card/$type/$id")({
           const response = new ImageResponse(card, {
             width: 1200,
             height: 630,
-            fonts: [{ name: "Inter", data: await fontResponse.arrayBuffer(), weight: 600, style: "normal" }],
+            fonts: [
+              {
+                name: "Inter",
+                data: await fontResponse.arrayBuffer(),
+                weight: 600,
+                style: "normal",
+              },
+            ],
           });
           const body = await response.arrayBuffer();
           return new Response(body, {
@@ -194,7 +211,7 @@ export const Route = createFileRoute("/api/public/title-card/$type/$id")({
           });
         } catch (error) {
           console.warn("[title-card] Couldn't generate title artwork", error);
-          return Response.redirect(DEFAULT_SHARE_IMAGE, 302);
+          return titleArtworkFallback(preview);
         }
       },
     },

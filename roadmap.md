@@ -34,3 +34,9 @@
 - [x] Add a standard WatchWave favicon and the requested generic share-card wording.
 - [x] Add title-specific cards with artwork, title logo, type, year, rating and up to three genres.
 - [x] Verify generated images, crawler metadata, tests and build without changing normal navigation; Fight Club renders as a 1200×630 PNG and ten tests pass.
+
+# Movie links showing the website card
+- [x] Replace the logo request that returned 404 on the external host with the existing bundled wordmark.
+- [x] Keep title failures title-specific, refresh image URLs, and retain generic cards only for non-title pages.
+- [x] Verify the exact Klaus link in Chromium and crawler metadata; thirteen tests and the build pass.
+- [ ] Verify on watchwave.pro after the latest code is deployed to its current external host; the existing live endpoint still redirects to the website image.
