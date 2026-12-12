@@ -26,4 +26,4 @@
 - Deferred discovery sections render cheap RowSkeleton fallbacks before mounting; Loading fallbacks preserve deferred requests rather than eagerly mounting expensive shelves.
 
 - Sports uses /sports; /live permanently redirects without importing the TV guide. Home and Categories must not mount TV channel shelves while Live TV is disabled.
-- Dynamic title share cards use the vendored Worker-safe renderer in src/lib/og with inline WASM/font assets and embedded remote artwork; generate them only for public share-image requests and keep normal navigation free of metadata lookups.
+- Dynamic title share cards use the vendored Worker-safe renderer in src/lib/og with public/wasm binaries loaded by URL and embedded remote artwork; generate them only for public share-image requests and keep normal navigation free of metadata lookups.

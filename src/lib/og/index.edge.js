@@ -1,3 +1,8 @@
+const asset_origin = process.env.NODE_ENV === "development" ? "http://localhost:8080" : "https://watchwave.pro";
+const yoga_wasm = `${asset_origin}/wasm/yoga.wasm`;
+const resvg_wasm = `${asset_origin}/wasm/resvg.wasm`;
+const hb_wasm = `${asset_origin}/wasm/hb.wasm`;
+
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -23356,10 +23361,7 @@ var Resvg2 = class extends Resvg {
 };
 
 // src/index.edge.ts
-import yoga_wasm from "./yoga.wasm?inline";
-import resvg_wasm from "./resvg.wasm?inline";
 import fallback_font from "./Geist-Regular.ttf?inline";
-import hb_wasm from "./hb.wasm?inline";
 
 // src/emoji/index.ts
 var U200D = String.fromCharCode(8205);
