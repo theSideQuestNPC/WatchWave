@@ -287,7 +287,20 @@ export function Hero({ items }: { items: MediaItem[] }) {
   const safeIndex =
     slides.length > 0 ? ((index % slides.length) + slides.length) % slides.length : 0;
   const item = slides[safeIndex] ?? null;
-  const heroSrc = getHeroImageSource(item?.backdrop, item?.poster, isMobileView);
+  // Phones use a textless poster (no baked-in title) so the title logo sits on top.
+  const textlessQ = useQuery({
+    queryKey: ["hero-textless-poster", item?.type, item?.id],
+    queryFn: async () => {
+      const r = await api.images(item!.type as "movie" | "tv", item!.id);
+      const p = (r?.posters || []).find((x: { iso_639_1?: string | null }) => !x.iso_639_1);
+      return p?.file_path ? `https://image.tmdb.org/t/p/w780${p.file_path}` : "";
+    },
+    enabled: isMobileView && !!item && item.type !== "anime",
+    staleTime: 24 * 60 * 60 * 1000,
+  });
+  const heroSrc = isMobileView
+    ? textlessQ.data || (textlessQ.isLoading ? "" : item?.backdrop || item?.poster || "")
+    : getHeroImageSource(item?.backdrop, item?.poster, false);
 
   // One flat colour per title, sampled from its poster + backdrop (see
   // lib/ambientTheme). The animated value eases from one title's colour to the
@@ -861,34 +874,33 @@ export function Hero({ items }: { items: MediaItem[] }) {
 
         {/* ── Content, bottom-left ── */}
         <div
-          className="relative mt-auto flex shrink-0 flex-col items-center justify-end px-[18px] pb-[calc(var(--safe-bottom,0px)+86px)] pt-3 text-center sm:absolute sm:inset-x-auto sm:bottom-10 sm:left-10 sm:items-start sm:p-0 sm:text-left"
+          className="relative mt-auto flex shrink-0 flex-col items-center justify-end px-[18px] pb-[calc(var(--safe-bottom,0px)+74px)] pt-3 text-center sm:absolute sm:inset-x-auto sm:bottom-10 sm:left-10 sm:items-start sm:p-0 sm:text-left"
           style={{ zIndex: 4, maxWidth: 560 }}
         >
-          {/* Mobile posters include their own title artwork. */}
-          {(!isMobileView || !item.poster) &&
-            (logoUrl ? (
-              <img
-                src={logoUrl}
-                srcSet={getResponsiveTmdbSrcSet(logoUrl) || undefined}
-                sizes="min(82vw, 560px)"
-                alt={item.title}
-                loading="eager"
-                decoding="async"
-                className="mb-3 h-auto max-h-[94px] w-[82vw] object-contain object-center drop-shadow-[0_4px_4px_rgba(0,0,0,0.4)] sm:mb-3 sm:max-h-[132px] sm:w-auto sm:object-left-bottom"
-                style={{ maxWidth: "100%" }}
-              />
-            ) : (
-              <h1
-                className="mb-3 w-[82vw] line-clamp-2 text-center leading-[1.02] tracking-tight text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)] sm:mb-2.5 sm:w-auto sm:text-left"
-                style={{
-                  fontFamily: NF_HERO_FONT,
-                  fontWeight: 700,
-                  fontSize: "clamp(1.75rem, 9vw, 3rem)",
-                }}
-              >
-                {item.type === "anime" ? formatAnimeHeroFallbackTitle(item.title) : item.title}
-              </h1>
-            ))}
+          {/* Title logo shows on every screen size. */}
+          {logoUrl ? (
+            <img
+              src={logoUrl}
+              srcSet={getResponsiveTmdbSrcSet(logoUrl) || undefined}
+              sizes="min(82vw, 560px)"
+              alt={item.title}
+              loading="eager"
+              decoding="async"
+              className="mb-3 h-auto max-h-[94px] w-[82vw] object-contain object-center drop-shadow-[0_4px_4px_rgba(0,0,0,0.4)] sm:mb-3 sm:max-h-[132px] sm:w-auto sm:object-left-bottom"
+              style={{ maxWidth: "100%" }}
+            />
+          ) : (
+            <h1
+              className="mb-3 w-[82vw] line-clamp-2 text-center leading-[1.02] tracking-tight text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)] sm:mb-2.5 sm:w-auto sm:text-left"
+              style={{
+                fontFamily: NF_HERO_FONT,
+                fontWeight: 700,
+                fontSize: "clamp(1.75rem, 9vw, 3rem)",
+              }}
+            >
+              {item.type === "anime" ? formatAnimeHeroFallbackTitle(item.title) : item.title}
+            </h1>
+          )}
 
           {/* Meta row */}
           <div
