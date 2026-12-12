@@ -530,7 +530,10 @@ function TvLayout({
     pickTitleLogoUrl(heroImagesQ.data?.logos) || animeLogoQ.data?.logo || undefined;
   return (
     <div className="relative min-h-screen bg-black text-white overflow-hidden">
-      <div className="pointer-events-none fixed inset-0 overflow-hidden md:inset-y-0 md:left-auto md:right-0 md:w-[55%]">
+      <div
+        data-profile-picker-background=""
+        className="pointer-events-none fixed inset-0 overflow-hidden md:inset-y-0 md:left-auto md:right-0 md:w-[55%]"
+      >
         {hero?.backdrop && (
           <img
             key={hero.backdrop}
@@ -540,6 +543,7 @@ function TvLayout({
           />
         )}
         <div
+          data-profile-picker-shade=""
           className="absolute inset-0"
           style={{
             background:
@@ -550,7 +554,7 @@ function TvLayout({
           className="absolute inset-x-0 bottom-0 h-1/2"
           style={{ background: "linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 100%)" }}
         />
-        <div className="absolute inset-0 bg-black/45 md:hidden" />
+        <div data-profile-picker-shade="" className="absolute inset-0 bg-black/45 md:hidden" />
         {hero && (
           <div className="absolute bottom-10 right-10 hidden h-56 max-w-[520px] overflow-hidden text-right md:flex md:flex-col md:justify-end">
             <div key={hero.title} className="flex w-full flex-col pf-hero-in">

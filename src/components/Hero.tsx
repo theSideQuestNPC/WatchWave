@@ -202,9 +202,12 @@ export function HeroActions({
 // ─────────────────────────────────────────────────────────────
 export function HeroSkeleton() {
   return (
-    <div className="w-full pb-0 pt-0 sm:pb-12 sm:pt-[76px]" aria-hidden="true">
+    <div
+      className="ww-hero-wrap relative isolate w-full pb-0 pt-0 sm:pb-12 sm:pt-[76px]"
+      aria-hidden="true"
+    >
       <div
-        className="relative mx-0 h-[86svh] min-h-[620px] animate-pulse overflow-visible rounded-none bg-[#1b1b1b] sm:mx-[4%] sm:h-[82vh] sm:min-h-[640px] sm:overflow-hidden sm:rounded-[18px] md:h-[clamp(640px,84vh,900px)]"
+        className="ww-hero-surface relative mx-0 h-[86svh] min-h-[620px] animate-pulse overflow-visible rounded-none bg-[#1b1b1b] sm:mx-[4%] sm:h-[82vh] sm:min-h-[640px] sm:overflow-hidden sm:rounded-[18px] md:h-[clamp(640px,84vh,900px)]"
         style={{
           boxShadow: "0 18px 50px rgba(0,0,0,0.8)",
         }}
@@ -731,7 +734,7 @@ export function Hero({ items }: { items: MediaItem[] }) {
           Desktop (sm+): keeps its rounded corners, dark base and shadow. */}
       <div
         ref={heroCardRef}
-        className="relative mx-0 h-[86svh] min-h-[620px] overflow-visible rounded-none bg-[var(--theme)] sm:mx-[4%] sm:h-[82vh] sm:min-h-[640px] sm:overflow-hidden sm:rounded-[18px] sm:bg-[#0A1A12] sm:shadow-[0_14px_48px_rgba(0,0,0,0.28)] md:h-[clamp(640px,84vh,900px)]"
+        className="ww-hero-surface relative mx-0 h-[86svh] min-h-[620px] overflow-visible rounded-none bg-[var(--theme)] sm:mx-[4%] sm:h-[82vh] sm:min-h-[640px] sm:overflow-hidden sm:rounded-[18px] sm:bg-[#0A1A12] sm:shadow-[0_14px_48px_rgba(0,0,0,0.28)] md:h-[clamp(640px,84vh,900px)]"
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
         onPointerEnter={onPointerEnter}

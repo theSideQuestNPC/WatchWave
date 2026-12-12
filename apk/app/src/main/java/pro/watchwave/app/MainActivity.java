@@ -5,6 +5,7 @@ import android.app.DownloadManager;
 import android.app.PictureInPictureParams;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.net.ConnectivityManager;
@@ -15,6 +16,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -40,7 +42,7 @@ import android.util.Rational;
 
 public final class MainActivity extends Activity {
     private static final String HOME_URL = "https://watchwave.pro/";
-    private static final int PAGE_BACKGROUND = 0xFF000000;
+    private static final int PAGE_BACKGROUND = 0xFF141414;
     private static final float STATUS_BAR_FALLBACK_CSS_PX = 28f;
     /** Content is laid out behind both bars; nothing is pushed away from the screen edges. */
     private static final int EDGE_TO_EDGE_FLAGS = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
@@ -81,6 +83,7 @@ public final class MainActivity extends Activity {
             + "var sid='watchwave-android-safe-area';"
             + "var st=document.getElementById(sid);if(!st){st=document.createElement('style');st.id=sid;}"
             + "st.textContent='html.android-app::before{background:transparent!important}html.android-app header.wwave-header>[aria-hidden=\"true\"]{opacity:0!important}html.android-app header.wwave-header{box-sizing:content-box;padding-top:var(--safe-top,28px)!important}html.android-app [data-mobile-safe-page]{padding-top:var(--safe-top,28px)!important}html.android-app [data-mobile-safe-page] .ww-hero-wrap{margin-top:calc(0px - var(--safe-top,28px))!important}html.android-app [data-mobile-safe-page] .ww-hero-wrap>div:nth-child(2){height:calc(86svh + var(--safe-top,28px))!important;min-height:calc(620px + var(--safe-top,28px))!important}@media (min-width:640px){html.android-app [data-mobile-safe-page] .ww-hero-wrap>div:nth-child(2){height:calc(82vh + var(--safe-top,28px))!important}}@media (min-width:768px){html.android-app [data-mobile-safe-page] .ww-hero-wrap>div:nth-child(2){height:calc(clamp(640px,84vh,900px) + var(--safe-top,28px))!important;min-height:calc(640px + var(--safe-top,28px))!important}}html.android-app [data-mobile-safe-page] .profile-picker-viewport{height:calc(100dvh - var(--safe-top,28px))!important}html.android-app [role=\"dialog\"][aria-labelledby=\"settings-title\"]{padding-top:var(--safe-top,28px)!important}html.android-app main[data-tv-content]:has([role=\"dialog\"][aria-labelledby=\"settings-title\"]){position:relative!important;z-index:150!important}html.android-app .christmas-ambient-decoration,html.android-app .christmas-snow-layer,html.android-app .christmas-snow-canvas{display:none!important}html.android-app [data-top-progress-bar],html.android-app [aria-hidden][class~=\"fixed\"][class~=\"top-0\"][class~=\"left-0\"][class~=\"right-0\"][class~=\"h-[3px]\"]{display:none!important}';"
+            + "st.textContent+='html.android-app,html.android-app body,html.android-app #root{background-color:#141414!important}html.android-app [data-mobile-safe-page] .ww-hero-wrap{padding-top:calc(var(--safe-top,28px) + var(--ww-header-content-height,56px) + 16px)!important}html.android-app [data-mobile-safe-page] .ww-hero-wrap>div.ww-hero-surface{height:min(calc(86svh - var(--ww-header-content-height,56px) - 16px),calc(100svh - 136px - var(--ww-header-content-height,56px) - var(--safe-bottom,0px)))!important;min-height:0!important}@media (min-width:640px){html.android-app [data-mobile-safe-page] .ww-hero-wrap>div.ww-hero-surface{height:min(calc(82vh + 60px - var(--ww-header-content-height,68px)),calc(100vh - 60px - var(--ww-header-content-height,68px) - var(--safe-bottom,0px)))!important}}@media (min-width:768px){html.android-app [data-mobile-safe-page] .ww-hero-wrap>div.ww-hero-surface{height:clamp(0px,min(calc(84vh + 60px - var(--ww-header-content-height,68px) - var(--safe-bottom,0px)),calc(960px - var(--safe-top,28px) - var(--ww-header-content-height,68px))),900px)!important;min-height:0!important}}html.android-app [data-profile-picker-shade]{-webkit-mask-image:linear-gradient(to bottom,transparent 0,black calc(var(--safe-top,28px) + 120px))!important;mask-image:linear-gradient(to bottom,transparent 0,black calc(var(--safe-top,28px) + 120px))!important}html.android-app [role=dialog][aria-labelledby=settings-title] button[aria-label^=Back]{display:grid!important}';"
             + "(document.head||document.documentElement).appendChild(st);"
             + "if(window.__watchwaveNativeHooks)return;window.__watchwaveNativeHooks=true;"
             + "var sync=function(e){try{var x=e&&e.target;if(x&&(x.tagName==='VIDEO'||x.tagName==='AUDIO'))Android.setMediaState(!x.paused&&!x.ended,x.tagName==='VIDEO');}catch(err){}};"
@@ -94,6 +97,10 @@ public final class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        setRequestedOrientation(
+                getResources().getConfiguration().smallestScreenWidthDp >= 600
+                        ? ActivityInfo.SCREEN_ORIENTATION_USER
+                        : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         enableEdgeToEdge();
         root = new FrameLayout(this) {
             @Override
@@ -110,7 +117,7 @@ public final class MainActivity extends Activity {
         // Keep the edge-to-edge launch surface dark until the page paints.
         root.setBackgroundColor(PAGE_BACKGROUND);
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.BLACK);
+        webView.setBackgroundColor(PAGE_BACKGROUND);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -723,7 +730,7 @@ public final class MainActivity extends Activity {
             finish();
         };
         getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, backCallback);
+                android.window.OnBackInvokedDispatcher.PRIORITY_OVERLAY, backCallback);
     }
 
     private void unregisterBackHandler() {
@@ -748,13 +755,14 @@ public final class MainActivity extends Activity {
         backNavigationPending = true;
         webView.evaluateJavascript(
                 "(function(){"
+                        + "var settings=document.querySelector('[aria-labelledby=\"settings-title\"]');"
                         + "var e=new CustomEvent('watchwave:android-back',{cancelable:true});"
                         + "if(!window.dispatchEvent(e))return true;"
-                        + "var settings=document.querySelector('[aria-labelledby=\"settings-title\"]');"
                         + "if(settings){"
                         + "var back=settings.querySelector('button[aria-label=\"Back to settings\"]');"
                         + "if(back&&back.getClientRects().length){back.click();return true;}"
-                        + "window.location.replace('" + HOME_URL + "');return true;}"
+                        + "var close=settings.querySelector('a[aria-label=\"Close settings\"]');"
+                        + "if(close&&close.getClientRects().length){close.click();return true;}}"
                         + "var dialogs=Array.from(document.querySelectorAll("
                         + "'[role=\"dialog\"][aria-modal=\"true\"]')).filter(function(d){"
                         + "return d.getClientRects().length>0;});"
@@ -766,8 +774,14 @@ public final class MainActivity extends Activity {
                         + "var k=new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true});"
                         + "t.dispatchEvent(k);"
                         + "if(!k.defaultPrevented){var c=d.querySelector("
-                        + "'button[aria-label*=\"Close\" i],button[aria-label*=\"Cancel\" i]');"
+                        + "'button[aria-label*=\"Close\" i],button[aria-label*=\"Cancel\" i],"
+                        + "a[aria-label*=\"Close\" i],a[aria-label*=\"Cancel\" i]');"
                         + "if(c)c.click();}return true;}"
+                        + "var closeSearch=document.querySelector('button[aria-label=\"Close search\"]');"
+                        + "if(closeSearch&&closeSearch.getClientRects().length){closeSearch.click();return true;}"
+                        + "var expanded=Array.from(document.querySelectorAll('[aria-expanded=\"true\"]'));"
+                        + "for(var i=expanded.length-1;i>=0;i--){if(expanded[i].getClientRects().length){"
+                        + "expanded[i].click();return true;}}"
                         + "return false;})()",
                 handled -> {
                     backNavigationPending = false;
@@ -810,6 +824,15 @@ public final class MainActivity extends Activity {
         String path = uri.getPath();
         return "watchwave.pro".equalsIgnoreCase(uri.getHost())
                 && (path == null || path.isEmpty() || "/".equals(path));
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (webView != null && event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN) return true;
+            if (event.getAction() == KeyEvent.ACTION_UP) return handleWebViewBack();
+        }
+        return super.dispatchKeyEvent(event);
     }
 
     @Override

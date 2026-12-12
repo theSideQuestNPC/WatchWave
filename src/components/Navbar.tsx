@@ -202,6 +202,7 @@ export function Navbar() {
   // then fall back to desktop (overlay + /search desktop).
   const mobileInputRef = useRef<HTMLInputElement>(null);
   const desktopInputRef = useRef<HTMLInputElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
   const focusInput = () => {
     const mobile = mobileInputRef.current;
     const desktop = desktopInputRef.current;
@@ -215,6 +216,29 @@ export function Navbar() {
     h();
     window.addEventListener("scroll", h, { passive: true });
     return () => window.removeEventListener("scroll", h);
+  }, []);
+
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const updateHeaderHeight = () => {
+      const safeTop = Number.parseFloat(window.getComputedStyle(header).paddingTop) || 0;
+      const contentHeight = Math.max(0, header.getBoundingClientRect().height - safeTop);
+      document.documentElement.style.setProperty(
+        "--ww-header-content-height",
+        `${contentHeight}px`,
+      );
+    };
+    updateHeaderHeight();
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(updateHeaderHeight);
+    observer?.observe(header);
+    window.addEventListener("resize", updateHeaderHeight, { passive: true });
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", updateHeaderHeight);
+      document.documentElement.style.removeProperty("--ww-header-content-height");
+    };
   }, []);
 
   useEffect(() => {
@@ -377,6 +401,7 @@ export function Navbar() {
     <>
       {/* ── Main header ─────────────────────────────────────── */}
       <header
+        ref={headerRef}
         data-scrolled={scrolled}
         className={`wwave-header fixed top-0 inset-x-0 z-[100] h-[56px] md:h-[68px] transition-[transform,opacity,visibility,background-color] duration-[400ms] ease-out ${
           scrolled
