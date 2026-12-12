@@ -3,12 +3,12 @@
 import { useEffect } from "react";
 import { X, Monitor, Smartphone, Tv } from "lucide-react";
 
-// Keep both links on the same release so desktop and mobile downloads stay in sync.
+// Keep each platform download pointed at its published release.
 export const APP_LINKS = {
   desktop:
     "https://github.com/theSideQuestNPC/WatchWave/releases/download/v2.2.4/WatchWave-Setup-v2.2.4.exe",
   android:
-    "https://github.com/theSideQuestNPC/WatchWave/releases/download/v2.2.4.3/WatchWave-2.2.4.4.apk",
+    "https://github.com/theSideQuestNPC/WatchWave/releases/download/v2.2.4.5/WatchWave-2.2.4.5.apk",
 };
 
 export function AppDownloadModal({ open, onClose }: { open: boolean; onClose: () => void }) {

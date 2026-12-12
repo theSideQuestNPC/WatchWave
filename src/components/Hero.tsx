@@ -212,7 +212,7 @@ export function HeroSkeleton() {
           boxShadow: "0 18px 50px rgba(0,0,0,0.8)",
         }}
       >
-        <div className="relative flex min-h-[220px] shrink-0 flex-col items-center gap-3 px-[18px] pb-[calc(var(--safe-bottom,0px)+86px)] pt-4 sm:absolute sm:inset-x-auto sm:bottom-10 sm:left-10 sm:min-h-0 sm:items-start sm:p-0">
+        <div className="relative flex min-h-[220px] shrink-0 flex-col items-center gap-3 px-[18px] pb-[calc(var(--safe-bottom,0px)+26px)] pt-4 sm:absolute sm:inset-x-auto sm:bottom-10 sm:left-10 sm:min-h-0 sm:items-start sm:p-0">
           <div className="h-8 sm:h-12 w-56 sm:w-72 rounded bg-white/10" />
           <div className="h-4 w-40 rounded bg-white/10" />
           <div className="h-9 w-full max-w-[420px] rounded bg-white/10 sm:h-4" />
@@ -874,7 +874,7 @@ export function Hero({ items }: { items: MediaItem[] }) {
 
         {/* ── Content, bottom-left ── */}
         <div
-          className="relative mt-auto flex shrink-0 flex-col items-center justify-end px-[18px] pb-[calc(var(--safe-bottom,0px)+74px)] pt-3 text-center sm:absolute sm:inset-x-auto sm:bottom-10 sm:left-10 sm:items-start sm:p-0 sm:text-left"
+          className="relative mt-auto flex shrink-0 flex-col items-center justify-end px-[18px] pb-[calc(var(--safe-bottom,0px)+14px)] pt-3 text-center sm:absolute sm:inset-x-auto sm:bottom-10 sm:left-10 sm:items-start sm:p-0 sm:text-left"
           style={{ zIndex: 4, maxWidth: 560 }}
         >
           {/* Title logo shows on every screen size. */}
