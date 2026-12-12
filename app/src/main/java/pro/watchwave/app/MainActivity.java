@@ -5,6 +5,7 @@ import android.app.DownloadManager;
 import android.app.PictureInPictureParams;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.net.ConnectivityManager;
@@ -15,6 +16,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -25,7 +27,9 @@ import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
 import android.webkit.JavascriptInterface;
 import android.webkit.URLUtil;
+import android.webkit.WebBackForwardList;
 import android.webkit.WebChromeClient;
+import android.webkit.WebHistoryItem;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -38,12 +42,9 @@ import android.util.Rational;
 
 public final class MainActivity extends Activity {
     private static final String HOME_URL = "https://watchwave.pro/";
-    /**
-     * The site's own ambient brown (DEFAULT_CHROME_AMBIENT). Painted on the window so the launch
-     * and every rotation show the app's colour instead of a black flash behind the transparent
-     * system bars.
-     */
-    private static final int PAGE_BACKGROUND = 0xFF54272B;
+    private static final String LOG_TAG = "WatchWave";
+    private static final int PAGE_BACKGROUND = 0xFF141414;
+    private static final float STATUS_BAR_FALLBACK_CSS_PX = 28f;
     /** Content is laid out behind both bars; nothing is pushed away from the screen edges. */
     private static final int EDGE_TO_EDGE_FLAGS = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
             | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
@@ -51,6 +52,7 @@ public final class MainActivity extends Activity {
     private FrameLayout root;
     private WebView webView;
     private ProgressBar progressBar;
+    private View loadingCover;
     private View fullscreenView;
     private View errorView;
     private ConnectivityManager.NetworkCallback networkCallback;
@@ -65,6 +67,8 @@ public final class MainActivity extends Activity {
     private int safeLeftPx;
     private int safeRightPx;
     private boolean insetsInjected;
+    private boolean backNavigationPending;
+    private long pageLoadGeneration;
     private float downX;
     private float downY;
 
@@ -77,7 +81,16 @@ public final class MainActivity extends Activity {
             "(function(){"
             + "if(!document.documentElement)return;"
             + "document.documentElement.classList.add('android-app');"
+            + "var sid='watchwave-android-safe-area';"
+            + "var st=document.getElementById(sid);if(!st){st=document.createElement('style');st.id=sid;}"
+            + "st.textContent='html.android-app::before{background:transparent!important}html.android-app header.wwave-header>[aria-hidden=\"true\"]{opacity:0!important}html.android-app header.wwave-header{box-sizing:content-box;padding-top:var(--safe-top,28px)!important}html.android-app [data-mobile-safe-page]{padding-top:var(--safe-top,28px)!important}html.android-app [data-mobile-safe-page] .ww-hero-wrap{margin-top:calc(0px - var(--safe-top,28px))!important}html.android-app [data-mobile-safe-page] .ww-hero-wrap>div:nth-child(2){height:min(calc(86svh + var(--safe-top,28px)),calc(100svh - 120px + var(--safe-top,28px) - var(--safe-bottom,0px)))!important;min-height:0!important}@media (min-width:640px){html.android-app [data-mobile-safe-page] .ww-hero-wrap>div:nth-child(2){height:min(calc(82vh + var(--safe-top,28px)),calc(100vh - 120px + var(--safe-top,28px) - var(--safe-bottom,0px)))!important}}@media (min-width:768px){html.android-app [data-mobile-safe-page] .ww-hero-wrap>div:nth-child(2){height:clamp(0px,calc(84vh + var(--safe-top,28px) - var(--safe-bottom,0px)),900px)!important;min-height:0!important}}@media (max-width:359px){html.android-app [data-ww-dock] nav{zoom:.92!important}}html.android-app [data-mobile-safe-page] .profile-picker-viewport{height:calc(100dvh - var(--safe-top,28px))!important}html.android-app [role=\"dialog\"][aria-labelledby=\"settings-title\"]{padding-top:var(--safe-top,28px)!important}html.android-app main[data-tv-content]:has([role=\"dialog\"][aria-labelledby=\"settings-title\"]){position:relative!important;z-index:150!important}html.android-app .christmas-ambient-decoration,html.android-app .christmas-snow-layer,html.android-app .christmas-snow-canvas{display:none!important}html.android-app [data-top-progress-bar],html.android-app [aria-hidden][class~=\"fixed\"][class~=\"top-0\"][class~=\"left-0\"][class~=\"right-0\"][class~=\"h-[3px]\"]{display:none!important}';"
+            + "st.textContent+='html.android-app,html.android-app body,html.android-app #root{background-color:#141414!important}html.android-app [data-mobile-safe-page] .ww-hero-wrap{padding-top:calc(var(--safe-top,28px) + var(--ww-header-content-height,56px) + 16px)!important}html.android-app [data-mobile-safe-page] .ww-hero-wrap>.ww-hero-surface{height:min(calc(86svh - var(--ww-header-content-height,56px) - 16px),calc(100svh - 136px - var(--ww-header-content-height,56px) - var(--safe-bottom,0px)))!important;min-height:0!important}@media (min-width:640px){html.android-app [data-mobile-safe-page] .ww-hero-wrap>.ww-hero-surface{height:min(calc(82vh + 60px - var(--ww-header-content-height,68px)),calc(100vh - 60px - var(--ww-header-content-height,68px) - var(--safe-bottom,0px)))!important}}@media (min-width:768px){html.android-app [data-mobile-safe-page] .ww-hero-wrap>.ww-hero-surface{height:clamp(0px,min(calc(84vh + 60px - var(--ww-header-content-height,68px) - var(--safe-bottom,0px)),calc(960px - var(--safe-top,28px) - var(--ww-header-content-height,68px))),900px)!important;min-height:0!important}}html.android-app [data-profile-picker-background]{position:fixed!important}html.android-app [data-profile-picker-shade]{-webkit-mask-image:linear-gradient(to bottom,transparent 0,black calc(var(--safe-top,28px) + 120px))!important;mask-image:linear-gradient(to bottom,transparent 0,black calc(var(--safe-top,28px) + 120px))!important}html.android-app [role=\"dialog\"][aria-labelledby=\"settings-title\"] button[aria-label=\"Back to settings\"]{display:grid!important}';"
+            + "(document.head||document.documentElement).appendChild(st);"
             + "if(window.__watchwaveNativeHooks)return;window.__watchwaveNativeHooks=true;"
+            + "var hideErrorToasts=function(){document.querySelectorAll('[data-sonner-toast]').forEach(function(t){"
+            + "var text=(t.textContent||'').replace(/\\s+/g,' ').trim();"
+            + "if(/^Something went wrong\\s*Script error\\.?$/i.test(text))t.style.setProperty('display','none','important');});};"
+            + "hideErrorToasts();new MutationObserver(hideErrorToasts).observe(document.documentElement,{childList:true,subtree:true});"
             + "var sync=function(e){try{var x=e&&e.target;if(x&&(x.tagName==='VIDEO'||x.tagName==='AUDIO'))Android.setMediaState(!x.paused&&!x.ended,x.tagName==='VIDEO');}catch(err){}};"
             + "document.addEventListener('play',sync,true);"
             + "document.addEventListener('pause',sync,true);"
@@ -89,6 +102,10 @@ public final class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        setRequestedOrientation(
+                getResources().getConfiguration().smallestScreenWidthDp >= 600
+                        ? ActivityInfo.SCREEN_ORIENTATION_USER
+                        : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         enableEdgeToEdge();
         root = new FrameLayout(this) {
             @Override
@@ -102,9 +119,10 @@ public final class MainActivity extends Activity {
                 return super.dispatchTouchEvent(event);
             }
         };
-        // Only shows before the page paints; the WebView covers it everywhere else.
+        // Keep the edge-to-edge launch surface dark until the page paints.
         root.setBackgroundColor(PAGE_BACKGROUND);
         webView = new WebView(this);
+        webView.setBackgroundColor(PAGE_BACKGROUND);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -134,6 +152,8 @@ public final class MainActivity extends Activity {
                 mediaPlaying = true;
                 startMediaService();
                 webView.setVisibility(View.INVISIBLE);
+                if (progressBar != null) progressBar.setVisibility(View.GONE);
+                if (loadingCover != null) loadingCover.setVisibility(View.GONE);
                 root.addView(view, new FrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
                 view.bringToFront();
@@ -149,12 +169,21 @@ public final class MainActivity extends Activity {
             @Override
             public void onProgressChanged(WebView view, int newProgress) {
                 if (progressBar == null) return;
-                if (newProgress >= 100) {
-                    progressBar.setVisibility(View.GONE);
-                } else {
-                    progressBar.setVisibility(View.VISIBLE);
-                    progressBar.setProgress(newProgress);
+                boolean covered = loadingCover != null
+                        && loadingCover.getVisibility() == View.VISIBLE;
+                progressBar.setVisibility(newProgress >= 100 && !covered
+                        ? View.GONE : View.VISIBLE);
+            }
+
+            @Override
+            public boolean onJsAlert(WebView view, String url, String message,
+                                     android.webkit.JsResult result) {
+                if (message != null && message.trim().matches("(?i)script error\\.?")) {
+                    android.util.Log.w(LOG_TAG, "Suppressed opaque JavaScript error alert");
+                    result.cancel();
+                    return true;
                 }
+                return super.onJsAlert(view, url, message, result);
             }
         });
         webView.setWebViewClient(new WebViewClient() {
@@ -176,18 +205,28 @@ public final class MainActivity extends Activity {
 
             @Override
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                pageLoadGeneration++;
                 hideLoadError();
+                if (loadingCover != null) loadingCover.setVisibility(View.VISIBLE);
                 if (progressBar != null) {
-                    progressBar.setProgress(0);
                     progressBar.setVisibility(View.VISIBLE);
                 }
             }
 
             @Override
             public void onPageFinished(WebView view, String url) {
-                if (progressBar != null) progressBar.setVisibility(View.GONE);
-                view.evaluateJavascript(INJECT_PAGE_SCRIPT, null);
-                injectSafeInsets();
+                long generation = pageLoadGeneration;
+                view.evaluateJavascript(INJECT_PAGE_SCRIPT, ignored -> {
+                    if (view != webView || generation != pageLoadGeneration) return;
+                    injectSafeInsets();
+                    view.postVisualStateCallback(generation,
+                            new WebView.VisualStateCallback() {
+                                @Override
+                                public void onComplete(long requestId) {
+                                    hidePageLoadingCover(generation);
+                                }
+                            });
+                });
             }
         });
         webView.setDownloadListener(new DownloadListener() {
@@ -199,9 +238,16 @@ public final class MainActivity extends Activity {
         });
         root.addView(webView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        loadingCover = new View(this);
+        loadingCover.setBackgroundColor(Color.BLACK);
+        root.addView(loadingCover, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         progressBar = createProgressBar();
-        root.addView(progressBar, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(3)));
+        FrameLayout.LayoutParams progressParams = new FrameLayout.LayoutParams(
+                dp(28), dp(28), Gravity.RIGHT | Gravity.BOTTOM);
+        progressParams.rightMargin = dp(16);
+        progressParams.bottomMargin = dp(16) + safeBottomPx;
+        root.addView(progressBar, progressParams);
         setContentView(root);
         installInsetListener();
         registerNetworkMonitor();
@@ -220,8 +266,8 @@ public final class MainActivity extends Activity {
 
     /**
      * True edge-to-edge: the window is laid out behind both system bars, the bars are fully
-     * transparent so the page shows through them, and the window itself carries the app's brown
-     * so launch and rotation never flash black.
+     * transparent so the page shows through them, and the window stays black until the WebView
+     * has finished loading the page.
      */
     private void enableEdgeToEdge() {
         Window window = getWindow();
@@ -357,10 +403,14 @@ public final class MainActivity extends Activity {
         if (webView == null) return;
         float density = getResources().getDisplayMetrics().density;
         if (density <= 0f) density = 1f;
+        float safeTopCssPx = barsHidden ? 0f
+                : safeTopPx > 0
+                        ? Math.max(0f, safeTopPx / density)
+                        : STATUS_BAR_FALLBACK_CSS_PX;
         String js = "(function(){var r=document.documentElement;if(!r)return;"
                 + "r.classList.add('android-app');"
                 + "var s=r.style;"
-                + "s.setProperty('--safe-top'," + cssPx(safeTopPx / density) + ");"
+                + "s.setProperty('--safe-top'," + cssPx(safeTopCssPx) + ");"
                 + "s.setProperty('--safe-bottom'," + cssPx(safeBottomPx / density) + ");"
                 + "s.setProperty('--safe-left'," + cssPx(safeLeftPx / density) + ");"
                 + "s.setProperty('--safe-right'," + cssPx(safeRightPx / density) + ");"
@@ -373,24 +423,33 @@ public final class MainActivity extends Activity {
         return String.format(java.util.Locale.US, "%.2fpx", Math.max(0f, value));
     }
 
-    /** Keeps the thin loading bar clear of the status bar now that it draws behind it. */
+    /** Keeps the loading spinner above the bottom system inset. */
     private void offsetProgressBar() {
         if (progressBar == null) return;
         ViewGroup.LayoutParams params = progressBar.getLayoutParams();
         if (params instanceof FrameLayout.LayoutParams) {
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) params;
-            if (lp.topMargin != safeTopPx) {
-                lp.topMargin = safeTopPx;
+            int bottomMargin = dp(16) + safeBottomPx;
+            if (lp.bottomMargin != bottomMargin) {
+                lp.bottomMargin = bottomMargin;
                 progressBar.setLayoutParams(lp);
             }
         }
     }
 
+    private void hidePageLoadingCover(long generation) {
+        if (webView == null || generation != pageLoadGeneration) return;
+        if (loadingCover != null) loadingCover.setVisibility(View.GONE);
+        if (progressBar != null) progressBar.setVisibility(View.GONE);
+    }
+
     private ProgressBar createProgressBar() {
-        ProgressBar bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        bar.setMax(100);
-        bar.setProgressDrawable(createProgressDrawable());
-        bar.setVisibility(View.GONE);
+        ProgressBar bar = new ProgressBar(this, null, android.R.attr.progressBarStyleSmall);
+        bar.setIndeterminate(true);
+        bar.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(
+                Color.rgb(230, 230, 235)));
+        bar.setContentDescription("Loading WatchWave");
+        bar.setVisibility(View.VISIBLE);
         return bar;
     }
 
@@ -544,20 +603,6 @@ public final class MainActivity extends Activity {
         }
     }
 
-    private android.graphics.drawable.Drawable createProgressDrawable() {
-        GradientDrawable track = new GradientDrawable();
-        track.setColor(Color.rgb(26, 26, 30));
-        GradientDrawable fill = new GradientDrawable();
-        fill.setColor(Color.rgb(236, 8, 8));
-        android.graphics.drawable.LayerDrawable layers = new android.graphics.drawable.LayerDrawable(
-                new android.graphics.drawable.Drawable[]{track, fill});
-        layers.setLayerHeight(0, dp(3));
-        layers.setLayerHeight(1, dp(3));
-        layers.setId(0, android.R.id.background);
-        layers.setId(1, android.R.id.progress);
-        return layers;
-    }
-
     private void enqueueDownload(String url, String userAgent, String contentDisposition, String mimeType) {
         try {
             DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
@@ -584,9 +629,8 @@ public final class MainActivity extends Activity {
         if (fullscreenView != null || webView == null) return;
         float dx = upX - downX;
         float dy = upY - downY;
-        if (downX < dp(24) && dx > dp(72) && Math.abs(dx) > Math.abs(dy) * 1.3f
-                && webView.canGoBack()) {
-            webView.goBack();
+        if (downX < dp(24) && dx > dp(72) && Math.abs(dx) > Math.abs(dy) * 1.3f) {
+            handleWebViewBack();
         } else if (downY < dp(120) && dy > dp(96) && Math.abs(dy) > Math.abs(dx) * 1.4f) {
             // WebView.getScrollY() is always 0 for a web page (the content
             // scrolls inside the document, not the view), so ask the page.
@@ -702,7 +746,7 @@ public final class MainActivity extends Activity {
             finish();
         };
         getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, backCallback);
+                android.window.OnBackInvokedDispatcher.PRIORITY_OVERLAY, backCallback);
     }
 
     private void unregisterBackHandler() {
@@ -715,20 +759,94 @@ public final class MainActivity extends Activity {
     /**
      * Consumes one back press.
      *
-     * @return true when the press was handled inside the app (fullscreen video or WebView
-     *         history); false when the WebView is at its first page and the platform should
-     *         take over.
+     * @return true when the press was handled or queued for WebView handling.
      */
     private boolean handleWebViewBack() {
         if (fullscreenView != null) {
             exitFullscreen();
             return true;
         }
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
-            return true;
+        if (webView == null) return false;
+        if (backNavigationPending) return true;
+        backNavigationPending = true;
+        webView.evaluateJavascript(
+                "(function(){"
+                        + "var settings=document.querySelector('[aria-labelledby=\"settings-title\"]');"
+                        + "var e=new CustomEvent('watchwave:android-back',{cancelable:true});"
+                        + "if(!window.dispatchEvent(e))return true;"
+                        + "if(settings){"
+                        + "var close=settings.querySelector('a[aria-label=\"Close settings\"]');"
+                        + "if(close&&close.getClientRects().length){close.click();return true;}}"
+                        + "var dialogs=Array.from(document.querySelectorAll("
+                        + "'[role=\"dialog\"][aria-modal=\"true\"]')).filter(function(d){"
+                        + "return d.getClientRects().length>0;});"
+                        + "if(dialogs.length){dialogs.sort(function(a,b){"
+                        + "return parseInt(getComputedStyle(a).zIndex||'0',10)-"
+                        + "parseInt(getComputedStyle(b).zIndex||'0',10);});"
+                        + "var d=dialogs[dialogs.length-1],a=document.activeElement;"
+                        + "var t=a&&d.contains(a)?a:d;"
+                        + "var k=new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true});"
+                        + "t.dispatchEvent(k);"
+                        + "if(!k.defaultPrevented){var c=d.querySelector("
+                        + "'button[aria-label*=\"Close\" i],button[aria-label*=\"Cancel\" i],"
+                        + "a[aria-label*=\"Close\" i],a[aria-label*=\"Cancel\" i]');"
+                        + "if(c)c.click();}return true;}"
+                        + "var closeSearch=document.querySelector('button[aria-label=\"Close search\"]');"
+                        + "if(closeSearch&&closeSearch.getClientRects().length){closeSearch.click();return true;}"
+                        + "var expanded=Array.from(document.querySelectorAll('[aria-expanded=\"true\"]'));"
+                        + "for(var i=expanded.length-1;i>=0;i--){if(expanded[i].getClientRects().length){"
+                        + "expanded[i].click();return true;}}"
+                        + "return false;})()",
+                handled -> {
+                    backNavigationPending = false;
+                    if (!"true".equals(handled)) goBackOrFinish();
+                });
+        return true;
+    }
+
+    private void goBackOrFinish() {
+        if (webView == null) {
+            finish();
+            return;
         }
-        return false;
+        WebBackForwardList history = webView.copyBackForwardList();
+        int currentIndex = history.getCurrentIndex();
+        for (int steps = 1; currentIndex - steps >= 0; steps++) {
+            WebHistoryItem item = history.getItemAtIndex(currentIndex - steps);
+            if (isProfilePickerUrl(item.getUrl())) continue;
+            webView.goBackOrForward(-steps);
+            return;
+        }
+        if (isHomeUrl(webView.getUrl())) {
+            finish();
+        } else {
+            webView.evaluateJavascript(
+                    "window.location.replace('" + HOME_URL + "')", null);
+        }
+    }
+
+    private boolean isProfilePickerUrl(String url) {
+        if (url == null) return false;
+        Uri uri = Uri.parse(url);
+        String path = uri.getPath();
+        return "/profiles".equals(path) || "/profiles/".equals(path);
+    }
+
+    private boolean isHomeUrl(String url) {
+        if (url == null) return false;
+        Uri uri = Uri.parse(url);
+        String path = uri.getPath();
+        return "watchwave.pro".equalsIgnoreCase(uri.getHost())
+                && (path == null || path.isEmpty() || "/".equals(path));
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (webView != null && event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN) return true;
+            if (event.getAction() == KeyEvent.ACTION_UP) return handleWebViewBack();
+        }
+        return super.dispatchKeyEvent(event);
     }
 
     @Override
