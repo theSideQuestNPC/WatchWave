@@ -6,7 +6,7 @@ import { X, Monitor, Smartphone, Tv } from "lucide-react";
 // Keep both links on the same release so desktop and mobile downloads stay in sync.
 export const APP_LINKS = {
   desktop:
-    "https://github.com/theSideQuestNPC/WatchWave/releases/download/v2.2.4/WatchWave-Setup-v2.2.4.exe",
+    "https://github.com/theSideQuestNPC/WatchWave/releases/download/v2.2.4.2/WatchWave-Setup-v2.2.4.exe",
   android:
     "https://github.com/theSideQuestNPC/WatchWave/releases/download/v2.2.4.2/WatchWave-2.2.4.2.apk",
 };
