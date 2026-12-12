@@ -93,18 +93,18 @@ export function MobileBottomDock({
   // gap is tight, and text is clearly readable.
   // ─────────────────────────────────────────────────────────────
   const S = {
-    icon: `calc(${base} * 1.55)`, // ↑ bigger icons (was 1.45)
+    icon: mode === "phone" ? `calc(${base} * 1.3)` : `calc(${base} * 1.55)`,
     label: `calc(${base} * 0.88)`, // ↑ bigger text  (was 0.82)
     height: `calc(${base} * 3.4)`, // ↑ taller dock  (was 3.1)
     padding: `calc(${base} * 0.38)`, // ↓ tighter dock padding
     gap: `calc(${base} * 0.35)`, // gap between icon and label
     activePadX: `calc(${base} * 0.6)`, // horizontal padding on active pill
     tabGap: `calc(${base} * 0.1)`, // ↓↓ MUCH tighter gap between tabs
-    inactivePadX: `calc(${base} * 0.45)`, // ↓ tighter inactive tab padding
+    inactivePadX: mode === "phone" ? `calc(${base} * 0.36)` : `calc(${base} * 0.45)`, // ↓ tighter inactive tab padding
   };
 
   const navMaxWidth = mode === "phone" ? "calc(100vw - 20px)" : "calc(100vw - 32px)";
-  const navWidth = mode === "phone" ? navMaxWidth : mode === "pinned" ? undefined : "max-content";
+  const navWidth = mode === "pinned" ? undefined : "max-content";
   const pinnedTabWidth = `calc(${base} * 2.6)`;
 
   const tabListRef = useRef<HTMLDivElement>(null);
@@ -148,7 +148,7 @@ export function MobileBottomDock({
         <div
           ref={tabListRef}
           className={`relative flex h-full min-w-0 items-center ${
-            mode === "phone" ? "flex-1" : mode === "pinned" ? "flex-none justify-center" : "flex-none"
+            mode === "pinned" ? "flex-none justify-center" : "flex-none"
           }`}
           style={{ gap: S.tabGap }}
         >
@@ -175,13 +175,12 @@ export function MobileBottomDock({
                 to={tab.to}
                 aria-label={tab.label}
                 aria-current={active ? "page" : undefined}
-                className="group relative z-10 flex h-full min-w-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="group relative z-10 flex h-full shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 style={{
                   color: "#ffffff",
                   fontFamily: '"Inter Variable", system-ui, sans-serif',
                   gap: active ? S.gap : undefined,
-                  paddingInline: mode === "phone" ? `calc(${base} * 0.2)` : active ? S.activePadX : S.inactivePadX,
-                  flex: mode === "phone" ? (active ? "2.5 1 0" : "1 1 0") : "0 0 auto",
+                  paddingInline: active ? S.activePadX : S.inactivePadX,
                   width: !active && mode === "pinned" ? pinnedTabWidth : undefined,
                 }}
               >
@@ -194,7 +193,7 @@ export function MobileBottomDock({
                   aria-hidden="true"
                 />
                 {active ? (
-                  <span className="min-w-0 truncate font-bold" style={{ fontSize: S.label }}>
+                  <span className="whitespace-nowrap font-bold" style={{ fontSize: S.label }}>
                     {"shortLabel" in tab ? tab.shortLabel : tab.label}
                   </span>
                 ) : null}
@@ -210,9 +209,7 @@ export function MobileBottomDock({
             className="group grid h-full shrink-0 place-items-center rounded-full text-white transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             style={{
               width: mode === "pinned" ? pinnedTabWidth : undefined,
-              flex: mode === "phone" ? "1 1 0" : undefined,
-              minWidth: 0,
-              paddingInline: mode === "phone" ? `calc(${base} * 0.2)` : S.inactivePadX,
+              paddingInline: S.inactivePadX,
             }}
           >
             <Search

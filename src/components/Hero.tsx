@@ -750,7 +750,7 @@ export function Hero({ items }: { items: MediaItem[] }) {
       >
         {/* Artwork area: fills the space above the details on mobile and the
             whole card on desktop. */}
-        <div className="relative min-h-0 flex-1 sm:absolute sm:inset-0">
+        <div className="absolute inset-x-0 top-0 bottom-[calc(var(--safe-bottom,0px)+80px)] sm:inset-0">
           {/* Backdrop crossfade */}
           {slots.map((src, i) =>
             src ? (
@@ -773,7 +773,7 @@ export function Hero({ items }: { items: MediaItem[] }) {
                     setActiveSlot(pending.slot);
                   }
                 }}
-                className="ww-hero-fade absolute inset-0 h-full w-full object-contain sm:object-cover"
+                className="ww-hero-fade absolute inset-0 h-full w-full object-cover"
                 style={{
                   zIndex: 0,
                   objectPosition: isMobileView ? "center top" : "center",
@@ -842,7 +842,7 @@ export function Hero({ items }: { items: MediaItem[] }) {
             there is no visible seam where the card meets the page. */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-24 sm:hidden"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-72 sm:hidden"
             style={{
               zIndex: 3,
               background: `linear-gradient(to bottom,
@@ -861,7 +861,7 @@ export function Hero({ items }: { items: MediaItem[] }) {
 
         {/* ── Content, bottom-left ── */}
         <div
-          className="relative flex shrink-0 flex-col items-center justify-end px-[18px] pb-[calc(var(--safe-bottom,0px)+86px)] pt-3 text-center sm:absolute sm:inset-x-auto sm:bottom-10 sm:left-10 sm:items-start sm:p-0 sm:text-left"
+          className="relative mt-auto flex shrink-0 flex-col items-center justify-end px-[18px] pb-[calc(var(--safe-bottom,0px)+86px)] pt-3 text-center sm:absolute sm:inset-x-auto sm:bottom-10 sm:left-10 sm:items-start sm:p-0 sm:text-left"
           style={{ zIndex: 4, maxWidth: 560 }}
         >
           {/* Mobile posters include their own title artwork. */}
