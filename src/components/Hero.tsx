@@ -207,12 +207,12 @@ export function HeroSkeleton() {
       aria-hidden="true"
     >
       <div
-        className="ww-hero-surface relative mx-0 h-[86svh] min-h-[620px] animate-pulse overflow-visible rounded-none bg-[#1b1b1b] sm:mx-[4%] sm:h-[82vh] sm:min-h-[640px] sm:overflow-hidden sm:rounded-[18px] md:h-[clamp(640px,84vh,900px)]"
+        className="ww-hero-surface relative mx-0 animate-pulse overflow-hidden rounded-none bg-[#1b1b1b] pt-[150%] sm:mx-[4%] sm:h-[82vh] sm:min-h-[640px] sm:pt-0 sm:rounded-[18px] md:h-[clamp(640px,84vh,900px)]"
         style={{
           boxShadow: "0 18px 50px rgba(0,0,0,0.8)",
         }}
       >
-        <div className="absolute inset-x-[18px] bottom-[calc(12px+env(safe-area-inset-bottom))] flex flex-col items-center gap-3 sm:inset-x-auto sm:bottom-10 sm:left-10 sm:items-start">
+        <div className="relative flex min-h-[220px] flex-col items-center gap-3 px-[18px] py-4 sm:absolute sm:inset-x-auto sm:bottom-10 sm:left-10 sm:min-h-0 sm:items-start sm:p-0">
           <div className="h-8 sm:h-12 w-56 sm:w-72 rounded bg-white/10" />
           <div className="h-4 w-40 rounded bg-white/10" />
           <div className="h-9 w-full max-w-[420px] rounded bg-white/10 sm:h-4" />
@@ -734,7 +734,7 @@ export function Hero({ items }: { items: MediaItem[] }) {
           Desktop (sm+): keeps its rounded corners, dark base and shadow. */}
       <div
         ref={heroCardRef}
-        className="ww-hero-surface relative mx-0 h-[86svh] min-h-[620px] overflow-visible rounded-none bg-[var(--theme)] sm:mx-[4%] sm:h-[82vh] sm:min-h-[640px] sm:overflow-hidden sm:rounded-[18px] sm:bg-[#0A1A12] sm:shadow-[0_14px_48px_rgba(0,0,0,0.28)] md:h-[clamp(640px,84vh,900px)]"
+        className="ww-hero-surface relative mx-0 overflow-hidden rounded-none bg-[var(--theme)] pt-[150%] sm:mx-[4%] sm:h-[82vh] sm:min-h-[640px] sm:pt-0 sm:rounded-[18px] sm:bg-[#0A1A12] sm:shadow-[0_14px_48px_rgba(0,0,0,0.28)] md:h-[clamp(640px,84vh,900px)]"
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
         onPointerEnter={onPointerEnter}
@@ -770,12 +770,10 @@ export function Hero({ items }: { items: MediaItem[] }) {
                   setActiveSlot(pending.slot);
                 }
               }}
-              className="ww-hero-fade absolute inset-0 h-full w-full object-cover"
+              className="ww-hero-fade absolute inset-x-0 top-0 aspect-[2/3] w-full object-contain sm:aspect-auto sm:h-full sm:object-cover"
               style={{
                 zIndex: 0,
                 objectPosition: isMobileView ? "center top" : "center",
-                transform: isMobileView && item.poster ? "scale(1.12)" : undefined,
-                transformOrigin: isMobileView && item.poster ? "center top" : undefined,
                 opacity:
                   i === activeSlot ? (trailerVisible && trailerKey && !isMobileView ? 0 : 1) : 0,
                 transition: "opacity 1200ms ease",
@@ -841,7 +839,7 @@ export function Hero({ items }: { items: MediaItem[] }) {
             there is no visible seam where the card meets the page. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[320px] sm:hidden"
+          className="pointer-events-none absolute inset-x-0 top-[calc(150vw-64px)] h-16 sm:hidden"
           style={{
             zIndex: 3,
             background: `linear-gradient(to bottom,
@@ -859,8 +857,8 @@ export function Hero({ items }: { items: MediaItem[] }) {
 
         {/* ── Content, bottom-left ── */}
         <div
-          className="absolute inset-x-[18px] bottom-[calc(12px+env(safe-area-inset-bottom))] flex flex-col items-center justify-end text-center sm:inset-x-auto sm:bottom-10 sm:left-10 sm:items-start sm:text-left"
-          style={{ zIndex: 100, maxWidth: 560 }}
+          className="relative flex flex-col items-center justify-end px-[18px] pb-3 pt-4 text-center sm:absolute sm:inset-x-auto sm:bottom-10 sm:left-10 sm:items-start sm:p-0 sm:text-left"
+          style={{ zIndex: 4, maxWidth: 560 }}
         >
           {/* Mobile posters include their own title artwork. */}
           {(!isMobileView || !item.poster) &&

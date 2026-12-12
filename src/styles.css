@@ -3076,14 +3076,10 @@ html.android-app [data-mobile-safe-page] .ww-hero-wrap {
   margin-top: calc(0px - var(--safe-top, 0px));
 }
 
-html.android-app [data-mobile-safe-page] .ww-hero-wrap > div:nth-child(2) {
-  height: calc(86svh + var(--safe-top, 0px)) !important;
-  min-height: calc(620px + var(--safe-top, 0px)) !important;
-}
-
 @media (min-width: 640px) {
   html.android-app [data-mobile-safe-page] .ww-hero-wrap > div:nth-child(2) {
     height: calc(82vh + var(--safe-top, 0px)) !important;
+    min-height: calc(640px + var(--safe-top, 0px)) !important;
   }
 }
 

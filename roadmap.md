@@ -43,4 +43,4 @@
 
 # Movies dock and poster report
 - [x] Keep phone dock search inside the dock; browser checks pass for Movies, TV Shows and Home at 320–768px, including Movies scroll compaction and search opening.
-- [ ] Inspect the reported poster problem after the user resends the missing screenshot.
+- [x] Keep featured posters proportional and contained, with details below; all four featured screens pass web and simulated Android checks, desktop controls remain visible, and build passes. Loading placeholders share the revised layout; catalog cards, details and profile backgrounds were read and already contain their artwork. Physical APK testing was not available.
