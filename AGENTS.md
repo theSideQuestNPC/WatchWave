@@ -21,6 +21,7 @@
 
 - The Christmas canvas alone owns bounded accumulating snow using the shared viewport height limit; do not render decorative gifts beside the bottom pile.
 - Dock scroll compaction uses a shared hysteresis helper and transform-only easing, keeping tab geometry stable and avoiding threshold flicker.
+- Phone dock width is viewport-bounded with flexible tabs and a reserved search slot, so active labels cannot push search outside the dock.
 - Third-party download notices distinguish media files from app assets and qualify liability and safe-harbour claims under applicable law.
 
 - Deferred discovery sections render cheap RowSkeleton fallbacks before mounting; Loading fallbacks preserve deferred requests rather than eagerly mounting expensive shelves.

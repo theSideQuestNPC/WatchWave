@@ -40,3 +40,7 @@
 - [x] Keep title failures title-specific, refresh image URLs, and retain generic cards only for non-title pages.
 - [x] Verify the exact Klaus link in Chromium and crawler metadata; thirteen tests and the build pass.
 - [ ] Verify on watchwave.pro after the latest code is deployed to its current external host; the existing live endpoint still redirects to the website image.
+
+# Movies dock and poster report
+- [x] Keep phone dock search inside the dock; browser checks pass for Movies, TV Shows and Home at 320–768px, including Movies scroll compaction and search opening.
+- [ ] Inspect the reported poster problem after the user resends the missing screenshot.
