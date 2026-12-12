@@ -1209,6 +1209,7 @@ export function Navbar() {
           className={`fixed inset-0 z-[200] flex flex-col bg-[#141414] ${
             tabletMode ? "" : "lg:hidden"
           }`}
+          style={{ paddingTop: "var(--safe-top, 0px)" }}
         >
           <div className="flex justify-between items-center px-[4%] h-[68px] shrink-0">
             <WatchWaveLogo

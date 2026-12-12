@@ -773,7 +773,6 @@ export function Hero({ items }: { items: MediaItem[] }) {
               className="ww-hero-fade absolute inset-0 h-full w-full object-cover"
               style={{
                 zIndex: 0,
-                objectFit: isMobileView && item.poster ? "contain" : "cover",
                 objectPosition: isMobileView ? "center top" : "center",
                 opacity:
                   i === activeSlot ? (trailerVisible && trailerKey && !isMobileView ? 0 : 1) : 0,
@@ -840,7 +839,7 @@ export function Hero({ items }: { items: MediaItem[] }) {
             there is no visible seam where the card meets the page. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[240px] sm:hidden"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[320px] sm:hidden"
           style={{
             zIndex: 3,
             background: `linear-gradient(to bottom,
