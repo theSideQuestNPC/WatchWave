@@ -3067,6 +3067,32 @@ html.android-app body {
   background-color: #141414;
 }
 
+html.android-app header.wwave-header > [aria-hidden="true"] {
+  opacity: 0 !important;
+}
+
+html.android-app [data-mobile-safe-page] .ww-hero-wrap {
+  margin-top: calc(0px - var(--safe-top, 0px));
+}
+
+html.android-app [data-mobile-safe-page] .ww-hero-wrap > div:nth-child(2) {
+  height: calc(86svh + var(--safe-top, 0px)) !important;
+  min-height: calc(620px + var(--safe-top, 0px)) !important;
+}
+
+@media (min-width: 640px) {
+  html.android-app [data-mobile-safe-page] .ww-hero-wrap > div:nth-child(2) {
+    height: calc(82vh + var(--safe-top, 0px)) !important;
+  }
+}
+
+@media (min-width: 768px) {
+  html.android-app [data-mobile-safe-page] .ww-hero-wrap > div:nth-child(2) {
+    height: calc(clamp(640px, 84vh, 900px) + var(--safe-top, 0px)) !important;
+    min-height: calc(640px + var(--safe-top, 0px)) !important;
+  }
+}
+
 /* The header keeps its own height and grows by the bar it now sits behind, so
    the logo and controls drop below the status bar instead of under it. Scoped
    to the <header> so the TV sidebar, which only borrows the class, is untouched. */

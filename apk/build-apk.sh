@@ -4,29 +4,55 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+ENV_FILE="${WATCHWAVE_ENV_FILE:-../.env}"
+if [ -f "$ENV_FILE" ]; then
+  while IFS= read -r line || [ -n "$line" ]; do
+    line="${line%$'\r'}"
+    case "$line" in ''|\#*) continue ;; *=*) ;; *) continue ;; esac
+    name="${line%%=*}"
+    value="${line#*=}"
+    value="${value%\"}"
+    value="${value#\"}"
+    value="${value%\'}"
+    value="${value#\'}"
+    case "$name" in
+      WATCHWAVE_KEYSTORE)
+        [ -n "${WATCHWAVE_KEYSTORE+x}" ] || export "WATCHWAVE_KEYSTORE=$value"
+        ;;
+      WATCHWAVE_KEY_ALIAS)
+        [ -n "${WATCHWAVE_KEY_ALIAS+x}" ] || export "WATCHWAVE_KEY_ALIAS=$value"
+        ;;
+      WATCHWAVE_KEYSTORE_PASSWORD)
+        [ -n "${WATCHWAVE_KEYSTORE_PASSWORD+x}" ] || export "WATCHWAVE_KEYSTORE_PASSWORD=$value"
+        ;;
+      WATCHWAVE_KEY_PASSWORD)
+        [ -n "${WATCHWAVE_KEY_PASSWORD+x}" ] || export "WATCHWAVE_KEY_PASSWORD=$value"
+        ;;
+    esac
+  done < "$ENV_FILE"
+fi
+
 SDK="${LOCALAPPDATA//\\//}/Android/Sdk"
 BT="${BUILD_TOOLS:-$SDK/build-tools/35.0.0}"
 PLATFORM="${ANDROID_JAR:-$SDK/platforms/android-36/android.jar}"
 [ -f "$PLATFORM" ] || PLATFORM="$SDK/platforms/android-34/android.jar"
 OUT=build/out
-KEYSTORE=build/keys/watchwave-debug.keystore
+USER_HOME="${USERPROFILE:-$HOME}"
+USER_HOME="${USER_HOME//\\//}"
+KEYSTORE="${WATCHWAVE_KEYSTORE:-$USER_HOME/.watchwave/watchwave-release.keystore}"
+KEY_ALIAS="${WATCHWAVE_KEY_ALIAS:-watchwave}"
+export WATCHWAVE_KEYSTORE_PASSWORD="${WATCHWAVE_KEYSTORE_PASSWORD:-android}"
+export WATCHWAVE_KEY_PASSWORD="${WATCHWAVE_KEY_PASSWORD:-$WATCHWAVE_KEYSTORE_PASSWORD}"
 FIND="${FIND:-/usr/bin/find}"
 
 [ -x "$BT/aapt2.exe" ] || { echo "aapt2 not found in $BT" >&2; exit 1; }
 [ -f "$PLATFORM" ] || { echo "android.jar not found at $PLATFORM" >&2; exit 1; }
-# The signing key identifies the app to Android. Keep this file safe and reuse
-# it for every release: an APK signed with a different key cannot install over
-# an existing install. It is created once here with the same debug credentials
-# the previous builds used.
+# The signing key identifies the app to Android. Reuse a persistent key across
+# checkouts; never generate a replacement silently, as Android will reject it.
 if [ ! -f "$KEYSTORE" ]; then
-  command -v keytool >/dev/null 2>&1 || { echo "keytool not found (install a JDK)" >&2; exit 1; }
-  mkdir -p "$(dirname "$KEYSTORE")"
-  echo "==> creating $KEYSTORE"
-  keytool -genkeypair -v \
-    -keystore "$KEYSTORE" -alias watchwave \
-    -storepass android -keypass android \
-    -keyalg RSA -keysize 2048 -validity 10000 \
-    -dname "CN=WatchWave, OU=WatchWave, O=WatchWave, L=Unknown, ST=Unknown, C=US" >/dev/null
+  echo "Signing keystore not found at $KEYSTORE; refusing to create a new signing identity." >&2
+  echo "Set WATCHWAVE_KEYSTORE to the existing WatchWave keystore." >&2
+  exit 1
 fi
 
 rm -rf "$OUT"
@@ -102,7 +128,9 @@ echo "==> zipalign"
 echo "==> apksigner"
 rm -f WatchWave.apk WatchWave.apk.idsig
 "$BT/apksigner.bat" sign \
-  --ks "$KEYSTORE" --ks-pass pass:android --key-pass pass:android \
+  --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" \
+  --ks-pass env:WATCHWAVE_KEYSTORE_PASSWORD \
+  --key-pass env:WATCHWAVE_KEY_PASSWORD \
   --out WatchWave.apk "$OUT/aligned.apk"
 
 "$BT/apksigner.bat" verify --print-certs WatchWave.apk | head -6
