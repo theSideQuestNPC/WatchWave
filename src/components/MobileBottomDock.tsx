@@ -104,7 +104,7 @@ export function MobileBottomDock({
   };
 
   const navMaxWidth = mode === "phone" ? "calc(100vw - 20px)" : "calc(100vw - 32px)";
-  const navWidth = mode === "pinned" ? undefined : "max-content";
+  const navWidth = mode === "phone" ? navMaxWidth : mode === "pinned" ? undefined : "max-content";
   const pinnedTabWidth = `calc(${base} * 2.6)`;
 
   const tabListRef = useRef<HTMLDivElement>(null);
@@ -148,7 +148,7 @@ export function MobileBottomDock({
         <div
           ref={tabListRef}
           className={`relative flex h-full min-w-0 items-center ${
-            mode === "pinned" ? "flex-none justify-center" : "flex-none"
+            mode === "phone" ? "flex-1 justify-between" : mode === "pinned" ? "flex-none justify-center" : "flex-none"
           }`}
           style={{ gap: S.tabGap }}
         >
