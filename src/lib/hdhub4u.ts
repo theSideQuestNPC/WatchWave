@@ -7,7 +7,7 @@
 // family.
 //
 // Chain: post -> host hop -> hubcloud.<tld>/drive/<id> -> gamerxyt token
-//        -> presigned r2.cloudflarestorage.com URL (28 800 s TTL).
+//        -> r2.cloudflarestorage.com or public r2.dev object.
 //
 // hubdrive.blog/file/<n> exposes the destination inline and needs no decoding.
 // hubcdn.club/file/<id> and greenmotors.club/?id=<b64> are s-b0t redirectors
@@ -50,6 +50,7 @@ export const PROXYABLE_HOSTS = [
   "hubcloud.in",
   "gamerxyt.com",
   "r2.cloudflarestorage.com",
+  "r2.dev",
   "hdstream4u.com",
 ] as const;
 
@@ -288,6 +289,35 @@ function extractSeed(html: string): string | null {
   return b ? b[1] : null;
 }
 
+function extractHubcdnObject(html: string): string | null {
+  const reurl = /\breurl\s*=\s*["']([^"']+)["']/i.exec(html)?.[1];
+  if (!reurl) return null;
+
+  try {
+    const redirect = new URL(reurl);
+    if (redirect.hostname !== "inventoryidea.com") return null;
+
+    const encoded = redirect.searchParams.get("r")?.replace(/ /g, "+");
+    if (!encoded || encoded.length > 4096) return null;
+
+    const landing = new URL(Buffer.from(encoded, "base64").toString("utf8"));
+    if (landing.hostname !== "hubcdn.club" || landing.pathname !== "/dl/") return null;
+
+    const object = new URL(landing.searchParams.get("link") ?? "");
+    if (
+      object.protocol !== "https:" ||
+      object.username ||
+      object.password ||
+      !/^[a-z0-9-]+\.r2\.dev$/i.test(object.hostname)
+    ) {
+      return null;
+    }
+    return object.href;
+  } catch {
+    return null;
+  }
+}
+
 const looksLikeUrl = (s: string) => /^https?:\/\/[^\s"'<>]+$/i.test(s);
 
 /** Plaintext is base64 of the URL; unwrap it, or accept a literal URL. */
@@ -515,7 +545,7 @@ export function parsePost(html: string): Entry[] {
 
 const FILE_ID = /\/file\/([A-Za-z0-9]+)/;
 const HUB_URL = /https?:\/\/hubcloud\.[a-z]+\/drive\/[A-Za-z0-9]+/i;
-const R2 = /https:\/\/[a-z0-9]+\.r2\.cloudflarestorage\.com\/[^"'\s<>\\]+/i;
+const R2 = /https:\/\/[a-z0-9-]+\.r2\.(?:cloudflarestorage\.com|dev)\/[^"'\s<>\\]+/i;
 
 function expiryOf(u: string): number | null {
   try {
@@ -610,6 +640,12 @@ async function viaGateway(e: Entry, hops: string[]): Promise<State> {
   hops.push(e.url);
   if (page.status === 404) return "dead";
   if (page.status >= 400) return "http_error";
+
+  const object = extractHubcdnObject(page.body);
+  if (object) {
+    hops.push(object);
+    return "ok";
+  }
 
   const inline = HUB_URL.exec(page.body);
   const seed = extractSeed(page.body);
@@ -1510,6 +1546,7 @@ async function selftest(): Promise<void> {
   await check("proxy allowlist", () => {
     assert.ok(isProxyableUrl("https://hubdrive.blog/file/1"));
     assert.ok(isProxyableUrl("https://a1b2.r2.cloudflarestorage.com/hub/x"));
+    assert.ok(isProxyableUrl("https://pub-49bc.r2.dev/object"));
     assert.ok(
       isProxyableUrl("https://a1b2.r2.cloudflarestorage.com/hub/x?X-Amz-Signature=a&X-Amz-Date=b"),
     );

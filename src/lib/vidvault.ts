@@ -334,7 +334,10 @@ async function readVariantStats(media: string): Promise<VariantStats> {
 }
 
 /** Subtitle labels only; the VTT urls are proxied like everything else. */
-async function readSubs(target: VidvaultTarget, id: string): Promise<{ label: string; url: string }[]> {
+async function readSubs(
+  target: VidvaultTarget,
+  id: string,
+): Promise<{ label: string; url: string }[]> {
   const res = await getText(subsUrl(target, id), { attempts: 1 });
   if (res.status !== 200) return [];
   try {

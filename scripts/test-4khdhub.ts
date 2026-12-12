@@ -96,55 +96,6 @@ function testIsProxyableUrl() {
       expect: true,
     },
   ];
-  const r2Cases = cases.filter((c) => c.url.includes("r2.cloudflarestorage.com"));
-  const fslCases = cases.filter((c) => c.url.includes("fsl.example.com"));
-  const gpdlCases = cases.filter((c) => c.url.includes("gpdl.example.com"));
-  const hubCases = cases.filter((c) => c.url.includes("hubcloud.example.com"));
-  let r2Pass = 0,
-    fslPass = 0,
-    gpdlPass = 0,
-    hubPass = 0;
-  for (const testCase of r2Cases) {
-    const actual = isProxyableUrl(testCase.url);
-    if (actual === testCase.expect) r2Pass++;
-    else
-      console.log(
-        `test-4khdhub: r2 FAIL url=${testCase.url} actual=${actual} expect=${testCase.expect}`,
-      );
-  }
-  for (const testCase of fslCases) {
-    const actual = isProxyableUrl(testCase.url);
-    if (actual === testCase.expect) fslPass++;
-    else
-      console.log(
-        `test-4khdhub: fsl FAIL url=${testCase.url} actual=${actual} expect=${testCase.expect}`,
-      );
-  }
-  for (const testCase of gpdlCases) {
-    const actual = isProxyableUrl(testCase.url);
-    if (actual === testCase.expect) gpdlPass++;
-    else
-      console.log(
-        `test-4khdhub: gpdl FAIL url=${testCase.url} actual=${actual} expect=${testCase.expect}`,
-      );
-  }
-  for (const testCase of hubCases) {
-    const actual = isProxyableUrl(testCase.url);
-    if (actual === testCase.expect) hubPass++;
-    else
-      console.log(
-        `test-4khdhub: hub FAIL url=${testCase.url} actual=${actual} expect=${testCase.expect}`,
-      );
-  }
-  console.log(
-    `test-4khdhub: r2 passed=${r2Pass}/${r2Cases.length} fsl passed=${fslPass}/${fslCases.length} gpdl passed=${gpdlPass}/${gpdlCases.length} hub passed=${hubPass}/${hubCases.length}`,
-  );
-  return (
-    r2Pass === r2Cases.length &&
-    fslPass === fslCases.length &&
-    gpdlPass === gpdlCases.length &&
-    hubPass === hubCases.length
-  );
   let passed = 0;
   for (const { url, expect } of cases) {
     const actual = isProxyableUrl(url);

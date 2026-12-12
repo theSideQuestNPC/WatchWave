@@ -105,6 +105,24 @@ class HttpError extends Error {
   }
 }
 
+function statusForSearchError(error: unknown): DirectStatus {
+  if (!(error instanceof HttpError)) return 502;
+
+  switch (error.status) {
+    case 403:
+      return 403;
+    case 404:
+      return 404;
+    case 451:
+      return 451;
+    case 429:
+    case 503:
+      return 503;
+    default:
+      return 502;
+  }
+}
+
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /* --------------------------------------------------------------- cookies */
@@ -266,8 +284,15 @@ const RE_META_REFRESH =
   /<meta[^>]+http-equiv=["']?refresh["']?[^>]+content=["'][^"']*url=([^"']+)["']/i;
 const RE_FILE_URL = /https:\/\/video-downloads\.googleusercontent\.com\/[^"'\s<]+/;
 
-const slugFromUrl = (url: string) =>
-  new URL(url).pathname.match(/^\/download-(.+?)\/?$/)?.[1] ?? null;
+const slugFromUrl = (url: string) => {
+  const parsed = new URL(url);
+  if (parsed.origin !== BASE) return null;
+  return (
+    parsed.pathname.match(/^\/download-(.+?)\/?$/)?.[1] ??
+    parsed.pathname.match(/^\/([^/]+)\/?$/)?.[1] ??
+    null
+  );
+};
 const downloadUrl = (slug: string) =>
   `${BASE}/download-${slug.replace(/^\/?download-/, "").replace(/^\/|\/$/g, "")}/`;
 
@@ -339,6 +364,7 @@ async function search(query: string): Promise<SearchHit[]> {
 
 function rankHits(hits: SearchHit[], target: AnimeflixTarget): SearchHit[] {
   const wanted = tokens(target.title ?? "");
+  const compactWanted = wanted.join("");
   const season = target.season ?? 1;
 
   return hits
@@ -349,6 +375,7 @@ function rankHits(hits: SearchHit[], target: AnimeflixTarget): SearchHit[] {
       let score = wanted.length > 0 ? (covered / wanted.length) * 10 : 5;
       if (covered < wanted.length) score -= 8;
       if (hit.title.toLowerCase() === (target.title ?? "").trim().toLowerCase()) score += 8;
+      if (compactWanted && tokens(hit.title).join("") === compactWanted) score += 12;
       if (hit.type === "series" || hit.type === "batch") score += 5;
       if (hit.type === "batch") score -= 1;
       if (hit.latestEpisode) score += 2;
@@ -450,12 +477,12 @@ const planCache = new Map<string, Plan>();
 async function plan(
   slug: string,
   opts: { qualities?: string[]; season?: number } = {},
+  pageUrl = downloadUrl(slug),
 ): Promise<Plan> {
-  const key = `${slug}:${opts.season ?? "all"}`;
+  const key = `${pageUrl}:${opts.season ?? "all"}`;
   const hit = planCache.get(key);
   if (hit && Date.now() - hit.at < PAGE_TTL_MS) return hit;
 
-  const pageUrl = downloadUrl(slug);
   const all = parseQualityCards(await get(pageUrl, { referer: BASE }), pageUrl);
   if (!all.length) throw new Error(`No quality blocks for ${slug}`);
 
@@ -709,7 +736,7 @@ async function harvest(
   const page = hit.url.startsWith("http") ? hit.url : downloadUrl(hit.slug);
   let prepared: Plan;
   try {
-    prepared = await plan(hit.slug, { season: target.season });
+    prepared = await plan(hit.slug, { season: target.season }, page);
   } catch (error) {
     return fail(page, error instanceof Error ? error.message : "no links yet");
   }
@@ -836,17 +863,23 @@ export async function resolveAnimeflix(target: AnimeflixTarget): Promise<Resolve
   if (running) return running;
 
   const run = (async (): Promise<Resolved> => {
-    let hits: SearchHit[] = [];
+    const searchPage = `${BASE}/?s=${encodeURIComponent(title)}`;
+    let hits: SearchHit[];
     try {
       hits = rankHits(await search(title), target);
-    } catch {
-      hits = [];
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return {
+        status: statusForSearchError(error),
+        payload: errorPayload(searchPage, message),
+        cached: false,
+      };
     }
     if (hits.length === 0) {
       return {
         status: 200,
         payload: emptyPayload("", "not in the catalogue", {
-          last_hop: `${BASE}/?s=${encodeURIComponent(title)}`,
+          last_hop: searchPage,
         }),
         cached: false,
       };
