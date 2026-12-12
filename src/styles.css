@@ -3,6 +3,7 @@
 @import "tw-animate-css";
 @import "./styles.fonts.css";
 .christmas-snow-layer {
+  display: none !important;
   position: fixed;
   inset: var(--safe-top, 0px) 0 0;
   z-index: 30;
@@ -3176,7 +3177,7 @@ html[data-mode="tv"] .holiday-gift-row .catalog-row-track {
   transition: transform 360ms cubic-bezier(0.45, 0, 0.2, 1);
 }
 [data-compact="true"] .ww-scroll-dock {
-  transform: scale(0.92);
+  transform: scale(0.88);
 }
 @media (prefers-reduced-motion: reduce) {
   .ww-scroll-dock {
