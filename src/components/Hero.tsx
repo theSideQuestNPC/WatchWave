@@ -209,7 +209,7 @@ export function HeroSkeleton() {
           boxShadow: "0 18px 50px rgba(0,0,0,0.8)",
         }}
       >
-        <div className="absolute inset-x-[18px] bottom-[calc(-35px+env(safe-area-inset-bottom))] flex flex-col items-center gap-3 sm:inset-x-auto sm:bottom-10 sm:left-10 sm:items-start">
+        <div className="absolute inset-x-[18px] bottom-[calc(12px+env(safe-area-inset-bottom))] flex flex-col items-center gap-3 sm:inset-x-auto sm:bottom-10 sm:left-10 sm:items-start">
           <div className="h-8 sm:h-12 w-56 sm:w-72 rounded bg-white/10" />
           <div className="h-4 w-40 rounded bg-white/10" />
           <div className="h-9 w-full max-w-[420px] rounded bg-white/10 sm:h-4" />
@@ -855,33 +855,34 @@ export function Hero({ items }: { items: MediaItem[] }) {
 
         {/* ── Content, bottom-left ── */}
         <div
-          className="absolute inset-x-[18px] bottom-[calc(-55px+env(safe-area-inset-bottom))] flex flex-col items-center justify-end text-center sm:inset-x-auto sm:bottom-10 sm:left-10 sm:items-start sm:text-left"
+          className="absolute inset-x-[18px] bottom-[calc(12px+env(safe-area-inset-bottom))] flex flex-col items-center justify-end text-center sm:inset-x-auto sm:bottom-10 sm:left-10 sm:items-start sm:text-left"
           style={{ zIndex: 100, maxWidth: 560 }}
         >
-          {/* Title logo or fallback */}
-          {logoUrl ? (
-            <img
-              src={logoUrl}
-              srcSet={getResponsiveTmdbSrcSet(logoUrl) || undefined}
-              sizes="min(82vw, 560px)"
-              alt={item.title}
-              loading="eager"
-              decoding="async"
-              className="mb-3 h-auto max-h-[94px] w-[82vw] object-contain object-center drop-shadow-[0_4px_4px_rgba(0,0,0,0.4)] sm:mb-3 sm:max-h-[132px] sm:w-auto sm:object-left-bottom"
-              style={{ maxWidth: "100%" }}
-            />
-          ) : (
-            <h1
-              className="mb-3 w-[82vw] line-clamp-2 text-center leading-[1.02] tracking-tight text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)] sm:mb-2.5 sm:w-auto sm:text-left"
-              style={{
-                fontFamily: NF_HERO_FONT,
-                fontWeight: 700,
-                fontSize: "clamp(1.75rem, 9vw, 3rem)",
-              }}
-            >
-              {item.type === "anime" ? formatAnimeHeroFallbackTitle(item.title) : item.title}
-            </h1>
-          )}
+          {/* Mobile posters include their own title artwork. */}
+          {(!isMobileView || !item.poster) &&
+            (logoUrl ? (
+              <img
+                src={logoUrl}
+                srcSet={getResponsiveTmdbSrcSet(logoUrl) || undefined}
+                sizes="min(82vw, 560px)"
+                alt={item.title}
+                loading="eager"
+                decoding="async"
+                className="mb-3 h-auto max-h-[94px] w-[82vw] object-contain object-center drop-shadow-[0_4px_4px_rgba(0,0,0,0.4)] sm:mb-3 sm:max-h-[132px] sm:w-auto sm:object-left-bottom"
+                style={{ maxWidth: "100%" }}
+              />
+            ) : (
+              <h1
+                className="mb-3 w-[82vw] line-clamp-2 text-center leading-[1.02] tracking-tight text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)] sm:mb-2.5 sm:w-auto sm:text-left"
+                style={{
+                  fontFamily: NF_HERO_FONT,
+                  fontWeight: 700,
+                  fontSize: "clamp(1.75rem, 9vw, 3rem)",
+                }}
+              >
+                {item.type === "anime" ? formatAnimeHeroFallbackTitle(item.title) : item.title}
+              </h1>
+            ))}
 
           {/* Meta row */}
           <div
