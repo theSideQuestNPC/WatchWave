@@ -874,7 +874,7 @@ export function Hero({ items }: { items: MediaItem[] }) {
 
         {/* ── Content, bottom-left ── */}
         <div
-          className="relative mt-auto flex shrink-0 flex-col items-center justify-end px-[18px] pb-[calc(var(--safe-bottom,0px)+14px)] pt-3 text-center sm:absolute sm:inset-x-auto sm:bottom-10 sm:left-10 sm:items-start sm:p-0 sm:text-left"
+          className="ww-hero-content relative mt-auto flex shrink-0 flex-col items-center justify-end px-[18px] pb-[calc(var(--safe-bottom,0px)+14px)] pt-3 text-center sm:absolute sm:inset-x-auto sm:bottom-10 sm:left-10 sm:items-start sm:p-0 sm:text-left"
           style={{ zIndex: 4, maxWidth: 560 }}
         >
           {/* Title logo shows on every screen size. */}

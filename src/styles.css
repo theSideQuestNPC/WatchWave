@@ -3062,6 +3062,26 @@ html.android-app {
   overscroll-behavior-y: none;
 }
 
+@media (max-width: 639px) {
+  html.android-app [data-mobile-safe-page] .ww-hero-surface {
+    overflow: visible !important;
+  }
+
+  html.android-app [data-mobile-safe-page] .ww-hero-content {
+    translate: none !important;
+    transform: translateY(clamp(68px, 9svh, 108px)) !important;
+    padding-bottom: 0 !important;
+  }
+
+  html.android-app [data-mobile-safe-page] .ww-hero-content [role="tablist"] {
+    margin-top: 12px !important;
+  }
+
+  html.android-app [data-mobile-safe-page] .ww-hero-wrap {
+    padding-bottom: clamp(136px, 18svh, 168px) !important;
+  }
+}
+
 /* Page colour runs to every screen edge instead of stopping at the bars. */
 html.android-app,
 html.android-app body {
@@ -3084,9 +3104,14 @@ html.android-app [data-mobile-safe-page] .ww-hero-wrap {
 }
 
 @media (min-width: 768px) {
+  html.android-app [data-mobile-safe-page] .ww-hero-wrap {
+    padding-top: calc(var(--safe-top, 0px) + var(--ww-header-content-height, 68px) + 16px) !important;
+    padding-bottom: 72px !important;
+  }
+
   html.android-app [data-mobile-safe-page] .ww-hero-wrap > div:nth-child(2) {
-    height: calc(clamp(640px, 84vh, 900px) + var(--safe-top, 0px)) !important;
-    min-height: calc(640px + var(--safe-top, 0px)) !important;
+    height: clamp(420px, 58vh, 520px) !important;
+    min-height: 0 !important;
   }
 }
 

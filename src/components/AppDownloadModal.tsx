@@ -8,7 +8,7 @@ export const APP_LINKS = {
   desktop:
     "https://github.com/theSideQuestNPC/WatchWave/releases/download/v2.2.5/WatchWave-Setup-v2.2.4.exe",
   android:
-    "https://github.com/theSideQuestNPC/WatchWave/releases/download/v2.2.5/WatchWave-2.2.5.apk",
+    "https://github.com/theSideQuestNPC/WatchWave/releases/download/v2.2.5.2/WatchWave-2.2.5.2.apk",
 };
 
 export function AppDownloadModal({ open, onClose }: { open: boolean; onClose: () => void }) {
