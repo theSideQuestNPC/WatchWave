@@ -61,6 +61,8 @@ public final class MainActivity extends Activity {
     private WebChromeClient.CustomViewCallback fullscreenCallback;
     private android.window.OnBackInvokedCallback backCallback;
     private boolean mediaPlaying;
+    private boolean playerOpen;
+    private boolean videoPlaying;
     private boolean barsHidden;
     private int safeTopPx;
     private int safeBottomPx;
@@ -85,13 +87,14 @@ public final class MainActivity extends Activity {
             + "var st=document.getElementById(sid);if(!st){st=document.createElement('style');st.id=sid;}"
             + "st.textContent='html.android-app::before{background:transparent!important}html.android-app header.wwave-header>[aria-hidden=\"true\"]{opacity:0!important}html.android-app header.wwave-header{box-sizing:content-box;padding-top:var(--safe-top,28px)!important}html.android-app [data-mobile-safe-page]{padding-top:var(--safe-top,28px)!important}html.android-app [data-mobile-safe-page] .ww-hero-wrap{margin-top:calc(0px - var(--safe-top,28px))!important}html.android-app [data-mobile-safe-page] .ww-hero-wrap>div:nth-child(2){height:min(calc(86svh + var(--safe-top,28px)),calc(100svh - 120px + var(--safe-top,28px) - var(--safe-bottom,0px)))!important;min-height:0!important}@media (min-width:640px){html.android-app [data-mobile-safe-page] .ww-hero-wrap>div:nth-child(2){height:min(calc(82vh + var(--safe-top,28px)),calc(100vh - 120px + var(--safe-top,28px) - var(--safe-bottom,0px)))!important}}@media (min-width:768px){html.android-app [data-mobile-safe-page] .ww-hero-wrap>div:nth-child(2){height:clamp(0px,calc(84vh + var(--safe-top,28px) - var(--safe-bottom,0px)),900px)!important;min-height:0!important}}@media (max-width:359px){html.android-app [data-ww-dock] nav{zoom:.92!important}}html.android-app [data-mobile-safe-page] .profile-picker-viewport{height:calc(100dvh - var(--safe-top,28px))!important}html.android-app [role=\"dialog\"][aria-labelledby=\"settings-title\"]{padding-top:var(--safe-top,28px)!important}html.android-app main[data-tv-content]:has([role=\"dialog\"][aria-labelledby=\"settings-title\"]){position:relative!important;z-index:150!important}html.android-app .christmas-ambient-decoration,html.android-app .christmas-snow-layer,html.android-app .christmas-snow-canvas{display:none!important}html.android-app [data-top-progress-bar],html.android-app [aria-hidden][class~=\"fixed\"][class~=\"top-0\"][class~=\"left-0\"][class~=\"right-0\"][class~=\"h-[3px]\"]{display:none!important}';"
             + "st.textContent+='html.android-app,html.android-app body,html.android-app #root{background-color:#141414!important}html.android-app [data-mobile-safe-page] .ww-hero-wrap{padding-top:0!important;padding-bottom:0!important}html.android-app [data-mobile-safe-page] .ww-hero-wrap>.ww-hero-surface{height:100dvh!important;min-height:0!important}@media (min-width:640px){html.android-app [data-mobile-safe-page] .ww-hero-wrap>.ww-hero-surface{height:min(calc(82vh + 60px - var(--ww-header-content-height,68px)),calc(100vh - 60px - var(--ww-header-content-height,68px) - var(--safe-bottom,0px)))!important}}@media (min-width:768px){html.android-app [data-mobile-safe-page] .ww-hero-wrap>.ww-hero-surface{height:clamp(0px,min(calc(84vh + 60px - var(--ww-header-content-height,68px) - var(--safe-bottom,0px)),calc(960px - var(--safe-top,28px) - var(--ww-header-content-height,68px))),900px)!important;min-height:0!important}}html.android-app [data-profile-picker-background]{position:fixed!important}html.android-app [data-profile-picker-shade]{-webkit-mask-image:linear-gradient(to bottom,transparent 0,black calc(var(--safe-top,28px) + 120px))!important;mask-image:linear-gradient(to bottom,transparent 0,black calc(var(--safe-top,28px) + 120px))!important}html.android-app [role=\"dialog\"][aria-labelledby=\"settings-title\"] button[aria-label=\"Back to settings\"]{display:grid!important}';"
-            + "st.textContent+='@media(max-width:639px){html.android-app [data-mobile-safe-page] .ww-hero-surface{overflow:visible!important}html.android-app [data-mobile-safe-page] .ww-hero-surface>div[style*=\"z-index: 4\"]{translate:none!important;transform:translateY(clamp(88px,11svh,112px))!important;padding-bottom:0!important}html.android-app [data-mobile-safe-page] .ww-hero-surface>div[style*=\"z-index: 4\"] [role=\"tablist\"]{margin-top:12px!important}html.android-app [data-mobile-safe-page] .ww-hero-wrap{padding-bottom:clamp(136px,18svh,168px)!important}}';"
+            + "st.textContent+='@media(max-width:639px){html.android-app [data-mobile-safe-page] .ww-hero-surface{overflow:visible!important}html.android-app [data-mobile-safe-page] .ww-hero-surface>div[style*=\"z-index: 4\"]{translate:none!important;transform:translateY(clamp(88px,12svh,128px))!important;padding-bottom:0!important}html.android-app [data-mobile-safe-page] .ww-hero-surface>div[style*=\"z-index: 4\"] [role=\"tablist\"]{margin-top:12px!important}html.android-app [data-mobile-safe-page] .ww-hero-wrap{padding-bottom:clamp(136px,18svh,168px)!important}}';"
             + "(document.head||document.documentElement).appendChild(st);"
             + "if(window.__watchwaveNativeHooks)return;window.__watchwaveNativeHooks=true;"
             + "var hideErrorToasts=function(){document.querySelectorAll('[data-sonner-toast]').forEach(function(t){"
             + "var text=(t.textContent||'').replace(/\\s+/g,' ').trim();"
-            + "if(/^Something went wrong\\s*Script error\\.?$/i.test(text))t.style.setProperty('display','none','important');});};"
-            + "hideErrorToasts();new MutationObserver(hideErrorToasts).observe(document.documentElement,{childList:true,subtree:true});"
+            + "if(/^Something went wrong[.!]?\\s*Script error\\.?$/i.test(text))t.style.setProperty('display','none','important');});};"
+            + "hideErrorToasts();var syncPlayerOpen=function(){try{Android.setPlayerOpen(!!(document.body&&document.body.hasAttribute('data-player-open')));}catch(err){}};"
+            + "syncPlayerOpen();new MutationObserver(function(){hideErrorToasts();syncPlayerOpen();}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['data-player-open']});"
             + "var sync=function(e){try{var x=e&&e.target;if(x&&(x.tagName==='VIDEO'||x.tagName==='AUDIO'))Android.setMediaState(!x.paused&&!x.ended,x.tagName==='VIDEO');}catch(err){}};"
             + "document.addEventListener('play',sync,true);"
             + "document.addEventListener('pause',sync,true);"
@@ -149,6 +152,8 @@ public final class MainActivity extends Activity {
                 fullscreenCallback = callback;
                 setPlayerOrientation(true);
                 mediaPlaying = true;
+                videoPlaying = true;
+                updateKeepScreenOn();
                 startMediaService();
                 webView.setVisibility(View.INVISIBLE);
                 if (progressBar != null) progressBar.setVisibility(View.GONE);
@@ -177,7 +182,8 @@ public final class MainActivity extends Activity {
             @Override
             public boolean onJsAlert(WebView view, String url, String message,
                                      android.webkit.JsResult result) {
-                if (message != null && message.trim().matches("(?i)script error\\.?")) {
+                if (message != null && message.trim().matches(
+                        "(?i)(?:something went wrong[.!]?\\s*)?script error\\.?")) {
                     android.util.Log.w(LOG_TAG, "Suppressed opaque JavaScript error alert");
                     result.cancel();
                     return true;
@@ -686,6 +692,8 @@ public final class MainActivity extends Activity {
         if (fullscreenCallback != null) fullscreenCallback.onCustomViewHidden();
         fullscreenCallback = null;
         mediaPlaying = false;
+        videoPlaying = false;
+        updateKeepScreenOn();
         stopService(new Intent(this, MediaPlaybackService.class));
     }
 
@@ -903,9 +911,19 @@ public final class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void setPlayerOpen(boolean open) {
+            runOnUiThread(() -> {
+                playerOpen = open;
+                updateKeepScreenOn();
+            });
+        }
+
+        @JavascriptInterface
         public void setMediaState(boolean playing, boolean video) {
             runOnUiThread(() -> {
                 mediaPlaying = playing;
+                videoPlaying = playing && video;
+                updateKeepScreenOn();
                 if (playing) startMediaService();
                 else stopService(new Intent(MainActivity.this, MediaPlaybackService.class));
             });
@@ -928,5 +946,14 @@ public final class MainActivity extends Activity {
         Intent intent = new Intent(this, MediaPlaybackService.class);
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent);
         else startService(intent);
+    }
+
+    private void updateKeepScreenOn() {
+        int flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
+        if (playerOpen || videoPlaying || fullscreenView != null) {
+            getWindow().addFlags(flag);
+        } else {
+            getWindow().clearFlags(flag);
+        }
     }
 }
