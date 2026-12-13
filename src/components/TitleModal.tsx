@@ -2454,6 +2454,28 @@ const TitleModalInner = memo(function TitleModalInner({
                       {genres.map((g) => g.name).join(", ")}
                     </p>
                   )}
+                  {!isAnime &&
+                    (data?.production_companies ?? []).some((p: any) => p?.logo_path) && (
+                      <div className="flex flex-wrap gap-2 pt-1" aria-label="Studios">
+                        {(data?.production_companies ?? [])
+                          .filter((p: any) => p?.logo_path)
+                          .slice(0, 4)
+                          .map((p: any) => (
+                            <span
+                              key={p.id ?? p.name}
+                              className="grid h-11 w-24 place-items-center rounded-md bg-white/95 px-2.5 py-1.5 shadow-sm"
+                            >
+                              <img
+                                src={`https://image.tmdb.org/t/p/w185${p.logo_path}`}
+                                alt={p.name}
+                                loading="lazy"
+                                decoding="async"
+                                className="max-h-full max-w-full object-contain"
+                              />
+                            </span>
+                          ))}
+                      </div>
+                    )}
                 </div>
               </section>
             )}
