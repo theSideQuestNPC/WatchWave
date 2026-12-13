@@ -2463,14 +2463,14 @@ const TitleModalInner = memo(function TitleModalInner({
                           .map((p: any) => (
                             <span
                               key={p.id ?? p.name}
-                              className="grid h-11 w-24 place-items-center rounded-xl bg-white/95 px-2.5 py-1.5 shadow-sm"
+                              className="flex h-12 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white/95 p-2 shadow-sm"
                             >
                               <img
                                 src={`https://image.tmdb.org/t/p/w185${p.logo_path}`}
                                 alt={p.name}
                                 loading="lazy"
                                 decoding="async"
-                                className="max-h-full max-w-full object-contain"
+                                className="block h-full w-full min-h-0 min-w-0 object-contain"
                               />
                             </span>
                           ))}
