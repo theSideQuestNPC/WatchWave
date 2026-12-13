@@ -7,7 +7,7 @@ import { friendlyError } from "@/lib/errors";
 import { api } from "@/lib/api";
 import { AppDownloadModal } from "@/components/AppDownloadModal";
 import { WatchWaveLogo } from "@/components/WatchWaveLogo";
-import { Download, UserRound, ArrowRight, Snowflake } from "lucide-react";
+import { Download, UserRound, ArrowRight, Snowflake, Loader2 } from "lucide-react";
 import { RECOVERY_EMAIL_KEY } from "@/lib/passwordRecovery";
 import { Button } from "@/components/ui/button";
 // HALLOWEEN
@@ -291,6 +291,7 @@ export function AuthPage() {
   >(null);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [guestStarting, setGuestStarting] = useState(false);
   const [showPw, setShowPw] = useState(false);
   const [showConfirmPw, setShowConfirmPw] = useState(false);
   const [agreed, setAgreed] = useState(false);
@@ -604,20 +605,34 @@ export function AuthPage() {
                 <Button
                   type="button"
                   variant="secondary"
-                  disabled={busy}
-                  className="h-auto min-h-12 w-full justify-between gap-2 py-3 text-sm font-semibold sm:text-base"
-                  onClick={() => {
+                  disabled={busy || guestStarting}
+                  aria-busy={guestStarting}
+                  className="h-auto min-h-12 w-full justify-between gap-2 py-3 text-sm font-semibold transition-[transform,background-color] active:scale-[0.985] disabled:opacity-100 sm:text-base"
+                  onClick={async () => {
+                    if (guestStarting) return;
+                    setGuestStarting(true);
                     try {
                       continueAsGuest();
-                      void navigate({ to: "/" });
+                      // Let the browser paint the loading state so the tap visibly registers.
+                      await new Promise((resolve) =>
+                        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+                      );
+                      await navigate({ to: "/" });
                     } catch {
                       setErr("Guest mode needs browser storage. Please allow it and try again.");
                       setErrField("form");
+                    } finally {
+                      setGuestStarting(false);
                     }
                   }}
                 >
                   <span className="inline-flex min-w-0 items-center gap-2">
-                    <UserRound size={19} className="shrink-0" /> Continue as guest
+                    {guestStarting ? (
+                      <Loader2 size={19} className="shrink-0 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <UserRound size={19} className="shrink-0" />
+                    )}
+                    {guestStarting ? "Opening guest mode…" : "Continue as guest"}
                   </span>
                   <span className="inline-flex shrink-0 items-center gap-2"><Snowflake size={16} className="guest-seasonal-mark" aria-hidden="true" /><ArrowRight size={18} /></span>
                 </Button>

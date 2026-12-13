@@ -2463,7 +2463,7 @@ const TitleModalInner = memo(function TitleModalInner({
                           .map((p: any) => (
                             <span
                               key={p.id ?? p.name}
-                              className="grid h-11 w-24 place-items-center rounded-md bg-white/95 px-2.5 py-1.5 shadow-sm"
+                              className="grid h-11 w-24 place-items-center rounded-xl bg-white/95 px-2.5 py-1.5 shadow-sm"
                             >
                               <img
                                 src={`https://image.tmdb.org/t/p/w185${p.logo_path}`}
