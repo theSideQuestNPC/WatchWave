@@ -3135,6 +3135,12 @@ html.android-app [data-mobile-safe-page] .profile-picker-viewport {
   height: calc(100dvh - var(--safe-top, 0px));
 }
 
+/* Profile picker background extends to top edge on Android app */
+html.android-app [data-profile-picker-background] {
+  top: calc(0px - var(--safe-top, 0px)) !important;
+  height: calc(100dvh + var(--safe-top, 0px)) !important;
+}
+
 html.android-app [data-ww-dock] {
   bottom: calc(var(--safe-bottom, env(safe-area-inset-bottom, 0px)) + 8px) !important;
 }

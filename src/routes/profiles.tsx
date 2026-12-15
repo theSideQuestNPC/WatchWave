@@ -579,7 +579,7 @@ function TvLayout({
       </div>
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 hidden bg-black md:block"
+        className="pointer-events-none fixed inset-y-0 hidden bg-black md:block"
         style={{ left: "calc(45% - 6px)", width: "8px" }}
       />
       <div className="profile-picker-viewport relative z-10 h-dvh overflow-hidden grid place-items-center px-4 py-6 md:py-10">
