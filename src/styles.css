@@ -3110,7 +3110,7 @@ html.android-app [data-mobile-safe-page] .ww-hero-wrap {
   }
 
   html.android-app [data-mobile-safe-page] .ww-hero-wrap > div:nth-child(2) {
-    height: clamp(420px, 58vh, 520px) !important;
+    height: clamp(420px, 50vh, 520px) !important;
     min-height: 0 !important;
   }
 }
@@ -3139,6 +3139,13 @@ html.android-app [data-mobile-safe-page] .profile-picker-viewport {
 html.android-app [data-profile-picker-background] {
   top: calc(0px - var(--safe-top, 0px)) !important;
   height: calc(100dvh + var(--safe-top, 0px)) !important;
+}
+
+/* Fix background extending from left side for tabs - ensure full width on mobile/tablet */
+html.android-app [data-profile-picker-background] {
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
 }
 
 html.android-app [data-ww-dock] {
@@ -3180,6 +3187,11 @@ html.android-app [data-ww-dock] {
   .holiday-gift-row .catalog-row-track {
     padding-left: clamp(142px, 42vw, 175px) !important;
   }
+}
+
+/* Add space above Holiday Reel section */
+.holiday-gift-row {
+  margin-top: clamp(16px, 3vh, 24px) !important;
 }
 
 html[data-mode="tv"] .holiday-gift-row .catalog-row-track {

@@ -102,6 +102,8 @@ public final class MainActivity extends Activity {
     private long pageLoadGeneration;
     private float downX;
     private float downY;
+    private int lastBottomInset;
+    private boolean keyboardVisible;
     private final Handler updateHandler = new Handler(Looper.getMainLooper());
     private Dialog updateDialog;
     private TextView updateMessage;
@@ -452,12 +454,20 @@ public final class MainActivity extends Activity {
                     }
                 }
             }
+            // Detect keyboard visibility: if bottom inset is significantly larger than safeBottom
+            // (which only includes navigation bar), the keyboard is showing
+            int diff = bottom - safeBottomPx;
+            boolean wasKeyboardVisible = keyboardVisible;
+            keyboardVisible = diff > dp(48);
+            
             if (top != safeTopPx || bottom != safeBottomPx
-                    || left != safeLeftPx || right != safeRightPx) {
+                    || left != safeLeftPx || right != safeRightPx
+                    || keyboardVisible != wasKeyboardVisible) {
                 safeTopPx = top;
                 safeBottomPx = bottom;
                 safeLeftPx = left;
                 safeRightPx = right;
+                lastBottomInset = bottom;
                 offsetProgressBar();
                 injectSafeInsets();
             }
@@ -1490,6 +1500,12 @@ public final class MainActivity extends Activity {
         if (fullscreenView != null) {
             exitFullscreen();
             return true;
+        }
+        // If keyboard is visible or was just dismissed, let the system handle it to hide the keyboard
+        // Don't treat back as app exit when the keyboard is active
+        if (keyboardVisible) {
+            // Let the system hide the keyboard by not consuming the event
+            return false;
         }
         if (webView == null) return false;
         if (backNavigationPending) return true;
