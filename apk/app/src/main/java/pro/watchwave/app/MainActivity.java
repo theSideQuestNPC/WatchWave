@@ -1,11 +1,19 @@
 package pro.watchwave.app;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.app.DownloadManager;
 import android.app.PictureInPictureParams;
+import android.content.ActivityNotFoundException;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.net.ConnectivityManager;
@@ -15,6 +23,13 @@ import android.net.NetworkRequest;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.Settings;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -37,14 +52,30 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 import android.util.Rational;
+import android.util.Log;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
 
 public final class MainActivity extends Activity {
     private static final String HOME_URL = "https://watchwave.pro/";
+    private static final String LATEST_RELEASE_API =
+            "https://api.github.com/repos/theSideQuestNPC/WatchWave/releases?per_page=20";
     private static final String LOG_TAG = "WatchWave";
     private static final int PAGE_BACKGROUND = 0xFF141414;
     private static final float STATUS_BAR_FALLBACK_CSS_PX = 28f;
+    private static final int INSTALL_PERMISSION_REQUEST = 4107;
+    private static final String APK_MIME_TYPE = "application/vnd.android.package-archive";
+    private static final String UPDATE_STATE_PREFERENCES = "mandatory_update_state";
+    private static final long UPDATE_CHECK_RETRY_DELAY_MS = 5 * 60 * 1000L;
     /** Content is laid out behind both bars; nothing is pushed away from the screen edges. */
     private static final int EDGE_TO_EDGE_FLAGS = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
             | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
@@ -71,6 +102,40 @@ public final class MainActivity extends Activity {
     private long pageLoadGeneration;
     private float downX;
     private float downY;
+    private final Handler updateHandler = new Handler(Looper.getMainLooper());
+    private Dialog updateDialog;
+    private TextView updateMessage;
+    private TextView updateProgressLabel;
+    private TextView updateProgressPercent;
+    private TextView updateAction;
+    private LinearLayout updateProgressContainer;
+    private ProgressBar updateProgressBar;
+    private Uri completedUpdateUri;
+    private String pendingUpdateCurrentVersion;
+    private String pendingUpdateVersion;
+    private String pendingUpdateUrl;
+    private final Runnable updateProgressPoll = new Runnable() {
+        @Override
+        public void run() {
+            pollUpdateProgress();
+        }
+    };
+    private UpdateRelease deferredUpdate;
+    private long updateDownloadId = -1;
+    private boolean updateReceiverRegistered;
+    private boolean activityResumed;
+    private boolean updateCheckInFlight;
+    private boolean updateCheckCompleted;
+    private final Runnable updateCheckRetry = this::checkForUpdate;
+    private final BroadcastReceiver updateDownloadReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (DownloadManager.ACTION_DOWNLOAD_COMPLETE.equals(intent.getAction())) {
+                long completedId = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1);
+                if (completedId == updateDownloadId) handleUpdateDownloadComplete(completedId);
+            }
+        }
+    };
 
     /**
      * Hooks the page up to the native shell: the app marker class for the Android-only
@@ -85,6 +150,7 @@ public final class MainActivity extends Activity {
             + "var st=document.getElementById(sid);if(!st){st=document.createElement('style');st.id=sid;}"
             + "st.textContent='html.android-app::before{background:transparent!important}html.android-app header.wwave-header>[aria-hidden=\"true\"]{opacity:0!important}html.android-app header.wwave-header{box-sizing:content-box;padding-top:var(--safe-top,28px)!important}html.android-app [data-mobile-safe-page]{padding-top:var(--safe-top,28px)!important}html.android-app [data-mobile-safe-page] .ww-hero-wrap{margin-top:calc(0px - var(--safe-top,28px))!important}html.android-app [data-mobile-safe-page] .ww-hero-wrap>div:nth-child(2){height:min(calc(86svh + var(--safe-top,28px)),calc(100svh - 120px + var(--safe-top,28px) - var(--safe-bottom,0px)))!important;min-height:0!important}@media (min-width:640px){html.android-app [data-mobile-safe-page] .ww-hero-wrap>div:nth-child(2){height:min(calc(82vh + var(--safe-top,28px)),calc(100vh - 120px + var(--safe-top,28px) - var(--safe-bottom,0px)))!important}}@media (min-width:768px){html.android-app [data-mobile-safe-page] .ww-hero-wrap>div:nth-child(2){height:clamp(0px,calc(84vh + var(--safe-top,28px) - var(--safe-bottom,0px)),900px)!important;min-height:0!important}}@media (max-width:359px){html.android-app [data-ww-dock] nav{zoom:.92!important}}html.android-app [data-mobile-safe-page] .profile-picker-viewport{height:calc(100dvh - var(--safe-top,28px))!important}html.android-app [role=\"dialog\"][aria-labelledby=\"settings-title\"]{padding-top:var(--safe-top,28px)!important}html.android-app main[data-tv-content]:has([role=\"dialog\"][aria-labelledby=\"settings-title\"]){position:relative!important;z-index:150!important}html.android-app .christmas-ambient-decoration,html.android-app .christmas-snow-layer,html.android-app .christmas-snow-canvas{display:none!important}html.android-app [data-top-progress-bar],html.android-app [aria-hidden][class~=\"fixed\"][class~=\"top-0\"][class~=\"left-0\"][class~=\"right-0\"][class~=\"h-[3px]\"]{display:none!important}';"
             + "st.textContent+='html.android-app,html.android-app body,html.android-app #root{background-color:#141414!important}html.android-app [data-mobile-safe-page] .ww-hero-wrap{padding-top:0!important;padding-bottom:0!important}html.android-app [data-mobile-safe-page] .ww-hero-wrap>.ww-hero-surface{height:100dvh!important;min-height:0!important}@media (min-width:640px){html.android-app [data-mobile-safe-page] .ww-hero-wrap>.ww-hero-surface{height:min(calc(82vh + 60px - var(--ww-header-content-height,68px)),calc(100vh - 60px - var(--ww-header-content-height,68px) - var(--safe-bottom,0px)))!important}}@media (min-width:768px){html.android-app [data-mobile-safe-page] .ww-hero-wrap>.ww-hero-surface{height:clamp(0px,min(calc(84vh + 60px - var(--ww-header-content-height,68px) - var(--safe-bottom,0px)),calc(960px - var(--safe-top,28px) - var(--ww-header-content-height,68px))),900px)!important;min-height:0!important}}html.android-app [data-profile-picker-background]{position:fixed!important}html.android-app [data-profile-picker-shade]{-webkit-mask-image:linear-gradient(to bottom,transparent 0,black calc(var(--safe-top,28px) + 120px))!important;mask-image:linear-gradient(to bottom,transparent 0,black calc(var(--safe-top,28px) + 120px))!important}html.android-app [role=\"dialog\"][aria-labelledby=\"settings-title\"] button[aria-label=\"Back to settings\"]{display:grid!important}';"
+            + "st.textContent+='@media (min-width:768px) and (orientation:landscape){html.android-app [data-mobile-safe-page] .ww-hero-wrap>.ww-hero-surface{height:100dvh!important;min-height:0!important}html.android-app [data-mobile-safe-page] .ww-hero-content{bottom:136px!important}}';"
             + "(document.head||document.documentElement).appendChild(st);"
             + "if(window.__watchwaveNativeHooks)return;window.__watchwaveNativeHooks=true;"
             + "var hideErrorToasts=function(){document.querySelectorAll('[data-sonner-toast]').forEach(function(t){"
@@ -251,6 +317,7 @@ public final class MainActivity extends Activity {
         registerNetworkMonitor();
         applySystemBars();
         registerBackHandler();
+        registerUpdateReceiver();
 
         Uri deepLink = getIntent() == null ? null : getIntent().getData();
         if (savedInstanceState != null) {
@@ -260,6 +327,9 @@ public final class MainActivity extends Activity {
         } else {
             webView.loadUrl(HOME_URL);
         }
+        updateHandler.postDelayed(() -> {
+            if (!restorePendingUpdate()) checkForUpdate();
+        }, 2500L);
     }
 
     /**
@@ -623,6 +693,630 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private void registerUpdateReceiver() {
+        IntentFilter filter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(updateDownloadReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(updateDownloadReceiver, filter);
+        }
+        updateReceiverRegistered = true;
+    }
+
+    private void checkForUpdate() {
+        if (isFinishing() || isDestroyed() || updateCheckInFlight || updateCheckCompleted) return;
+        updateCheckInFlight = true;
+        new Thread(() -> {
+            UpdateRelease release = null;
+            boolean retry = false;
+            try {
+                release = fetchLatestRelease();
+            } catch (IOException | JSONException | PackageManager.NameNotFoundException error) {
+                Log.w(LOG_TAG, "GitHub update check failed", error);
+                retry = true;
+            }
+            UpdateRelease foundRelease = release;
+            boolean shouldRetry = retry;
+            runOnUiThread(() -> {
+                updateCheckInFlight = false;
+                if (shouldRetry) {
+                    if (!isFinishing() && !isDestroyed()) {
+                        updateHandler.removeCallbacks(updateCheckRetry);
+                        updateHandler.postDelayed(
+                                updateCheckRetry, UPDATE_CHECK_RETRY_DELAY_MS);
+                    }
+                    return;
+                }
+                updateCheckCompleted = true;
+                updateHandler.removeCallbacks(updateCheckRetry);
+                if (foundRelease != null) showMandatoryUpdate(foundRelease);
+            });
+        }, "watchwave-update-check").start();
+    }
+
+    private UpdateRelease fetchLatestRelease()
+            throws IOException, JSONException, PackageManager.NameNotFoundException {
+        HttpURLConnection connection = (HttpURLConnection) new URL(LATEST_RELEASE_API)
+                .openConnection();
+        connection.setConnectTimeout(8000);
+        connection.setReadTimeout(8000);
+        connection.setRequestProperty("Accept", "application/vnd.github+json");
+        connection.setRequestProperty("User-Agent", "WatchWave-Android");
+        try {
+            int responseCode = connection.getResponseCode();
+            if (responseCode != HttpURLConnection.HTTP_OK) {
+                throw new IOException("GitHub update API returned HTTP " + responseCode);
+            }
+
+            StringBuilder response = new StringBuilder();
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(connection.getInputStream(), "UTF-8"))) {
+                String line;
+                while ((line = reader.readLine()) != null) response.append(line);
+            }
+
+            JSONArray releases = new JSONArray(response.toString());
+            PackageInfo installed = getPackageManager().getPackageInfo(getPackageName(), 0);
+            String installedVersion = installed.versionName == null ? "" : installed.versionName;
+            if (!isNumericVersion(installedVersion)) {
+                throw new IOException("Installed or release version has an invalid format.");
+            }
+
+            UpdateRelease newestApk = null;
+            for (int releaseIndex = 0; releaseIndex < releases.length(); releaseIndex++) {
+                JSONObject release = releases.getJSONObject(releaseIndex);
+                if (release.optBoolean("draft") || release.optBoolean("prerelease")) continue;
+                String version = release.optString("tag_name", "").replaceFirst("^[vV]", "");
+                if (!isNumericVersion(version)) continue;
+                int versionOrder = compareVersions(installedVersion, version);
+                if (versionOrder == Integer.MIN_VALUE) {
+                    throw new IOException("A GitHub release version is too large to compare.");
+                }
+                if (versionOrder >= 0
+                        || (newestApk != null
+                                && compareVersions(version, newestApk.version) <= 0)) continue;
+
+                JSONArray assets = release.optJSONArray("assets");
+                if (assets == null) continue;
+                for (int assetIndex = 0; assetIndex < assets.length(); assetIndex++) {
+                    JSONObject asset = assets.getJSONObject(assetIndex);
+                    String name = asset.optString("name", "");
+                    String downloadUrl = asset.optString("browser_download_url", "");
+                    if (!name.startsWith("WatchWave-") || !name.endsWith(".apk")) continue;
+                    if (!isTrustedUpdateUrl(downloadUrl)) {
+                        throw new IOException(
+                                "Release APK URL is not a trusted GitHub release.");
+                    }
+                    newestApk = new UpdateRelease(installedVersion, version, downloadUrl);
+                    break;
+                }
+            }
+
+            return newestApk;
+        } finally {
+            connection.disconnect();
+        }
+    }
+
+    private static boolean isTrustedUpdateUrl(String downloadUrl) {
+        if (downloadUrl == null) return false;
+        Uri uri = Uri.parse(downloadUrl);
+        String path = uri.getPath();
+        return "https".equalsIgnoreCase(uri.getScheme())
+                && "github.com".equalsIgnoreCase(uri.getHost())
+                && path != null
+                && path.startsWith("/theSideQuestNPC/WatchWave/releases/download/");
+    }
+
+    private boolean restorePendingUpdate() {
+        SharedPreferences state = getSharedPreferences(
+                UPDATE_STATE_PREFERENCES, MODE_PRIVATE);
+        long downloadId = state.getLong("download_id", -1L);
+        if (downloadId < 0) return false;
+
+        String currentVersion = state.getString("current_version", null);
+        String version = state.getString("target_version", null);
+        String downloadUrl = state.getString("download_url", null);
+        if (!isNumericVersion(currentVersion)
+                || !isNumericVersion(version)
+                || compareVersions(currentVersion, version) >= 0
+                || !isTrustedUpdateUrl(downloadUrl)) {
+            clearPersistedUpdateState();
+            return false;
+        }
+
+        pendingUpdateCurrentVersion = currentVersion;
+        pendingUpdateVersion = version;
+        pendingUpdateUrl = downloadUrl;
+        updateDownloadId = downloadId;
+        finishUpdateIfInstalled();
+        if (pendingUpdateVersion == null) return false;
+
+        showMandatoryUpdate(new UpdateRelease(currentVersion, version, downloadUrl));
+        resumeUpdateDownloadUi();
+        return true;
+    }
+
+    private void resumeUpdateDownloadUi() {
+        if (updateDownloadId < 0
+                || updateDialog == null
+                || !updateDialog.isShowing()
+                || updateProgressContainer == null) return;
+        updateProgressContainer.setVisibility(View.VISIBLE);
+        if (completedUpdateUri != null) {
+            updateProgress(1, 1);
+            updateProgressLabel.setText("Download complete");
+            updateMessage.setText("The update wasn’t installed. Tap below to try again.");
+            updateAction.setText("Open installer");
+            updateAction.setEnabled(true);
+            updateAction.setAlpha(1f);
+            return;
+        }
+        updateProgressLabel.setText("Checking download");
+        updateProgressPercent.setText("");
+        updateProgressBar.setIndeterminate(true);
+        updateAction.setText("Downloading…");
+        updateAction.setEnabled(false);
+        updateAction.setAlpha(0.62f);
+        updateHandler.removeCallbacks(updateProgressPoll);
+        updateHandler.post(updateProgressPoll);
+    }
+
+    private boolean persistUpdateDownload() {
+        boolean saved = getSharedPreferences(UPDATE_STATE_PREFERENCES, MODE_PRIVATE)
+                .edit()
+                .putLong("download_id", updateDownloadId)
+                .putString("current_version", pendingUpdateCurrentVersion)
+                .putString("target_version", pendingUpdateVersion)
+                .putString("download_url", pendingUpdateUrl)
+                .commit();
+        if (!saved) Log.e(LOG_TAG, "Unable to save the WatchWave update download state");
+        return saved;
+    }
+
+    private void clearPersistedUpdateState() {
+        boolean cleared = getSharedPreferences(UPDATE_STATE_PREFERENCES, MODE_PRIVATE)
+                .edit()
+                .clear()
+                .commit();
+        if (!cleared) Log.e(LOG_TAG, "Unable to clear the WatchWave update download state");
+    }
+
+    private void removeUpdateDownload(long downloadId) {
+        if (downloadId < 0) return;
+        try {
+            DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+            if (manager == null) {
+                Log.w(LOG_TAG, "Unable to remove the WatchWave update download record");
+                return;
+            }
+            manager.remove(downloadId);
+        } catch (RuntimeException error) {
+            Log.w(LOG_TAG, "Unable to remove the WatchWave update download record", error);
+        }
+    }
+
+    private static boolean isNumericVersion(String version) {
+        return version != null && version.matches("\\d+(\\.\\d+)*");
+    }
+
+    private static int compareVersions(String left, String right) {
+        if (!isNumericVersion(left) || !isNumericVersion(right)) return Integer.MIN_VALUE;
+        String[] leftParts = left.split("\\.");
+        String[] rightParts = right.split("\\.");
+        int parts = Math.max(leftParts.length, rightParts.length);
+        try {
+            for (int i = 0; i < parts; i++) {
+                long leftPart = i < leftParts.length ? Long.parseLong(leftParts[i]) : 0;
+                long rightPart = i < rightParts.length ? Long.parseLong(rightParts[i]) : 0;
+                if (leftPart != rightPart) return Long.compare(leftPart, rightPart);
+            }
+        } catch (NumberFormatException invalidPart) {
+            return Integer.MIN_VALUE;
+        }
+        return 0;
+    }
+
+    private void showMandatoryUpdate(UpdateRelease release) {
+        if (isFinishing() || isDestroyed()) return;
+        if (!activityResumed) {
+            deferredUpdate = release;
+            return;
+        }
+        pendingUpdateCurrentVersion = release.currentVersion;
+        pendingUpdateVersion = release.version;
+        pendingUpdateUrl = release.downloadUrl;
+        if (updateDialog != null && updateDialog.isShowing()) return;
+
+        Dialog dialog = new Dialog(this);
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(24), dp(26), dp(24), dp(24));
+        GradientDrawable cardBackground = new GradientDrawable();
+        cardBackground.setColor(0xFF141414);
+        cardBackground.setCornerRadius(dp(24));
+        card.setBackground(cardBackground);
+
+        TextView brand = createUpdateText(
+                "WATCHWAVE", 12, Color.WHITE, true);
+        brand.setLetterSpacing(0.2f);
+        card.addView(brand);
+
+        TextView heading = createUpdateText(
+                "Update required", 24, Color.WHITE, true);
+        LinearLayout.LayoutParams headingParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        headingParams.topMargin = dp(18);
+        card.addView(heading, headingParams);
+
+        SpannableStringBuilder versionLine = new SpannableStringBuilder();
+        versionLine.append(pendingUpdateCurrentVersion);
+        int arrowStart = versionLine.length();
+        versionLine.append("  →  ");
+        versionLine.setSpan(
+                new ForegroundColorSpan(0xFFE50914),
+                arrowStart,
+                versionLine.length(),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        int newVersionStart = versionLine.length();
+        versionLine.append(pendingUpdateVersion);
+        versionLine.setSpan(
+                new ForegroundColorSpan(0xFFE50914),
+                newVersionStart,
+                versionLine.length(),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        TextView versions = createUpdateText(
+                versionLine, 15, Color.WHITE, true);
+        versions.setPadding(dp(14), dp(12), dp(14), dp(12));
+        GradientDrawable versionBackground = new GradientDrawable();
+        versionBackground.setColor(0xFF26262B);
+        versionBackground.setCornerRadius(dp(14));
+        versions.setBackground(versionBackground);
+        LinearLayout.LayoutParams versionParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        versionParams.topMargin = dp(16);
+        card.addView(versions, versionParams);
+
+        updateMessage = createUpdateText(
+                "A new version is ready. Download it to keep using WatchWave.",
+                14,
+                0xFFA1A1AA,
+                false);
+        updateMessage.setLineSpacing(dp(3), 1f);
+        LinearLayout.LayoutParams messageParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        messageParams.topMargin = dp(14);
+        card.addView(updateMessage, messageParams);
+
+        updateProgressContainer = new LinearLayout(this);
+        updateProgressContainer.setOrientation(LinearLayout.VERTICAL);
+        updateProgressContainer.setVisibility(View.GONE);
+        LinearLayout progressDetails = new LinearLayout(this);
+        progressDetails.setGravity(Gravity.CENTER_VERTICAL);
+        updateProgressLabel = createUpdateText(
+                "Downloading update", 12, 0xFFA1A1AA, false);
+        progressDetails.addView(
+                updateProgressLabel,
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        updateProgressPercent = createUpdateText("0%", 12, Color.WHITE, true);
+        progressDetails.addView(updateProgressPercent);
+        updateProgressContainer.addView(progressDetails);
+
+        updateProgressBar = new ProgressBar(
+                this, null, android.R.attr.progressBarStyleHorizontal);
+        updateProgressBar.setMax(100);
+        updateProgressBar.setIndeterminate(false);
+        updateProgressBar.setProgressTintList(
+                android.content.res.ColorStateList.valueOf(0xFFE50914));
+        updateProgressBar.setProgressBackgroundTintList(
+                android.content.res.ColorStateList.valueOf(0xFF333338));
+        LinearLayout.LayoutParams progressBarParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(4));
+        progressBarParams.topMargin = dp(10);
+        updateProgressContainer.addView(updateProgressBar, progressBarParams);
+        LinearLayout.LayoutParams progressContainerParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        progressContainerParams.topMargin = dp(20);
+        card.addView(updateProgressContainer, progressContainerParams);
+
+        updateAction = createUpdateText(
+                "Download and install", 15, Color.WHITE, true);
+        updateAction.setGravity(Gravity.CENTER);
+        updateAction.setMinHeight(dp(52));
+        updateAction.setPadding(dp(18), dp(14), dp(18), dp(14));
+        updateAction.setClickable(true);
+        updateAction.setFocusable(true);
+        GradientDrawable actionBackground = new GradientDrawable();
+        actionBackground.setColor(0xFFE50914);
+        actionBackground.setCornerRadius(dp(999));
+        updateAction.setBackground(actionBackground);
+        updateAction.setOnClickListener(view -> beginUpdateInstall());
+        LinearLayout.LayoutParams actionParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        actionParams.topMargin = dp(22);
+        card.addView(updateAction, actionParams);
+
+        dialog.setContentView(card);
+        dialog.setCancelable(false);
+        dialog.setCanceledOnTouchOutside(false);
+        dialog.setOnDismissListener(ignored -> clearUpdateDialogViews());
+        dialog.show();
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawable(
+                    new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+            window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            WindowManager.LayoutParams params = window.getAttributes();
+            params.dimAmount = 0.82f;
+            window.setAttributes(params);
+            window.setLayout(
+                    Math.min(
+                            dp(440),
+                            getResources().getDisplayMetrics().widthPixels - dp(36)),
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+        updateDialog = dialog;
+    }
+
+    private TextView createUpdateText(
+            CharSequence text, float sizeSp, int color, boolean bold) {
+        TextView view = new TextView(this);
+        view.setText(text);
+        view.setTextColor(color);
+        view.setTextSize(sizeSp);
+        view.setIncludeFontPadding(false);
+        view.setTypeface(android.graphics.Typeface.create(
+                "sans-serif", bold
+                        ? android.graphics.Typeface.BOLD
+                        : android.graphics.Typeface.NORMAL));
+        return view;
+    }
+
+    private void clearUpdateDialogViews() {
+        updateMessage = null;
+        updateProgressLabel = null;
+        updateProgressPercent = null;
+        updateAction = null;
+        updateProgressContainer = null;
+        updateProgressBar = null;
+    }
+
+    private void beginUpdateInstall() {
+        if (pendingUpdateUrl == null || updateDialog == null) return;
+        if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+            updateMessage.setText(
+                    "Allow WatchWave to install this update in Android settings, then return here.");
+            try {
+                Intent settings = new Intent(
+                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getPackageName()));
+                startActivityForResult(settings, INSTALL_PERMISSION_REQUEST);
+            } catch (ActivityNotFoundException error) {
+                Log.e(LOG_TAG, "Unable to open Android's install-permission settings", error);
+                updateMessage.setText("Open Android settings and allow WatchWave to install updates.");
+            }
+            return;
+        }
+        if (completedUpdateUri != null) {
+            launchUpdateInstaller(completedUpdateUri);
+            return;
+        }
+        startUpdateDownload();
+    }
+
+    private void startUpdateDownload() {
+        DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+        if (manager == null || pendingUpdateUrl == null) {
+            updateMessage.setText("The update download is unavailable. Try again later.");
+            return;
+        }
+
+        updateHandler.removeCallbacks(updateProgressPoll);
+        completedUpdateUri = null;
+        updateMessage.setText("Downloading version " + pendingUpdateVersion + ".");
+        updateProgressContainer.setVisibility(View.VISIBLE);
+        updateProgressLabel.setText("Starting download");
+        updateProgressPercent.setText("0%");
+        updateProgressBar.setIndeterminate(true);
+        updateAction.setText("Downloading…");
+        updateAction.setEnabled(false);
+        updateAction.setAlpha(0.62f);
+
+        try {
+            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(pendingUpdateUrl));
+            request.setTitle("WatchWave " + pendingUpdateVersion);
+            request.setDescription("Downloading the WatchWave update");
+            request.setMimeType(APK_MIME_TYPE);
+            request.setNotificationVisibility(
+                    DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            request.setAllowedOverMetered(true);
+            request.setDestinationInExternalFilesDir(
+                    this,
+                    Environment.DIRECTORY_DOWNLOADS,
+                    "WatchWave-" + pendingUpdateVersion + ".apk");
+            updateDownloadId = manager.enqueue(request);
+            if (!persistUpdateDownload()) {
+                removeUpdateDownload(updateDownloadId);
+                updateDownloadId = -1;
+                showUpdateDownloadFailure();
+                return;
+            }
+            updateHandler.post(updateProgressPoll);
+        } catch (RuntimeException error) {
+            Log.e(LOG_TAG, "Unable to download the WatchWave update", error);
+            showUpdateDownloadFailure();
+        }
+    }
+
+    private void pollUpdateProgress() {
+        if (updateDownloadId < 0 || updateDialog == null || !updateDialog.isShowing()) return;
+        DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+        if (manager == null) {
+            showUpdateDownloadFailure();
+            return;
+        }
+
+        DownloadManager.Query query = new DownloadManager.Query().setFilterById(updateDownloadId);
+        try (Cursor cursor = manager.query(query)) {
+            if (cursor == null || !cursor.moveToFirst()) {
+                showUpdateDownloadFailure();
+                return;
+            }
+            int status = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
+            if (status == DownloadManager.STATUS_SUCCESSFUL
+                    || status == DownloadManager.STATUS_FAILED) {
+                handleUpdateDownloadComplete(updateDownloadId);
+                return;
+            }
+
+            long downloaded = cursor.getLong(
+                    cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
+            long total = cursor.getLong(
+                    cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
+            updateProgress(downloaded, total);
+            updateHandler.postDelayed(updateProgressPoll, 350L);
+        } catch (RuntimeException error) {
+            Log.e(LOG_TAG, "Unable to read the WatchWave update download progress", error);
+            showUpdateDownloadFailure();
+        }
+    }
+
+    private void updateProgress(long downloaded, long total) {
+        if (updateProgressBar == null || updateProgressLabel == null) return;
+        boolean hasTotal = total > 0;
+        updateProgressBar.setIndeterminate(!hasTotal);
+        if (!hasTotal) {
+            updateProgressPercent.setText("");
+            updateProgressLabel.setText("Downloading update");
+            return;
+        }
+        int percent = (int) Math.min(100, downloaded * 100L / total);
+        updateProgressBar.setProgress(percent);
+        updateProgressPercent.setText(percent + "%");
+        updateProgressLabel.setText(
+                "Downloaded " + formatUpdateBytes(downloaded) + " of " + formatUpdateBytes(total));
+    }
+
+    private String formatUpdateBytes(long bytes) {
+        if (bytes < 1024L * 1024L) return (bytes / 1024L) + " KB";
+        return String.format(java.util.Locale.US, "%.1f MB", bytes / (1024d * 1024d));
+    }
+
+    private void handleUpdateDownloadComplete(long downloadId) {
+        if (downloadId != updateDownloadId) return;
+        if (completedUpdateUri != null) return;
+        updateHandler.removeCallbacks(updateProgressPoll);
+        DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+        if (manager == null) {
+            showUpdateDownloadFailure();
+            return;
+        }
+
+        DownloadManager.Query query = new DownloadManager.Query().setFilterById(downloadId);
+        try (Cursor cursor = manager.query(query)) {
+            if (cursor == null || !cursor.moveToFirst()) {
+                showUpdateDownloadFailure();
+                return;
+            }
+            int status = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
+            if (status == DownloadManager.STATUS_SUCCESSFUL) {
+                Uri apkUri = manager.getUriForDownloadedFile(downloadId);
+                if (apkUri == null) {
+                    showUpdateDownloadFailure();
+                    return;
+                }
+                completedUpdateUri = apkUri;
+                updateProgress(1, 1);
+                updateProgressLabel.setText("Download complete");
+                updateMessage.setText("Confirm the update in Android’s installer.");
+                updateAction.setText("Open installer");
+                updateAction.setEnabled(true);
+                updateAction.setAlpha(1f);
+                launchUpdateInstaller(apkUri);
+            } else if (status == DownloadManager.STATUS_FAILED) {
+                showUpdateDownloadFailure();
+            }
+        } catch (RuntimeException error) {
+            Log.e(LOG_TAG, "Unable to read the WatchWave update download status", error);
+            showUpdateDownloadFailure();
+        }
+    }
+
+    private void launchUpdateInstaller(Uri apkUri) {
+        Intent installer = new Intent(Intent.ACTION_VIEW);
+        installer.setDataAndType(apkUri, APK_MIME_TYPE);
+        installer.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try {
+            updateMessage.setText("Confirm the update in Android’s installer.");
+            startActivity(installer);
+        } catch (ActivityNotFoundException | SecurityException error) {
+            Log.e(LOG_TAG, "Unable to open Android's APK installer", error);
+            updateMessage.setText("Android could not open the installer. Try opening it again.");
+            updateAction.setText("Open installer");
+            updateAction.setEnabled(true);
+            updateAction.setAlpha(1f);
+        }
+    }
+
+    private void showUpdateDownloadFailure() {
+        updateHandler.removeCallbacks(updateProgressPoll);
+        updateDownloadId = -1;
+        completedUpdateUri = null;
+        clearPersistedUpdateState();
+        if (updateProgressContainer != null) updateProgressContainer.setVisibility(View.GONE);
+        if (updateMessage != null) {
+            updateMessage.setText("The update download failed. Check your connection and retry.");
+        }
+        if (updateAction != null) {
+            updateAction.setText("Retry download");
+            updateAction.setEnabled(true);
+            updateAction.setAlpha(1f);
+        }
+    }
+
+    private void finishUpdateIfInstalled() {
+        if (pendingUpdateVersion == null) return;
+        try {
+            PackageInfo installed = getPackageManager().getPackageInfo(getPackageName(), 0);
+            if (installed.versionName == null
+                    || compareVersions(installed.versionName, pendingUpdateVersion) < 0) {
+                if (completedUpdateUri != null && updateMessage != null) {
+                    updateMessage.setText("The update wasn’t installed. Tap below to try again.");
+                    updateAction.setText("Open installer");
+                    updateAction.setEnabled(true);
+                    updateAction.setAlpha(1f);
+                }
+                return;
+            }
+            updateHandler.removeCallbacks(updateProgressPoll);
+            removeUpdateDownload(updateDownloadId);
+            if (updateDialog != null) {
+                updateDialog.dismiss();
+                updateDialog = null;
+            }
+            pendingUpdateCurrentVersion = null;
+            pendingUpdateVersion = null;
+            pendingUpdateUrl = null;
+            completedUpdateUri = null;
+            updateDownloadId = -1;
+            clearPersistedUpdateState();
+        } catch (PackageManager.NameNotFoundException error) {
+            Log.e(LOG_TAG, "Unable to verify the installed WatchWave version", error);
+        }
+    }
+
+    private static final class UpdateRelease {
+        final String currentVersion;
+        final String version;
+        final String downloadUrl;
+
+        UpdateRelease(String currentVersion, String version, String downloadUrl) {
+            this.currentVersion = currentVersion;
+            this.version = version;
+            this.downloadUrl = downloadUrl;
+        }
+    }
+
     private void handleNativeGesture(float upX, float upY) {
         if (fullscreenView != null || webView == null) return;
         float dx = upX - downX;
@@ -711,6 +1405,37 @@ public final class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        activityResumed = true;
+        finishUpdateIfInstalled();
+        if (deferredUpdate != null) {
+            UpdateRelease release = deferredUpdate;
+            deferredUpdate = null;
+            showMandatoryUpdate(release);
+        }
+        resumeUpdateDownloadUi();
+    }
+
+    @Override
+    protected void onPause() {
+        activityResumed = false;
+        super.onPause();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != INSTALL_PERMISSION_REQUEST) return;
+        if (Build.VERSION.SDK_INT >= 26 && getPackageManager().canRequestPackageInstalls()) {
+            beginUpdateInstall();
+        } else if (updateMessage != null) {
+            updateMessage.setText(
+                    "Allow WatchWave to install this update in Android settings, then return here.");
+        }
+    }
+
+    @Override
     public void onPictureInPictureModeChanged(boolean inPictureInPictureMode,
                                               android.content.res.Configuration newConfig) {
         super.onPictureInPictureModeChanged(inPictureInPictureMode, newConfig);
@@ -761,6 +1486,7 @@ public final class MainActivity extends Activity {
      * @return true when the press was handled or queued for WebView handling.
      */
     private boolean handleWebViewBack() {
+        if (updateDialog != null && updateDialog.isShowing()) return true;
         if (fullscreenView != null) {
             exitFullscreen();
             return true;
@@ -856,6 +1582,11 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        updateHandler.removeCallbacksAndMessages(null);
+        if (updateReceiverRegistered) {
+            unregisterReceiver(updateDownloadReceiver);
+            updateReceiverRegistered = false;
+        }
         if (networkCallback != null) {
             try {
                 ConnectivityManager manager =

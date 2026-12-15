@@ -5,6 +5,7 @@ test("allows TMDB paths used by the app", () => {
   expect(isAllowedTmdbPath("/discover/tv")).toBe(true);
   expect(isAllowedTmdbPath("/movie/12345")).toBe(true);
   expect(isAllowedTmdbPath("/tv/12345/season/2")).toBe(true);
+  expect(isAllowedTmdbPath("/search/keyword")).toBe(true);
   expect(isAllowedTmdbPath("/collection/12345")).toBe(true);
 });
 
@@ -22,6 +23,16 @@ test("allows known query parameters and appended resources", () => {
         page: "2",
         append_to_response: "videos,credits,images",
         include_image_language: "en,null",
+      }),
+    ),
+  ).toBe(true);
+  expect(
+    areAllowedTmdbParams(
+      new URLSearchParams({
+        "vote_average.gte": "7",
+        "vote_average.lte": "8",
+        "with_runtime.lte": "150",
+        without_keywords: "123|456",
       }),
     ),
   ).toBe(true);

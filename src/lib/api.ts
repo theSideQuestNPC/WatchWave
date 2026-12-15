@@ -195,6 +195,21 @@ export interface MediaItem {
   isAnime?: boolean;
 }
 
+export interface SurpriseMeDiscoverOptions {
+  page: number;
+  animeOnly?: boolean;
+  genreIds?: number[];
+  keywordIds?: number[];
+  withoutGenreIds?: number[];
+  withoutKeywordIds?: number[];
+  ratingMin?: number;
+  ratingMax?: number;
+  releaseFrom?: string;
+  releaseTo?: string;
+  runtimeMax?: number;
+  familyFriendly?: boolean;
+}
+
 const MAX_CONCURRENT_REQUESTS = 8;
 let activeRequests = 0;
 const requestWaiters: (() => void)[] = [];
@@ -878,6 +893,71 @@ const rawApi = {
       .filter((r: any) => r.media_type === "movie" || r.media_type === "tv")
       .map((r: any) => mapTmdb(r, r.media_type));
     return items;
+  },
+  surpriseMeKeywordId: async (query: string): Promise<number | null> => {
+    const normalizedQuery = query.trim().toLowerCase();
+    if (!normalizedQuery) return null;
+    const j = await tmdb("/search/keyword", { query: normalizedQuery });
+    const results: { id?: number; name?: string }[] = j.results || [];
+    const match =
+      results.find((result) => result.name?.trim().toLowerCase() === normalizedQuery) ?? results[0];
+    return typeof match?.id === "number" ? match.id : null;
+  },
+  surpriseMeDiscover: async (
+    type: "movie" | "tv",
+    options: SurpriseMeDiscoverOptions,
+  ): Promise<MediaItem[]> => {
+    const animeOnly = !!options.animeOnly;
+    const animeGenreIds = options.genreIds?.filter((id) => id !== 16) ?? [];
+    const genreFilter = animeOnly
+      ? ["16", ...(animeGenreIds.length ? [animeGenreIds.join("|")] : [])].join(",")
+      : options.genreIds?.join("|");
+    const params: Record<string, string | number> = {
+      page: options.page,
+      sort_by: "popularity.desc",
+      "vote_count.gte": 20,
+      include_adult: "false",
+      ...(genreFilter ? { with_genres: genreFilter } : {}),
+      ...(options.keywordIds?.length ? { with_keywords: options.keywordIds.join("|") } : {}),
+      ...(options.withoutGenreIds?.length
+        ? { without_genres: options.withoutGenreIds.join("|") }
+        : {}),
+      ...(options.withoutKeywordIds?.length
+        ? { without_keywords: options.withoutKeywordIds.join("|") }
+        : {}),
+      ...(options.ratingMin !== undefined ? { "vote_average.gte": options.ratingMin } : {}),
+      ...(options.ratingMax !== undefined ? { "vote_average.lte": options.ratingMax } : {}),
+      ...(options.runtimeMax !== undefined ? { "with_runtime.lte": options.runtimeMax } : {}),
+      ...(options.familyFriendly
+        ? {
+            certification_country: "US",
+            "certification.lte": type === "movie" ? "PG" : "TV-PG",
+          }
+        : {}),
+      ...(animeOnly ? { with_original_language: "ja" } : {}),
+      ...(options.releaseFrom
+        ? {
+            [type === "movie" ? "primary_release_date.gte" : "first_air_date.gte"]:
+              options.releaseFrom,
+          }
+        : {}),
+      ...(options.releaseTo
+        ? {
+            [type === "movie" ? "primary_release_date.lte" : "first_air_date.lte"]:
+              options.releaseTo,
+          }
+        : {}),
+    };
+    const j = await tmdb(`/discover/${type}`, params);
+    return (j.results || [])
+      .map((raw: object) => mapTmdb(raw, type))
+      .map(withAnimeFlag)
+      .filter((item: MediaItem) => animeOnly === !!item.isAnime);
+  },
+  surpriseMeEpisodeCount: async (id: number): Promise<number | null> => {
+    if (!Number.isFinite(id) || id <= 0) return null;
+    const detail = await tmdb(`/tv/${id}`);
+    return typeof detail.number_of_episodes === "number" ? detail.number_of_episodes : null;
   },
   /**
    * "Because you watched X" — recommendations for a single title, from TMDB's

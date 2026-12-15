@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Rebuilds WatchWave.apk from app/src with the Android build-tools directly
-# (this project has no Gradle). Outputs WatchWave.apk next to this script.
+# (this project has no Gradle). Outputs WatchWave.apk and the versioned release
+# asset WatchWave-<version>.apk next to this script.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -37,6 +38,9 @@ BT="${BUILD_TOOLS:-$SDK/build-tools/35.0.0}"
 PLATFORM="${ANDROID_JAR:-$SDK/platforms/android-36/android.jar}"
 [ -f "$PLATFORM" ] || PLATFORM="$SDK/platforms/android-34/android.jar"
 OUT=build/out
+VERSION_NAME="$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' app/src/main/AndroidManifest.xml | head -n1)"
+[ -n "$VERSION_NAME" ] || { echo "Android versionName missing from AndroidManifest.xml" >&2; exit 1; }
+RELEASE_APK="WatchWave-${VERSION_NAME}.apk"
 USER_HOME="${USERPROFILE:-$HOME}"
 USER_HOME="${USER_HOME//\\//}"
 KEYSTORE="${WATCHWAVE_KEYSTORE:-$USER_HOME/.watchwave/watchwave-release.keystore}"
@@ -126,7 +130,7 @@ echo "==> zipalign"
 "$BT/zipalign.exe" -p -f 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
 
 echo "==> apksigner"
-rm -f WatchWave.apk WatchWave.apk.idsig
+rm -f WatchWave.apk WatchWave.apk.idsig "$RELEASE_APK"
 "$BT/apksigner.bat" sign \
   --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" \
   --ks-pass env:WATCHWAVE_KEYSTORE_PASSWORD \
@@ -150,4 +154,5 @@ if apk_size < expected_blob_size:
     raise SystemExit(f"Signed APK is unexpectedly small: {apk_size} bytes")
 print(f"Verified signed APK size: {apk_size} bytes")
 PY
-echo "==> built $(pwd)/WatchWave.apk"
+cp WatchWave.apk "$RELEASE_APK"
+echo "==> built $(pwd)/WatchWave.apk and $(pwd)/$RELEASE_APK"

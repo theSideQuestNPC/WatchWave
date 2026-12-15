@@ -1,4 +1,5 @@
 import { AlertTriangle, RefreshCw } from "lucide-react";
+import { useCardStyle } from "@/lib/cardStyle";
 
 export function CardSkeleton({
   big = false,
@@ -23,7 +24,7 @@ export function CardSkeleton({
 export function RowSkeleton({
   title,
   big = false,
-  portrait = false,
+  portrait,
   count = 8,
 }: {
   title: string;
@@ -31,6 +32,9 @@ export function RowSkeleton({
   portrait?: boolean;
   count?: number;
 }) {
+  const { cardStyle } = useCardStyle();
+  const usePortrait = portrait ?? cardStyle === "vertical";
+
   return (
     <section className="mt-8 md:mt-12">
       <h3
@@ -48,7 +52,7 @@ export function RowSkeleton({
       </h3>
       <div className="flex gap-3 px-[4%] pb-2 overflow-hidden">
         {Array.from({ length: count }).map((_, i) => (
-          <CardSkeleton key={i} big={big} portrait={portrait} />
+          <CardSkeleton key={i} big={big} portrait={usePortrait} />
         ))}
       </div>
     </section>

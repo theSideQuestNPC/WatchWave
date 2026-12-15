@@ -4,7 +4,7 @@ const ALLOWED_PATHS = [
   /^\/trending\/all\/(day|week)$/,
   /^\/discover\/(movie|tv)$/,
   /^\/(movie|tv)\/(popular|top_rated|now_playing|upcoming|on_the_air)$/,
-  /^\/search\/(multi|tv|movie)$/,
+  /^\/search\/(multi|tv|movie|keyword)$/,
   /^\/genre\/(movie|tv)\/list$/,
   new RegExp(`^\\/(movie|tv)\\/${id}$`),
   new RegExp(
@@ -31,6 +31,9 @@ const ALLOWED_PARAMS = new Set([
   "certification_country",
   "certification.lte",
   "vote_count.gte",
+  "vote_average.gte",
+  "vote_average.lte",
+  "with_runtime.lte",
   "primary_release_date.gte",
   "primary_release_date.lte",
   "first_air_date.gte",
@@ -38,6 +41,7 @@ const ALLOWED_PARAMS = new Set([
   "with_companies",
   "with_networks",
   "with_keywords",
+  "without_keywords",
   "include_null_first_air_dates",
   "with_watch_providers",
   "watch_region",
@@ -66,11 +70,11 @@ export function areAllowedTmdbParams(params: URLSearchParams): boolean {
     count += 1;
     if (count > 24 || !ALLOWED_PARAMS.has(key) || value.length > 200) return false;
     if (key === "page" && (!/^[1-9]\d*$/.test(value) || Number(value) > 500)) return false;
-  if (key === "include_video_language") {
-    const parts = value.split(",").map((v) => v.trim());
-    if (parts.some((p) => p !== "en" && p !== "null" && p !== "ja")) return false;
-    if (parts.length > 3) return false;
-  }
+    if (key === "include_video_language") {
+      const parts = value.split(",").map((v) => v.trim());
+      if (parts.some((p) => p !== "en" && p !== "null" && p !== "ja")) return false;
+      if (parts.length > 3) return false;
+    }
     if (key === "include_adult" && value !== "true" && value !== "false") return false;
     if (key === "watch_region" && !/^[A-Z]{2}$/.test(value)) return false;
     if (

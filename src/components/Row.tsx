@@ -27,6 +27,7 @@ import { cancelIdleScope, queueIdleTask } from "@/lib/idlePreload";
 import { queueCardPreload } from "@/lib/cardPreload";
 import { Reveal } from "@/components/Reveal";
 import { HolidayRowTitle } from "@/components/HolidayRowTitle";
+import { useCardStyle } from "@/lib/cardStyle";
 
 const NF_FONT = '"League Spartan Variable", "Inter Variable", system-ui, sans-serif';
 const NAV_FONT = '"Inter Variable", system-ui, sans-serif';
@@ -152,6 +153,8 @@ export const Row = memo(function Row({
 }) {
   const feed = typeof fetchPage === "function";
   const feedKey = cacheKey ?? title;
+  const { cardStyle } = useCardStyle();
+  const cardPortrait = !continueMode && (portrait || cardStyle === "vertical");
   /** This row's idle-queue scope: preloads + deferred mounting. */
   const scope = `row:${feedKey}:${title}`;
   const pageCap = Math.max(1, maxPages ?? MAX_PAGES);
@@ -391,16 +394,16 @@ export const Row = memo(function Row({
     for (let i = start; i < end; i++) {
       const item = shown[i];
       if (!item) continue;
-      const key = `${portrait}:${item.type}:${item.id}`;
+      const key = `${cardPortrait}:${item.type}:${item.id}`;
       if (preloadedCardKeys.current.has(key)) continue;
       preloadedCardKeys.current.add(key);
       queueCardPreload(scope, item, {
-        portrait,
+        portrait: cardPortrait,
         priority: i < start + 2 ? "normal" : "low",
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mounted, preloadSig, scrollPos.bucket, scrollPos.width, inView, portrait, scope]);
+  }, [mounted, preloadSig, scrollPos.bucket, scrollPos.width, inView, cardPortrait, scope]);
 
   // Drop this row's queue when the page goes away.
   useEffect(() => () => cancelIdleScope(scope), [scope]);
@@ -422,7 +425,7 @@ export const Row = memo(function Row({
   if (!mounted || (feed && settling)) {
     return (
       <div ref={sectionRef} data-tv-row={`row-${title}`} className="group/row relative">
-        <RowSkeleton title={title} big={big} portrait={portrait} />
+        <RowSkeleton title={title} big={big} portrait={cardPortrait} />
       </div>
     );
   }
@@ -550,7 +553,7 @@ export const Row = memo(function Row({
                     key={`${item.type}-${item.id}`}
                     item={item}
                     big={big}
-                    portrait={portrait}
+                    portrait={cardPortrait}
                     badge={badge}
                     continueMode={continueMode}
                     moreLike={moreLike}
