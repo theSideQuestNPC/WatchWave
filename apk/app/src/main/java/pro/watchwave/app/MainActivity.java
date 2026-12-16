@@ -104,6 +104,7 @@ public final class MainActivity extends Activity {
     private float downY;
     private int lastBottomInset;
     private boolean keyboardVisible;
+    private long keyboardDismissedTime;
     private final Handler updateHandler = new Handler(Looper.getMainLooper());
     private Dialog updateDialog;
     private TextView updateMessage;
@@ -459,7 +460,12 @@ public final class MainActivity extends Activity {
             int diff = bottom - safeBottomPx;
             boolean wasKeyboardVisible = keyboardVisible;
             keyboardVisible = diff > dp(48);
-            
+
+            // Track when keyboard is dismissed
+            if (wasKeyboardVisible && !keyboardVisible) {
+                keyboardDismissedTime = System.currentTimeMillis();
+            }
+
             if (top != safeTopPx || bottom != safeBottomPx
                     || left != safeLeftPx || right != safeRightPx
                     || keyboardVisible != wasKeyboardVisible) {
@@ -1492,10 +1498,14 @@ public final class MainActivity extends Activity {
             exitFullscreen();
             return true;
         }
-        // If keyboard is visible or was just dismissed, let the system handle it to hide the keyboard
-        // Don't treat back as app exit when the keyboard is active
+        // If keyboard is visible or was just dismissed (within 500ms), let the system handle it
+        // Don't treat back as app exit when the keyboard is active or recently dismissed
         if (keyboardVisible) {
             // Let the system hide the keyboard by not consuming the event
+            return false;
+        }
+        // Ignore back press for 500ms after keyboard dismissal to prevent accidental app exit
+        if (keyboardDismissedTime > 0 && (System.currentTimeMillis() - keyboardDismissedTime) < 500) {
             return false;
         }
         if (webView == null) return false;
