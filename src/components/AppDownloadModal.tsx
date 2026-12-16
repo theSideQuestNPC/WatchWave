@@ -2,6 +2,7 @@
 // Uses real <a target="_blank"> links because adGuard neuters window.open.
 import { useEffect } from "react";
 import { X, Monitor, Smartphone, Tv } from "lucide-react";
+import { WatchWaveLogo } from "@/components/WatchWaveLogo";
 
 // Keep each platform download pointed at its published release.
 export const APP_LINKS = {
@@ -28,15 +29,11 @@ export function AppDownloadModal({ open, onClose }: { open: boolean; onClose: ()
       aria-modal="true"
       aria-labelledby="ww-apps-title"
     >
-      <div className="flex items-start justify-between gap-3 p-6 border-b border-white/10">
-        <div>
-          <h2 id="ww-apps-title" className="text-xl sm:text-2xl font-semibold text-white">
-            Download our apps
-          </h2>
-          <p className="text-sm text-white/65 mt-1">
-            Watch WatchWave on your desktop, phone or TV.
-          </p>
-        </div>
+      <div className="flex items-center justify-between gap-3 p-6 border-b border-white/10">
+        <WatchWaveLogo
+          alt="WATCHWAVE"
+          className="h-8 w-auto"
+        />
         <button
           onClick={onClose}
           aria-label="Close"
@@ -46,12 +43,12 @@ export function AppDownloadModal({ open, onClose }: { open: boolean; onClose: ()
         </button>
       </div>
 
-      <div className="flex-1 flex flex-col justify-center p-6 space-y-4">
+      <div className="flex-1 flex flex-col justify-center items-center p-6 space-y-4 max-w-md mx-auto w-full">
         <a
           href={APP_LINKS.desktop}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-white/25 transition p-4"
+          className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-white/25 transition p-4 w-full"
         >
           <span className="grid place-items-center w-14 h-14 rounded-xl bg-[#E50914]/15 text-[#E50914]">
             <Monitor size={24} />
@@ -68,7 +65,7 @@ export function AppDownloadModal({ open, onClose }: { open: boolean; onClose: ()
           href={APP_LINKS.android}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-white/25 transition p-4"
+          className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-white/25 transition p-4 w-full"
         >
           <span className="grid place-items-center w-14 h-14 rounded-xl bg-emerald-500/15 text-emerald-400">
             <Smartphone size={24} />
@@ -83,7 +80,7 @@ export function AppDownloadModal({ open, onClose }: { open: boolean; onClose: ()
 
         <div
           aria-disabled="true"
-          className="flex items-center gap-4 rounded-2xl border border-white/5 bg-white/[0.02] p-4 opacity-50 cursor-not-allowed select-none"
+          className="flex items-center gap-4 rounded-2xl border border-white/5 bg-white/[0.02] p-4 opacity-50 cursor-not-allowed select-none w-full"
         >
           <span className="grid place-items-center w-14 h-14 rounded-xl bg-white/5 text-white/40">
             <Tv size={24} />
@@ -95,7 +92,7 @@ export function AppDownloadModal({ open, onClose }: { open: boolean; onClose: ()
         </div>
       </div>
 
-      <p className="text-sm text-white/40 pb-6">Downloads are hosted on GitHub Releases.</p>
+      <p className="text-sm text-white/40 pb-6 text-center">Downloads are hosted on GitHub Releases.</p>
     </div>
   );
 }
