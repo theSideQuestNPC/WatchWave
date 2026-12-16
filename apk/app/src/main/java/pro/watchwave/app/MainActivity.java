@@ -1499,15 +1499,33 @@ public final class MainActivity extends Activity {
             exitFullscreen();
             return true;
         }
-        // Check if any input field is focused - if so, hide keyboard and consume back
-        View focusedView = getCurrentFocus();
-        if (focusedView != null && (focusedView instanceof android.widget.EditText || focusedView instanceof android.widget.TextInputEditText)) {
-            InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-            if (imm != null) {
-                imm.hideSoftInputFromWindow(focusedView.getWindowToken(), 0);
-                focusedView.clearFocus();
+        // Check if an HTML input is focused in the WebView
+        if (webView != null) {
+            webView.evaluateJavascript(
+                "(function(){" +
+                "  var active = document.activeElement;" +
+                "  if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) {" +
+                "    active.blur();" +
+                "    return 'input_focused';" +
+                "  }" +
+                "  return 'no_input';" +
+                "})()",
+                value -> {
+                    if ("input_focused".equals(value)) {
+                        // Input was focused and blurred - consume the back event
+                        // This is handled asynchronously, so we already consumed it below
+                    }
+                }
+            );
+            // Check if input is focused - if yes, consume back and hide keyboard
+            // Since the check is async, we need to always consume back when keyboard is visible
+            if (keyboardVisible) {
+                InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+                if (imm != null) {
+                    imm.hideSoftInputFromWindow(webView.getWindowToken(), 0);
+                }
+                return true;
             }
-            return true;
         }
         if (webView == null) return false;
         if (backNavigationPending) return true;
