@@ -7,6 +7,14 @@ import { usePlayerPreferences } from "@/lib/playerPreferences";
 import { useAuth } from "@/lib/authContext";
 import { isVidriftNextupPlay } from "@/lib/vidriftMessages";
 import { withVidriftInterface } from "@/lib/vidriftInterface";
+import {
+  VIDRIFT_SILENCE_MS,
+  nextVidriftHostStep,
+  readPreferredVidriftHost,
+  rememberVidriftHost,
+  vidriftHostOrder,
+  withVidriftHost,
+} from "@/lib/vidriftHosts";
 
 type Health = "ok" | "bad" | undefined;
 type NextEpisodeInfo = {
@@ -75,13 +83,26 @@ export function PlayerOverlay({
   const frameSession = useRef<{ identity: string; url: string } | null>(null);
   const [loadedIdentity, setLoadedIdentity] = useState<string | null>(null);
   const { preferences } = usePlayerPreferences();
-  const identity = `${mediaType}-${mediaId}-${dub}-${iframeKey}-${preferences.autoplay}-${preferences.muted}-${preferences.hiddenControls.join(",")}`;
+  // Some networks block one player address and leave a blank error page in
+  // the frame, so each address is tried before a failure notice is shown.
+  const hostOrder = useRef<string[] | null>(null);
+  hostOrder.current ??= vidriftHostOrder(
+    typeof window === "undefined" ? null : readPreferredVidriftHost(),
+  );
+  const hosts = hostOrder.current;
+  const [hostStep, setHostStep] = useState(0);
+  const [attempt, setAttempt] = useState(0);
+  const [aliveIdentity, setAliveIdentity] = useState<string | null>(null);
+  const [failedIdentity, setFailedIdentity] = useState<string | null>(null);
+  const identity = `${mediaType}-${mediaId}-${dub}-${iframeKey}-${preferences.autoplay}-${preferences.muted}-${preferences.hiddenControls.join(",")}-${hostStep}-${attempt}`;
+  const isAlive = aliveIdentity === identity;
+  const hasFailed = failedIdentity === identity && !isAlive;
   const isFrameLoaded = loadedIdentity === identity;
   // Vidrift changes episodes internally. Do not replace its iframe on each report.
   if (frameSession.current?.identity !== identity) {
     // Vidrift-native Back arrow (exit=1 -> vidrift:exit); the interface
     // helper applies the requested scale, font, casing, and download button.
-    const u = new URL(streamUrl);
+    const u = new URL(withVidriftHost(streamUrl, hosts[hostStep]));
     u.searchParams.set("exit", "1");
     if (preferences.autoplay) u.searchParams.delete("autoplay");
     else u.searchParams.set("autoplay", "0");
@@ -116,6 +137,27 @@ export function PlayerOverlay({
     isTrustedMessage: (event) =>
       event.origin === iframeOrigin && event.source === iframeRef.current?.contentWindow,
   });
+
+  useEffect(() => {
+    const host = new URL(iframeSrc).hostname;
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== iframeOrigin || event.source !== iframeRef.current?.contentWindow)
+        return;
+      window.clearTimeout(timer);
+      rememberVidriftHost(host);
+      setAliveIdentity(identity);
+    };
+    const timer = window.setTimeout(() => {
+      const next = nextVidriftHostStep(hostStep, hosts.length);
+      if (next === null) setFailedIdentity(identity);
+      else setHostStep(next);
+    }, VIDRIFT_SILENCE_MS);
+    window.addEventListener("message", onMessage);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("message", onMessage);
+    };
+  }, [identity, iframeSrc, iframeOrigin, hostStep, hosts]);
 
   useEffect(() => {
     const cleanup = markPlayerOpen();
@@ -254,9 +296,43 @@ export function PlayerOverlay({
           setLoadedIdentity(identity);
           setIframeLoaded(true);
         }}
-        className="block h-full w-full border-0"
+        className={`block h-full w-full border-0 ${isAlive ? "opacity-100" : "opacity-0"}`}
         title={title}
       />
+      {hasFailed && (
+        <div
+          role="alert"
+          className="absolute inset-0 grid place-items-center bg-background px-6 text-center"
+        >
+          <div className="max-w-sm">
+            <h2 className="text-xl font-bold text-foreground">The player couldn't load</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Your network or an ad blocker may be blocking the video player. Try again, switch
+              between Wi-Fi and mobile data, or turn off the ad blocker for this site.
+            </p>
+            <div className="mt-5 flex items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setFailedIdentity(null);
+                  setHostStep(0);
+                  setAttempt((value) => value + 1);
+                }}
+                className="rounded-md bg-foreground px-5 py-2.5 text-sm font-semibold text-background active:scale-[0.98]"
+              >
+                Try again
+              </button>
+              <button
+                type="button"
+                onClick={close}
+                className="rounded-md border border-border px-5 py-2.5 text-sm font-semibold text-foreground active:scale-[0.98]"
+              >
+                Go back
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
