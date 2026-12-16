@@ -3107,7 +3107,7 @@ html.android-app [data-mobile-safe-page] .ww-hero-wrap {
 
 @media (min-width: 768px) {
   html.android-app .ww-hero-surface {
-    transform: translateY(calc(var(--ww-header-content-height, 68px) + 70px)) !important;
+    transform: translateY(calc(var(--ww-header-content-height, 68px) + 35px)) !important;
   }
 
   html.android-app .ww-hero-wrap > div:nth-child(2) {
@@ -3116,7 +3116,7 @@ html.android-app [data-mobile-safe-page] .ww-hero-wrap {
   }
 
   html.android-app .holiday-gift-row {
-    margin-bottom: 30px !important;
+    margin-top: clamp(80px, 10vh, 120px) !important;
   }
 }
 
