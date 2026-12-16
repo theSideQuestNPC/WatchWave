@@ -3106,14 +3106,18 @@ html.android-app [data-mobile-safe-page] .ww-hero-wrap {
 }
 
 @media (min-width: 768px) {
+  html.android-app [data-mobile-safe-page] {
+    padding-top: calc(var(--safe-top, 0px) + var(--ww-header-content-height, 68px) + 70px) !important;
+  }
+
   html.android-app [data-mobile-safe-page] .ww-hero-wrap {
     margin-top: 0 !important;
-    padding-top: var(--safe-top, 0px) !important;
+    padding-top: 0 !important;
     padding-bottom: 72px !important;
   }
 
   html.android-app [data-mobile-safe-page] .ww-hero-surface {
-    margin-top: calc(var(--ww-header-content-height, 68px) + 70px) !important;
+    margin-top: 0 !important;
   }
 
   html.android-app [data-mobile-safe-page] .ww-hero-wrap > div:nth-child(2) {
