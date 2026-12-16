@@ -27,6 +27,7 @@ import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.view.inputmethod.InputMethodManager;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
@@ -1498,19 +1499,14 @@ public final class MainActivity extends Activity {
             exitFullscreen();
             return true;
         }
-        // Check keyboard visibility directly at the moment of back press
-        // Samsung keyboard sends back event before state updates, so check actual insets
-        View rootView = getWindow().getDecorView().getRootView();
-        if (rootView != null) {
-            WindowInsets insets = rootView.getRootWindowInsets();
-            if (insets != null) {
-                int bottomInset = insets.getSystemWindowInsetBottom();
-                int diff = bottomInset - safeBottomPx;
-                // If bottom inset is significantly larger than safe area, keyboard is showing
-                if (diff > dp(48)) {
-                    // Let the system handle the back press to hide the keyboard
-                    return false;
-                }
+        // Check if keyboard is actually showing using InputMethodManager
+        InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (imm != null && webView != null) {
+            View view = webView.getRootView();
+            if (imm.isActive(view)) {
+                // Keyboard is active - let system handle back to hide it
+                imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
+                return true;
             }
         }
         if (webView == null) return false;
