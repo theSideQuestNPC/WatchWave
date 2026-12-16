@@ -3106,21 +3106,21 @@ html.android-app [data-mobile-safe-page] .ww-hero-wrap {
 }
 
 @media (min-width: 768px) {
-  html.android-app [data-mobile-safe-page] {
+  html.android-app {
     padding-top: calc(var(--safe-top, 0px) + var(--ww-header-content-height, 68px) + 70px) !important;
   }
 
-  html.android-app [data-mobile-safe-page] .ww-hero-wrap {
+  html.android-app .ww-hero-wrap {
     margin-top: 0 !important;
     padding-top: 0 !important;
     padding-bottom: 72px !important;
   }
 
-  html.android-app [data-mobile-safe-page] .ww-hero-surface {
+  html.android-app .ww-hero-surface {
     margin-top: 0 !important;
   }
 
-  html.android-app [data-mobile-safe-page] .ww-hero-wrap > div:nth-child(2) {
+  html.android-app .ww-hero-wrap > div:nth-child(2) {
     height: clamp(420px, 40vh, 480px) !important;
     min-height: 0 !important;
   }
@@ -3202,7 +3202,7 @@ html.android-app [data-ww-dock] {
 
 /* Add space above Holiday Reel section */
 .holiday-gift-row {
-  margin-top: clamp(40px, 6vh, 60px) !important;
+  margin-top: clamp(56px, 8vh, 80px) !important;
 }
 
 html[data-mode="tv"] .holiday-gift-row .catalog-row-track {
