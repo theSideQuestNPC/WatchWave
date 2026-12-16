@@ -3106,18 +3106,8 @@ html.android-app [data-mobile-safe-page] .ww-hero-wrap {
 }
 
 @media (min-width: 768px) {
-  html.android-app {
-    padding-top: calc(var(--safe-top, 0px) + var(--ww-header-content-height, 68px) + 70px) !important;
-  }
-
-  html.android-app .ww-hero-wrap {
-    margin-top: 0 !important;
-    padding-top: 0 !important;
-    padding-bottom: 72px !important;
-  }
-
   html.android-app .ww-hero-surface {
-    margin-top: 0 !important;
+    transform: translateY(calc(var(--ww-header-content-height, 68px) + 10px)) !important;
   }
 
   html.android-app .ww-hero-wrap > div:nth-child(2) {
