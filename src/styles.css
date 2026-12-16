@@ -3116,7 +3116,7 @@ html.android-app [data-mobile-safe-page] .ww-hero-wrap {
   }
 
   html.android-app .holiday-gift-row {
-    margin-top: clamp(120px, 14vh, 160px) !important;
+    margin-top: clamp(160px, 18vh, 200px) !important;
   }
 }
 
