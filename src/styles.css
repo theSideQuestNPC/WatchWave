@@ -3094,6 +3094,7 @@ html.android-app header.wwave-header > [aria-hidden="true"] {
 
 html.android-app [data-mobile-safe-page] .ww-hero-wrap {
   margin-top: calc(0px - var(--safe-top, 0px));
+  padding-top: var(--safe-top, 0px);
 }
 
 @media (min-width: 640px) {
@@ -3110,7 +3111,7 @@ html.android-app [data-mobile-safe-page] .ww-hero-wrap {
   }
 
   html.android-app [data-mobile-safe-page] .ww-hero-wrap > div:nth-child(2) {
-    height: clamp(420px, 50vh, 520px) !important;
+    height: clamp(420px, 40vh, 480px) !important;
     min-height: 0 !important;
   }
 }
