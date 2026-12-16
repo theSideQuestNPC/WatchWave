@@ -942,10 +942,7 @@ public final class MainActivity extends Activity {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(24), dp(26), dp(24), dp(24));
-        GradientDrawable cardBackground = new GradientDrawable();
-        cardBackground.setColor(0xFF141414);
-        cardBackground.setCornerRadius(dp(24));
-        card.setBackground(cardBackground);
+        card.setBackgroundColor(0xFF141414);
 
         TextView brand = createUpdateText(
                 "WATCHWAVE", 12, Color.WHITE, true);
@@ -1055,15 +1052,9 @@ public final class MainActivity extends Activity {
         if (window != null) {
             window.setBackgroundDrawable(
                     new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-            window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
-            WindowManager.LayoutParams params = window.getAttributes();
-            params.dimAmount = 0.82f;
-            window.setAttributes(params);
             window.setLayout(
-                    Math.min(
-                            dp(440),
-                            getResources().getDisplayMetrics().widthPixels - dp(36)),
-                    ViewGroup.LayoutParams.WRAP_CONTENT);
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT);
         }
         updateDialog = dialog;
     }
