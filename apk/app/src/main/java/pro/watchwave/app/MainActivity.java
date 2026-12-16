@@ -1499,13 +1499,11 @@ public final class MainActivity extends Activity {
             exitFullscreen();
             return true;
         }
-        // Check if any input field is focused - if so, keyboard is likely showing
-        View focusedView = getCurrentFocus();
-        if (focusedView != null) {
-            focusedView.clearFocus();
+        // If keyboard is showing, hide it and consume the back event
+        if (keyboardVisible) {
             InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-            if (imm != null) {
-                imm.hideSoftInputFromWindow(focusedView.getWindowToken(), 0);
+            if (imm != null && webView != null) {
+                imm.hideSoftInputFromWindow(webView.getWindowToken(), 0);
             }
             return true;
         }
