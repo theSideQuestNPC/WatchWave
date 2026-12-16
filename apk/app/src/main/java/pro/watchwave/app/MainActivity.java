@@ -1612,6 +1612,14 @@ public final class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        // Always check if keyboard is showing first - if so, hide it and consume back
+        if (keyboardVisible) {
+            InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (imm != null && webView != null) {
+                imm.hideSoftInputFromWindow(webView.getWindowToken(), 0);
+            }
+            return;
+        }
         if (handleWebViewBack()) return;
         super.onBackPressed();
     }
