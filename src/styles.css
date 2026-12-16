@@ -3079,6 +3079,7 @@ html.android-app {
 
   html.android-app [data-mobile-safe-page] .ww-hero-wrap {
     padding-bottom: clamp(136px, 18svh, 168px) !important;
+    padding-top: var(--safe-top, 0px) !important;
   }
 }
 
