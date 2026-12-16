@@ -577,11 +577,6 @@ function TvLayout({
           </div>
         )}
       </div>
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-y-0 hidden bg-black xl:block"
-        style={{ left: "calc(45% - 6px)", width: "8px" }}
-      />
       <div className="profile-picker-viewport relative z-10 h-dvh overflow-hidden grid place-items-center px-4 py-6 md:py-10">
         <div
           className={`flex h-full w-full flex-col ${manage || !hasProfiles ? "max-w-6xl" : "max-w-6xl md:max-w-[560px] md:justify-self-start md:pl-[7vw]"}`}
