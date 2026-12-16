@@ -3107,7 +3107,8 @@ html.android-app [data-mobile-safe-page] .ww-hero-wrap {
 
 @media (min-width: 768px) {
   html.android-app [data-mobile-safe-page] .ww-hero-wrap {
-    padding-top: calc(var(--safe-top, 0px) + var(--ww-header-content-height, 68px) + 77px) !important;
+    margin-top: 0 !important;
+    padding-top: calc(var(--safe-top, 0px) + var(--ww-header-content-height, 68px) + 70px) !important;
     padding-bottom: 72px !important;
   }
 
