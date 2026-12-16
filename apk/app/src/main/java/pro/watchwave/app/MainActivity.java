@@ -1498,15 +1498,20 @@ public final class MainActivity extends Activity {
             exitFullscreen();
             return true;
         }
-        // If keyboard is visible or was just dismissed (within 500ms), let the system handle it
-        // Don't treat back as app exit when the keyboard is active or recently dismissed
-        if (keyboardVisible) {
-            // Let the system hide the keyboard by not consuming the event
-            return false;
-        }
-        // Ignore back press for 500ms after keyboard dismissal to prevent accidental app exit
-        if (keyboardDismissedTime > 0 && (System.currentTimeMillis() - keyboardDismissedTime) < 500) {
-            return false;
+        // Check keyboard visibility directly at the moment of back press
+        // Samsung keyboard sends back event before state updates, so check actual insets
+        View rootView = getWindow().getDecorView().getRootView();
+        if (rootView != null) {
+            WindowInsets insets = rootView.getRootWindowInsets();
+            if (insets != null) {
+                int bottomInset = insets.getSystemWindowInsetBottom();
+                int diff = bottomInset - safeBottomPx;
+                // If bottom inset is significantly larger than safe area, keyboard is showing
+                if (diff > dp(48)) {
+                    // Let the system handle the back press to hide the keyboard
+                    return false;
+                }
+            }
         }
         if (webView == null) return false;
         if (backNavigationPending) return true;
