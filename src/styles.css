@@ -3202,7 +3202,7 @@ html.android-app [data-ww-dock] {
 
 /* Add space above Holiday Reel section */
 .holiday-gift-row {
-  margin-top: clamp(16px, 3vh, 24px) !important;
+  margin-top: clamp(40px, 6vh, 60px) !important;
 }
 
 html[data-mode="tv"] .holiday-gift-row .catalog-row-track {
