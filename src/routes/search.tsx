@@ -244,7 +244,13 @@ function mergeUnique(prev: MediaItem[], next: MediaItem[]): { list: MediaItem[];
 }
 
 // ── Simple Horizontal Card Skeleton (just rectangle) ─────────────────────
-function HorizontalCardSkeleton() {
+function HorizontalCardSkeleton({ portrait = false }: { portrait?: boolean }) {
+  // Match the shape of the cards that replace it.
+  if (portrait) {
+    return (
+      <div className="relative w-full aspect-[2/3] rounded-lg bg-zinc-900/50 border border-zinc-800 skeleton" />
+    );
+  }
   return (
     <div
       className="relative w-full aspect-[16/9] rounded-lg bg-zinc-900/50 border border-zinc-800 skeleton"
@@ -682,7 +688,7 @@ function Search() {
       {q && isLoading && (
         <div className={cardStyle === "vertical" ? VERTICAL_GRID : HORIZONTAL_GRID}>
           {Array.from({ length: 12 }).map((_, i) => (
-            <HorizontalCardSkeleton key={i} />
+            <HorizontalCardSkeleton key={i} portrait={cardStyle === "vertical"} />
           ))}
         </div>
       )}

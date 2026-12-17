@@ -592,7 +592,7 @@ function StepPicks({
       sub="We'll add them to your list so we can recommend things you'll actually love."
       wide
     >
-      {loading && <RowSkeleton title="Popular right now" count={12} />}
+      {loading && <RowSkeleton title="Popular right now" count={12} portrait />}
       {error && (
         <ErrorState
           title="Couldn't load titles"
