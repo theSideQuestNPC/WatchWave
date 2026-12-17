@@ -9,7 +9,7 @@
 // per-title watchStatus map, sorted by most recent progress across the
 // four statuses (watching/paused/dropped + watchlist as separate field).
 import type { MediaItem, MediaType } from "./api";
-import { shouldInitializeWatching } from "./playbackStatus";
+import { shouldInitializeWatching, shouldMarkWatchedOnFinish } from "./playbackStatus";
 import { storage, type ContinueItem, type ProgressRow } from "./storage";
 import {
   getAllTitleStates,
@@ -92,8 +92,12 @@ export function recordProgress(
   // Auto-promote to "watching" once real playback started, unless the user
   // already set paused/dropped. Does NOT put the title on My List — watchlist
   // is only set via the explicit + button.
-  if (position >= MIN_POSITION_SEC) {
-    const cur = getTitleState(item.type, item.id);
+  // A finished movie is Watched, matching its Rewatch button. Shows are
+  // promoted by the details page, which knows the full episode list.
+  const cur = getTitleState(item.type, item.id);
+  if (completed && item.type === "movie") {
+    if (shouldMarkWatchedOnFinish(cur?.watchStatus)) void setWatchStatus(item, "watched");
+  } else if (position >= MIN_POSITION_SEC) {
     if (shouldInitializeWatching(cur?.watchStatus)) {
       void setWatchStatus(item, "watching");
     }

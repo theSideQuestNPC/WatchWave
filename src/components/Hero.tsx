@@ -272,6 +272,11 @@ export function Hero({ items }: { items: MediaItem[] }) {
     if (!trailerAllowed) {
       setMuted(true);
       setTrailerVisible(false);
+      // The embed is removed while covered or offscreen. Forget its progress
+      // and hover so the returning trailer is watched afresh and a slide whose
+      // new embed stays silent still rotates instead of freezing.
+      trailerProgressRef.current = false;
+      setHovered(false);
     }
   }, [trailerAllowed]);
   const pointerStartX = useRef<number | null>(null);
@@ -461,7 +466,7 @@ export function Hero({ items }: { items: MediaItem[] }) {
   }, [isMobileView, trailerAllowed, safeIndex, altIdx, slides.length, hovered, tabHidden]);
 
   useEffect(() => {
-    if (!trailerPlaying) return;
+    if (!trailerAllowed || !trailerPlaying) return;
     const iframeWindow = iframeRef.current?.contentWindow;
     if (!iframeWindow) return;
     let advanced = false;
@@ -518,7 +523,7 @@ export function Hero({ items }: { items: MediaItem[] }) {
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [trailerPlaying, slides.length, safeIndex, altIdx]);
+  }, [trailerAllowed, trailerPlaying, slides.length, safeIndex, altIdx]);
 
   const detailQ = useQuery({
     queryKey: ["hero-detail", item?.type, item?.id],

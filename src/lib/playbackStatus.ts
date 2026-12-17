@@ -4,3 +4,8 @@ import type { WatchStatus } from "./titleState";
 export function shouldInitializeWatching(status: WatchStatus | undefined): boolean {
   return status === undefined;
 }
+
+/** Finishing a title moves an unset or Watching status to Watched; paused and dropped stay the viewer's choice. */
+export function shouldMarkWatchedOnFinish(status: WatchStatus | undefined): boolean {
+  return status === undefined || status === "watching";
+}

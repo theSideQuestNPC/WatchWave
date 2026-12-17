@@ -49,7 +49,14 @@ import { health } from "@/lib/healthCache";
 import { withStartTime, providerSupportsSeek } from "@/lib/api";
 import { useQuery, prefetchQuery } from "@/lib/dataFetch";
 import { storage, formatTimestamp } from "@/lib/storage";
-import { setInWatchlist, useReactionState, useTitleState, isOnMyList } from "@/lib/titleState";
+import {
+  setInWatchlist,
+  setWatchStatus,
+  useReactionState,
+  useTitleState,
+  isOnMyList,
+} from "@/lib/titleState";
+import { shouldMarkWatchedOnFinish } from "@/lib/playbackStatus";
 import { getMatchPercentile } from "@/lib/recommendationEngine";
 import { notify } from "@/lib/notify";
 import { useFinishPlannerActive, useSpoilerShieldActive } from "@/lib/experimentalFeatures";
@@ -1324,6 +1331,20 @@ const TitleModalInner = memo(function TitleModalInner({
 
   const isWatched = titleState?.watchStatus === "watched";
   const showRewatch = (item?.type === "movie" && isCompleted) || isWatched || allEpisodesCompleted;
+
+  // Keep the status in step with the Rewatch button: a fully finished title
+  // becomes Watched once per opening, so a status the viewer picks afterwards
+  // is not overwritten while they stay on the page.
+  const finishedByPlayback = (item?.type === "movie" && isCompleted) || allEpisodesCompleted;
+  const autoWatchedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!item || playing || !finishedByPlayback) return;
+    const key = `${item.type}:${item.id}`;
+    if (autoWatchedFor.current === key) return;
+    if (!shouldMarkWatchedOnFinish(titleState?.watchStatus)) return;
+    autoWatchedFor.current = key;
+    void setWatchStatus(item, "watched");
+  }, [item, playing, finishedByPlayback, titleState?.watchStatus]);
 
   const fmtDur = (sec: number) => {
     const t = Math.max(0, Math.floor(sec));
