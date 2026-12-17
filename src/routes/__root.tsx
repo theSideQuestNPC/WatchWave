@@ -124,10 +124,15 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   const autoRetryKey = `ww_auto_retry_${path}`;
   const lastAutoRetry =
     typeof window !== "undefined" ? Number(window.sessionStorage.getItem(autoRetryKey) || 0) : 0;
-  const shouldAutoRetry =
-    path.startsWith("/title/") &&
-    typeof window !== "undefined" &&
-    Date.now() - lastAutoRetry > 10_000;
+  // Every page gets one silent retry before the error screen appears, so a
+  // brief first-load hiccup never flashes "Try Again".
+  const shouldAutoRetry = typeof window !== "undefined" && Date.now() - lastAutoRetry > 10_000;
+  // A page file that no longer exists (the site was updated while this tab
+  // was open) can only be recovered by loading the new version.
+  const staleBuild =
+    /dynamically imported module|Importing a module script failed|Unable to preload CSS|ChunkLoadError/i.test(
+      String((error as Error | undefined)?.message ?? error),
+    );
 
   useEffect(() => {
     console.error("[pf] route error", error);
@@ -136,9 +141,13 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   useEffect(() => {
     if (!shouldAutoRetry) return;
     window.sessionStorage.setItem(autoRetryKey, String(Date.now()));
+    if (staleBuild) {
+      window.location.reload();
+      return;
+    }
     void router.invalidate();
     reset();
-  }, [autoRetryKey, reset, router, shouldAutoRetry]);
+  }, [autoRetryKey, reset, router, shouldAutoRetry, staleBuild]);
 
   if (shouldAutoRetry) {
     return (

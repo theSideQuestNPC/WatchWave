@@ -14,8 +14,8 @@ export function CardSkeleton({
         portrait
           ? "w-[130px] md:w-[155px] lg:w-[180px] aspect-[2/3]"
           : big
-            ? "w-[300px] md:w-[360px] aspect-video"
-            : "w-[220px] md:w-[280px] lg:w-[320px] aspect-video"
+            ? "w-[250px] md:w-[300px] lg:w-[360px] aspect-video"
+            : "w-[180px] md:w-[230px] lg:w-[270px] aspect-video"
       } rounded-[14px] skeleton`}
     />
   );

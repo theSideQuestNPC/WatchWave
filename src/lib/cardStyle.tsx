@@ -31,14 +31,14 @@ interface CardStyleContextValue {
 const CardStyleContext = createContext<CardStyleContextValue | null>(null);
 
 export function CardStyleProvider({ children }: { children: ReactNode }) {
-  const [preference, setPreference] = useState<CardStyle>(() =>
-    typeof window === "undefined" ? "horizontal" : readStoredStyle(),
-  );
-  const [phoneWidth, setPhoneWidth] = useState(
-    () => typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches,
-  );
+  // Start from the same values the server rendered and read the device's
+  // choice after hydration, so server-painted placeholders never keep a shape
+  // that differs from the cards that replace them.
+  const [preference, setPreference] = useState<CardStyle>("horizontal");
+  const [phoneWidth, setPhoneWidth] = useState(false);
 
   useEffect(() => {
+    setPreference(readStoredStyle());
     const media = window.matchMedia("(max-width: 767px)");
     const update = () => setPhoneWidth(media.matches);
     update();

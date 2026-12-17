@@ -760,7 +760,7 @@ function Home() {
         )}
       </SectionBoundary>
 
-      <div className="relative space-y-4 -mt-10 pt-4 sm:-mt-[30px] sm:pt-0">
+      <div className="relative space-y-4 -mt-4 pt-4 sm:-mt-[30px] sm:pt-0">
         {homeRowPreferences.order.map((id) =>
           homeRowPreferences.hidden.includes(id) ? null : id === "continueWatching" ? (
             <div key={id}>{homeRows[id]}</div>

@@ -154,7 +154,9 @@ export const Row = memo(function Row({
   const feed = typeof fetchPage === "function";
   const feedKey = cacheKey ?? title;
   const { cardStyle } = useCardStyle();
-  const cardPortrait = !continueMode && (portrait || cardStyle === "vertical");
+  // Same rule the card itself uses, so the loading placeholders and preloaded
+  // artwork always match the shape the cards end up with.
+  const cardPortrait = !continueMode && cardStyle === "vertical";
   /** This row's idle-queue scope: preloads + deferred mounting. */
   const scope = `row:${feedKey}:${title}`;
   const pageCap = Math.max(1, maxPages ?? MAX_PAGES);
