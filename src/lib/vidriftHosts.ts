@@ -5,8 +5,14 @@
  */
 export const VIDRIFT_HOSTS = ["embed.vidrift.net", "embed.vidrift.in"] as const;
 
-/** How long a player address may stay silent before the next one is tried. */
-export const VIDRIFT_SILENCE_MS = 12_000;
+/** Allow slow connections time to load; silence after load is not a failure. */
+export const VIDRIFT_LOAD_TIMEOUT_MS = 45_000;
+
+/** Cancel on iframe load or a trusted message, and when the attempt unmounts. */
+export function watchVidriftLoad(onTimeout: () => void): () => void {
+  const timer = setTimeout(onTimeout, VIDRIFT_LOAD_TIMEOUT_MS);
+  return () => clearTimeout(timer);
+}
 
 const STORAGE_KEY = "ww_vidrift_host";
 
@@ -26,7 +32,7 @@ export function withVidriftHost(streamUrl: string, host: string | undefined): st
   return url.toString();
 }
 
-/** Next address index to try after a silent one, or null when none are left. */
+/** Next address index after a stalled load, or null when none are left. */
 export function nextVidriftHostStep(step: number, total: number): number | null {
   return step + 1 < total ? step + 1 : null;
 }

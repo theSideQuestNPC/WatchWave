@@ -1,12 +1,43 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   VIDRIFT_HOSTS,
+  VIDRIFT_LOAD_TIMEOUT_MS,
+  watchVidriftLoad,
   nextVidriftHostStep,
   vidriftHostOrder,
   withVidriftHost,
 } from "@/lib/vidriftHosts";
 
 describe("vidrift player addresses", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("does not retry a loaded player that sends no messages", () => {
+    vi.useFakeTimers();
+    const retry = vi.fn();
+    const onLoad = watchVidriftLoad(retry);
+    onLoad();
+    vi.advanceTimersByTime(VIDRIFT_LOAD_TIMEOUT_MS * 2);
+    expect(retry).not.toHaveBeenCalled();
+  });
+
+  it("allows loads longer than 12 seconds before retrying a stalled address", () => {
+    vi.useFakeTimers();
+    const retry = vi.fn();
+    watchVidriftLoad(retry);
+    vi.advanceTimersByTime(20_000);
+    expect(retry).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(VIDRIFT_LOAD_TIMEOUT_MS - 20_000);
+    expect(retry).toHaveBeenCalledTimes(1);
+  });
+
+  it("cancels a pending retry when the attempt closes", () => {
+    vi.useFakeTimers();
+    const retry = vi.fn();
+    const close = watchVidriftLoad(retry);
+    close();
+    vi.advanceTimersByTime(VIDRIFT_LOAD_TIMEOUT_MS);
+    expect(retry).not.toHaveBeenCalled();
+  });
   it("tries every address, starting with the one that last worked", () => {
     expect(vidriftHostOrder(null)).toEqual([...VIDRIFT_HOSTS]);
     expect(vidriftHostOrder("embed.vidrift.in")).toEqual(["embed.vidrift.in", "embed.vidrift.net"]);
@@ -24,7 +55,7 @@ describe("vidrift player addresses", () => {
     expect(withVidriftHost(other, "embed.vidrift.in")).toBe(other);
   });
 
-  it("reports a failure only after the last address stayed silent", () => {
+  it("reports a failure only after the last address failed to load", () => {
     expect(nextVidriftHostStep(0, 2)).toBe(1);
     expect(nextVidriftHostStep(1, 2)).toBeNull();
   });

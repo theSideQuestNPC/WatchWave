@@ -8,7 +8,7 @@ import { useAuth } from "@/lib/authContext";
 import { isVidriftNextupPlay } from "@/lib/vidriftMessages";
 import { withVidriftInterface } from "@/lib/vidriftInterface";
 import {
-  VIDRIFT_SILENCE_MS,
+  watchVidriftLoad,
   nextVidriftHostStep,
   readPreferredVidriftHost,
   rememberVidriftHost,
@@ -83,8 +83,7 @@ export function PlayerOverlay({
   const frameSession = useRef<{ identity: string; url: string } | null>(null);
   const [loadedIdentity, setLoadedIdentity] = useState<string | null>(null);
   const { preferences } = usePlayerPreferences();
-  // Some networks block one player address and leave a blank error page in
-  // the frame, so each address is tried before a failure notice is shown.
+  // Retry stalled loads, not loaded players waiting for the viewer to press Play.
   const hostOrder = useRef<string[] | null>(null);
   hostOrder.current ??= vidriftHostOrder(
     typeof window === "undefined" ? null : readPreferredVidriftHost(),
@@ -139,25 +138,26 @@ export function PlayerOverlay({
   });
 
   useEffect(() => {
+    if (isAlive) return;
     const host = new URL(iframeSrc).hostname;
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== iframeOrigin || event.source !== iframeRef.current?.contentWindow)
         return;
-      window.clearTimeout(timer);
+      cancelLoadWatch();
       rememberVidriftHost(host);
       setAliveIdentity(identity);
     };
-    const timer = window.setTimeout(() => {
+    const cancelLoadWatch = watchVidriftLoad(() => {
       const next = nextVidriftHostStep(hostStep, hosts.length);
       if (next === null) setFailedIdentity(identity);
       else setHostStep(next);
-    }, VIDRIFT_SILENCE_MS);
+    });
     window.addEventListener("message", onMessage);
     return () => {
-      window.clearTimeout(timer);
+      cancelLoadWatch();
       window.removeEventListener("message", onMessage);
     };
-  }, [identity, iframeSrc, iframeOrigin, hostStep, hosts]);
+  }, [identity, iframeSrc, iframeOrigin, hostStep, hosts, isAlive]);
 
   useEffect(() => {
     const cleanup = markPlayerOpen();
@@ -293,6 +293,9 @@ export function PlayerOverlay({
         scrolling="no"
         allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
         onLoad={() => {
+          // Vidrift need not post ready/progress when autoplay is disabled.
+          // A loaded frame must be visible so its own Play control is usable.
+          setAliveIdentity(identity);
           setLoadedIdentity(identity);
           setIframeLoaded(true);
         }}
