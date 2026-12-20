@@ -1,16 +1,27 @@
 // "Download our apps" popup, opened from the navbar download icon.
 // Uses real <a target="_blank"> links because adGuard neuters window.open.
 import { useEffect } from "react";
-import { X, Monitor, Smartphone, Tv } from "lucide-react";
+import { X, Monitor, Smartphone, Tv, Sparkles } from "lucide-react";
 import { WatchWaveLogo } from "@/components/WatchWaveLogo";
+
+// Bump together with every release: the tag below, both download links, and
+// the highlights shown in the "What's new" panel all describe one version.
+export const CURRENT_APP_VERSION = "2.2.7.3";
 
 // Keep each platform download pointed at its published release.
 export const APP_LINKS = {
-  desktop:
-    "https://github.com/theSideQuestNPC/WatchWave/releases/download/2.2.7/WatchWave-Setup-latest-v2.2.1.exe",
-  android:
-    "https://github.com/theSideQuestNPC/WatchWave/releases/download/2.2.7/WatchWave-2.2.7.apk",
+  desktop: `https://github.com/theSideQuestNPC/WatchWave/releases/download/${CURRENT_APP_VERSION}/WatchWave_Setup.exe`,
+  android: `https://github.com/theSideQuestNPC/WatchWave/releases/download/${CURRENT_APP_VERSION}/WatchWave-${CURRENT_APP_VERSION}.apk`,
 };
+
+// Short, real highlights for this release — not every commit, just what a
+// person would actually notice.
+const WHATS_NEW: string[] = [
+  "Fixed the first row sitting on top of the hero on tablets",
+  "Redesigned this download popup with a real changelog",
+  "Playback now falls back to a backup source instead of a blank white screen",
+  "Titles are automatically marked Watched once you finish them",
+];
 
 export function AppDownloadModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   useEffect(() => {
@@ -43,52 +54,70 @@ export function AppDownloadModal({ open, onClose }: { open: boolean; onClose: ()
         </button>
       </div>
 
-      <div className="flex-1 flex flex-col justify-center items-center p-6 space-y-4 max-w-md mx-auto w-full">
-        <a
-          href={APP_LINKS.desktop}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-white/25 transition p-4 w-full"
-        >
-          <span className="grid place-items-center w-14 h-14 rounded-xl bg-[#E50914]/15 text-[#E50914]">
-            <Monitor size={24} />
+      <div className="flex-1 overflow-y-auto">
+        <div className="mx-auto w-full max-w-md px-6 pt-8 pb-2 text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E50914]/15 px-3 py-1 text-xs font-bold tracking-wide text-[#E50914]">
+            <Sparkles size={13} />
+            VERSION {CURRENT_APP_VERSION}
           </span>
-          <span className="min-w-0">
-            <span className="block font-medium text-white text-lg">Desktop app (.exe)</span>
-            <span className="block text-sm text-white/60">
-              For Windows 10 or later — download the installer
-            </span>
-          </span>
-        </a>
+          <h2 className="mt-3 text-2xl font-bold text-white">What's new</h2>
+          <ul className="mt-4 space-y-2.5 text-left">
+            {WHATS_NEW.map((line) => (
+              <li key={line} className="flex items-start gap-2.5 text-[15px] leading-snug text-white/80">
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#E50914]" aria-hidden="true" />
+                {line}
+              </li>
+            ))}
+          </ul>
+        </div>
 
-        <a
-          href={APP_LINKS.android}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-white/25 transition p-4 w-full"
-        >
-          <span className="grid place-items-center w-14 h-14 rounded-xl bg-emerald-500/15 text-emerald-400">
-            <Smartphone size={24} />
-          </span>
-          <span className="min-w-0">
-            <span className="block font-medium text-white text-lg">Android app (.apk)</span>
-            <span className="block text-sm text-white/60">
-              For Android 6.0 or later — install the APK
+        <div className="flex flex-col items-center p-6 space-y-4 max-w-md mx-auto w-full">
+          <a
+            href={APP_LINKS.desktop}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-white/25 transition p-4 w-full"
+          >
+            <span className="grid place-items-center w-14 h-14 rounded-xl bg-[#E50914]/15 text-[#E50914]">
+              <Monitor size={24} />
             </span>
-          </span>
-        </a>
+            <span className="min-w-0">
+              <span className="block font-medium text-white text-lg">Desktop app (.exe)</span>
+              <span className="block text-sm text-white/60">
+                For Windows 10 or later — download the installer
+              </span>
+            </span>
+          </a>
 
-        <div
-          aria-disabled="true"
-          className="flex items-center gap-4 rounded-2xl border border-white/5 bg-white/[0.02] p-4 opacity-50 cursor-not-allowed select-none w-full"
-        >
-          <span className="grid place-items-center w-14 h-14 rounded-xl bg-white/5 text-white/40">
-            <Tv size={24} />
-          </span>
-          <span className="min-w-0">
-            <span className="block font-medium text-white/70 text-lg">Android TV app (.apk)</span>
-            <span className="block text-sm text-white/40">Coming soon</span>
-          </span>
+          <a
+            href={APP_LINKS.android}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-white/25 transition p-4 w-full"
+          >
+            <span className="grid place-items-center w-14 h-14 rounded-xl bg-emerald-500/15 text-emerald-400">
+              <Smartphone size={24} />
+            </span>
+            <span className="min-w-0">
+              <span className="block font-medium text-white text-lg">Android app (.apk)</span>
+              <span className="block text-sm text-white/60">
+                For Android 6.0 or later — install the APK
+              </span>
+            </span>
+          </a>
+
+          <div
+            aria-disabled="true"
+            className="flex items-center gap-4 rounded-2xl border border-white/5 bg-white/[0.02] p-4 opacity-50 cursor-not-allowed select-none w-full"
+          >
+            <span className="grid place-items-center w-14 h-14 rounded-xl bg-white/5 text-white/40">
+              <Tv size={24} />
+            </span>
+            <span className="min-w-0">
+              <span className="block font-medium text-white/70 text-lg">Android TV app (.apk)</span>
+              <span className="block text-sm text-white/40">Coming soon</span>
+            </span>
+          </div>
         </div>
       </div>
 

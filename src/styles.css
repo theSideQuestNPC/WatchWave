@@ -2061,6 +2061,16 @@ html[data-mode="tablet"] {
   font-size: clamp(15px, 1.4vw + 8px, 18px);
 }
 
+/* Tablet mode's larger base font-size makes the hero's title/synopsis block
+   taller; the mobile/desktop negative margins that pull the first catalog
+   row up into the hero were tuned for the smaller default font and overlap
+   that taller block on tablets. Give tablets their own, purely positive gap
+   instead, regardless of which Tailwind width breakpoint also applies. */
+html[data-mode="tablet"] .ww-catalog-rows {
+  margin-top: 32px !important;
+  padding-top: 0 !important;
+}
+
 @media (max-width: 639px) {
   .home-shelf-menu {
     inset: auto 12px calc(12px + env(safe-area-inset-bottom)) !important;

@@ -357,7 +357,7 @@ function Anime() {
       {/* ── ROWS ── */}
       {/* Pull the shelves up into the hero's bottom padding so the first
           heading sits closer to the artwork. */}
-      <div className="relative z-20 space-y-2 -mt-4 pt-4 pb-16 md:-mt-4 md:pt-4 lg:-mt-10 lg:pt-0">
+      <div className="ww-catalog-rows relative z-20 space-y-2 -mt-4 pt-4 pb-16 md:-mt-4 md:pt-4 lg:-mt-10 lg:pt-0">
         {ROWS.map((row, i) => (
           <div key={row.key} id={rowId(row.title)} style={{ scrollMarginTop: "104px" }}>
             <Row
