@@ -2071,6 +2071,18 @@ html[data-mode="tablet"] .ww-catalog-rows {
   padding-top: 0 !important;
 }
 
+/* The Android app draws edge-to-edge with transparent, swipe-revealable system
+   bars; Vidrift's own in-player controls anchor to the edges of its iframe, so
+   without this the player surface (not native fullscreen, which hides the bars
+   itself) lets them land under the status/nav bar strips. Insetting the surface
+   keeps the iframe, and therefore Vidrift's own UI, inside the safe area. */
+html.android-app .ww-player-surface {
+  top: var(--safe-top, 0px) !important;
+  bottom: var(--safe-bottom, 0px) !important;
+  left: var(--safe-left, 0px) !important;
+  right: var(--safe-right, 0px) !important;
+}
+
 @media (max-width: 639px) {
   .home-shelf-menu {
     inset: auto 12px calc(12px + env(safe-area-inset-bottom)) !important;

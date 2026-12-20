@@ -122,6 +122,8 @@ public final class MainActivity extends Activity {
     private String pendingUpdateCurrentVersion;
     private String pendingUpdateVersion;
     private String pendingUpdateUrl;
+    private long pendingUpdateSize;
+    private String pendingUpdateNotes;
     private final Runnable updateProgressPoll = new Runnable() {
         @Override
         public void run() {
@@ -810,7 +812,8 @@ public final class MainActivity extends Activity {
                         throw new IOException(
                                 "Release APK URL is not a trusted GitHub release.");
                     }
-                    newestApk = new UpdateRelease(installedVersion, version, downloadUrl);
+                    newestApk = new UpdateRelease(installedVersion, version, downloadUrl,
+                            asset.optLong("size", 0L), release.optString("body", ""));
                     break;
                 }
             }
@@ -840,6 +843,8 @@ public final class MainActivity extends Activity {
         String currentVersion = state.getString("current_version", null);
         String version = state.getString("target_version", null);
         String downloadUrl = state.getString("download_url", null);
+        long size = state.getLong("release_size", 0L);
+        String notes = state.getString("release_notes", "");
         if (!isNumericVersion(currentVersion)
                 || !isNumericVersion(version)
                 || compareVersions(currentVersion, version) >= 0
@@ -855,7 +860,7 @@ public final class MainActivity extends Activity {
         finishUpdateIfInstalled();
         if (pendingUpdateVersion == null) return false;
 
-        showMandatoryUpdate(new UpdateRelease(currentVersion, version, downloadUrl));
+        showMandatoryUpdate(new UpdateRelease(currentVersion, version, downloadUrl, size, notes));
         resumeUpdateDownloadUi();
         return true;
     }
@@ -892,6 +897,8 @@ public final class MainActivity extends Activity {
                 .putString("current_version", pendingUpdateCurrentVersion)
                 .putString("target_version", pendingUpdateVersion)
                 .putString("download_url", pendingUpdateUrl)
+                .putLong("release_size", pendingUpdateSize)
+                .putString("release_notes", pendingUpdateNotes == null ? "" : pendingUpdateNotes)
                 .commit();
         if (!saved) Log.e(LOG_TAG, "Unable to save the WatchWave update download state");
         return saved;
@@ -949,21 +956,43 @@ public final class MainActivity extends Activity {
         pendingUpdateCurrentVersion = release.currentVersion;
         pendingUpdateVersion = release.version;
         pendingUpdateUrl = release.downloadUrl;
+        pendingUpdateSize = release.size;
+        pendingUpdateNotes = release.notes;
         if (updateDialog != null && updateDialog.isShowing()) return;
 
         Dialog dialog = new Dialog(this);
+        FrameLayout outer = new FrameLayout(this);
+        outer.setBackgroundColor(0xFF141414);
+
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        scroll.setFillViewport(true);
+        FrameLayout.LayoutParams scrollParams = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        scrollParams.leftMargin = dp(24);
+        scrollParams.rightMargin = dp(24);
+        outer.addView(scroll, scrollParams);
+
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(24), dp(26), dp(24), dp(24));
-        card.setBackgroundColor(0xFF141414);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(0, dp(28), 0, dp(28));
+        scroll.addView(card, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        TextView brand = createUpdateText(
-                "WATCHWAVE", 12, Color.WHITE, true);
-        brand.setLetterSpacing(0.2f);
-        card.addView(brand);
+        android.widget.ImageView brandLogo = new android.widget.ImageView(this);
+        brandLogo.setContentDescription("WatchWave");
+        try (java.io.InputStream logoStream = getAssets().open("watchwave_icon.png")) {
+            brandLogo.setImageBitmap(android.graphics.BitmapFactory.decodeStream(logoStream));
+        } catch (IOException error) {
+            Log.w(LOG_TAG, "Unable to load the WatchWave logo asset", error);
+        }
+        LinearLayout.LayoutParams brandParams = new LinearLayout.LayoutParams(dp(44), dp(44));
+        brandParams.gravity = Gravity.CENTER_HORIZONTAL;
+        card.addView(brandLogo, brandParams);
 
         TextView heading = createUpdateText(
                 "Update required", 24, Color.WHITE, true);
+        heading.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams headingParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         headingParams.topMargin = dp(18);
@@ -987,6 +1016,7 @@ public final class MainActivity extends Activity {
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         TextView versions = createUpdateText(
                 versionLine, 15, Color.WHITE, true);
+        versions.setGravity(Gravity.CENTER);
         versions.setPadding(dp(14), dp(12), dp(14), dp(12));
         GradientDrawable versionBackground = new GradientDrawable();
         versionBackground.setColor(0xFF26262B);
@@ -998,15 +1028,39 @@ public final class MainActivity extends Activity {
         card.addView(versions, versionParams);
 
         updateMessage = createUpdateText(
-                "A new version is ready. Download it to keep using WatchWave.",
+                release.size > 0
+                        ? "A new version is ready (" + formatUpdateBytes(release.size) + ")."
+                        : "A new version is ready. Download it to keep using WatchWave.",
                 14,
                 0xFFA1A1AA,
                 false);
+        updateMessage.setGravity(Gravity.CENTER);
         updateMessage.setLineSpacing(dp(3), 1f);
         LinearLayout.LayoutParams messageParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         messageParams.topMargin = dp(14);
         card.addView(updateMessage, messageParams);
+
+        String cleanNotes = plainTextFromMarkdown(release.notes);
+        if (!cleanNotes.isEmpty()) {
+            TextView notesHeading = createUpdateText("What's new", 13, 0xFFA1A1AA, true);
+            LinearLayout.LayoutParams notesHeadingParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            notesHeadingParams.topMargin = dp(22);
+            card.addView(notesHeading, notesHeadingParams);
+
+            TextView notesView = createUpdateText(cleanNotes, 14, 0xFFD4D4D8, false);
+            notesView.setLineSpacing(dp(4), 1f);
+            notesView.setPadding(dp(16), dp(14), dp(16), dp(14));
+            GradientDrawable notesBackground = new GradientDrawable();
+            notesBackground.setColor(0xFF1C1C21);
+            notesBackground.setCornerRadius(dp(14));
+            notesView.setBackground(notesBackground);
+            LinearLayout.LayoutParams notesParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            notesParams.topMargin = dp(10);
+            card.addView(notesView, notesParams);
+        }
 
         updateProgressContainer = new LinearLayout(this);
         updateProgressContainer.setOrientation(LinearLayout.VERTICAL);
@@ -1056,7 +1110,7 @@ public final class MainActivity extends Activity {
         actionParams.topMargin = dp(22);
         card.addView(updateAction, actionParams);
 
-        dialog.setContentView(card);
+        dialog.setContentView(outer);
         dialog.setCancelable(false);
         dialog.setCanceledOnTouchOutside(false);
         dialog.setOnDismissListener(ignored -> clearUpdateDialogViews());
@@ -1211,6 +1265,20 @@ public final class MainActivity extends Activity {
                 "Downloaded " + formatUpdateBytes(downloaded) + " of " + formatUpdateBytes(total));
     }
 
+    /** Release notes are Markdown; strip the few markers we actually use for plain display. */
+    private static String plainTextFromMarkdown(String notes) {
+        if (notes == null) return "";
+        String[] lines = notes.replace("\r\n", "\n").split("\n");
+        StringBuilder out = new StringBuilder();
+        for (String line : lines) {
+            String cleaned = line.replaceFirst("^#{1,6}\\s*", "").replaceFirst("^[-*]\\s*", "").trim();
+            if (cleaned.isEmpty()) continue;
+            if (out.length() > 0) out.append('\n');
+            out.append(cleaned);
+        }
+        return out.toString();
+    }
+
     private String formatUpdateBytes(long bytes) {
         if (bytes < 1024L * 1024L) return (bytes / 1024L) + " KB";
         return String.format(java.util.Locale.US, "%.1f MB", bytes / (1024d * 1024d));
@@ -1323,11 +1391,16 @@ public final class MainActivity extends Activity {
         final String currentVersion;
         final String version;
         final String downloadUrl;
+        final long size;
+        final String notes;
 
-        UpdateRelease(String currentVersion, String version, String downloadUrl) {
+        UpdateRelease(String currentVersion, String version, String downloadUrl,
+                long size, String notes) {
             this.currentVersion = currentVersion;
             this.version = version;
             this.downloadUrl = downloadUrl;
+            this.size = size;
+            this.notes = notes;
         }
     }
 

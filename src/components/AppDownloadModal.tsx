@@ -6,7 +6,7 @@ import { WatchWaveLogo } from "@/components/WatchWaveLogo";
 
 // Bump together with every release: the tag below, both download links, and
 // the highlights shown in the "What's new" panel all describe one version.
-export const CURRENT_APP_VERSION = "2.2.7.4";
+export const CURRENT_APP_VERSION = "2.2.7.5";
 
 // Keep each platform download pointed at its published release.
 export const APP_LINKS = {
@@ -17,10 +17,10 @@ export const APP_LINKS = {
 // Short, real highlights for this release — not every commit, just what a
 // person would actually notice.
 const WHATS_NEW: string[] = [
+  "Player controls no longer land under the status/nav bar on Android",
+  "Redesigned the in-app update dialog with the real logo, size and notes",
   "New setting: auto-landscape on play (app only, off by default)",
   "Fixed the first row sitting on top of the hero on tablets",
-  "Redesigned this download popup with a real changelog",
-  "Playback now falls back to a backup source instead of a blank white screen",
 ];
 
 export function AppDownloadModal({ open, onClose }: { open: boolean; onClose: () => void }) {
