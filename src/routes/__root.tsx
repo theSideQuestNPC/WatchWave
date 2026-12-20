@@ -29,6 +29,7 @@ const Analytics = lazy(() =>
 );
 import { notify } from "@/lib/notify";
 import { installAndroidTopFallback } from "@/lib/safeAreaFallback";
+import { useSyncAutoLandscapeToNative } from "@/lib/playerPreferences";
 import { isPermissionDenied } from "@/lib/errors";
 import { useExperimentalFeatures } from "@/lib/experimentalFeatures";
 const SignInPrompt = lazy(() =>
@@ -437,6 +438,7 @@ function RootChrome() {
   const { resolved: displayMode, navigationStyle } = useDisplayMode();
   const { user } = useAuth();
   const experimentalFeatures = useExperimentalFeatures();
+  useSyncAutoLandscapeToNative();
   const LEGAL =
     path === "/privacy" || path === "/terms" || path === "/disclaimer" || path === "/faq";
 

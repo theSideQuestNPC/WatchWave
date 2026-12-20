@@ -94,6 +94,10 @@ public final class MainActivity extends Activity {
     private android.window.OnBackInvokedCallback backCallback;
     private boolean mediaPlaying;
     private boolean barsHidden;
+    /** Settings toggle, off by default: forces landscape when a video goes fullscreen. */
+    private boolean autoLandscapeEnabled;
+    private static final String APP_SETTINGS_PREFERENCES = "app_settings";
+    private static final String AUTO_LANDSCAPE_PREFERENCE_KEY = "auto_landscape_enabled";
     private int safeTopPx;
     private int safeBottomPx;
     private int safeLeftPx;
@@ -172,6 +176,8 @@ public final class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        autoLandscapeEnabled = getSharedPreferences(APP_SETTINGS_PREFERENCES, MODE_PRIVATE)
+                .getBoolean(AUTO_LANDSCAPE_PREFERENCE_KEY, false);
         setPlayerOrientation(false);
         enableEdgeToEdge();
         root = new FrameLayout(this) {
@@ -1684,12 +1690,28 @@ public final class MainActivity extends Activity {
                 else stopService(new Intent(MainActivity.this, MediaPlaybackService.class));
             });
         }
+
+        /** Settings page toggle (off by default); persisted so it survives restarts. */
+        @JavascriptInterface
+        public void setAutoLandscapeEnabled(boolean enabled) {
+            runOnUiThread(() -> {
+                autoLandscapeEnabled = enabled;
+                getSharedPreferences(APP_SETTINGS_PREFERENCES, MODE_PRIVATE)
+                        .edit()
+                        .putBoolean(AUTO_LANDSCAPE_PREFERENCE_KEY, enabled)
+                        .apply();
+            });
+        }
     }
 
     private void setPlayerOrientation(boolean fullscreen) {
         int orientation;
         if (fullscreen) {
-            orientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE;
+            // Off by default: respect the device's own rotation lock instead of
+            // forcing landscape, unless the user opted in from Settings.
+            orientation = autoLandscapeEnabled
+                    ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                    : ActivityInfo.SCREEN_ORIENTATION_USER;
         } else if (getResources().getConfiguration().smallestScreenWidthDp >= 600) {
             orientation = ActivityInfo.SCREEN_ORIENTATION_USER;
         } else {

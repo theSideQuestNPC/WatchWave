@@ -63,6 +63,7 @@ import { profileDb, setProfilePin, useActiveProfile } from "@/lib/profileDb";
 import { animateThumbsAvatarUrl } from "@/lib/profileAvatarOptions";
 import {
   DEFAULT_PLAYER_PREFERENCES,
+  isAndroidApp,
   usePlayerPreferences,
   VIDRIFT_HIDDEN_CONTROLS,
 } from "@/lib/playerPreferences";
@@ -384,6 +385,7 @@ function AppearancePanel() {
 
 function PlayerPanel() {
   const { preferences, updatePreferences } = usePlayerPreferences();
+  const isAppMode = isAndroidApp();
 
   const update = (patch: Partial<typeof preferences>) => {
     try {
@@ -433,6 +435,18 @@ function PlayerPanel() {
           onChange={(checked) => update({ showNextUpInfo: checked })}
         />
       </Row>
+      {isAppMode && (
+        <Row
+          label="Auto landscape on play"
+          description="Rotate to landscape automatically when a video starts. Off lets your device's own rotation lock decide."
+        >
+          <Toggle
+            label="Auto landscape on play"
+            checked={preferences.autoLandscapeOnPlay}
+            onChange={(checked) => update({ autoLandscapeOnPlay: checked })}
+          />
+        </Row>
+      )}
       <Row label="Hide controls" description="Turn on a control to hide it during playback." />
       {VIDRIFT_HIDDEN_CONTROLS.map((control) => {
         const hidden = preferences.hiddenControls.includes(control);

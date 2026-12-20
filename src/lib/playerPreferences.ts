@@ -27,6 +27,7 @@ export type PlayerPreferences = {
   muted: boolean;
   showNextUpInfo: boolean;
   trailersStartMuted: boolean;
+  autoLandscapeOnPlay: boolean;
   hiddenControls: VidriftHiddenControl[];
   quality: "Auto" | "4K" | "1080p" | "720p" | "480p";
 };
@@ -37,6 +38,9 @@ export const DEFAULT_PLAYER_PREFERENCES: PlayerPreferences = {
   muted: false,
   showNextUpInfo: true,
   trailersStartMuted: false,
+  // Android app only: forcing landscape on every playback surprises people who
+  // want to watch in portrait, so this starts off until they opt in.
+  autoLandscapeOnPlay: false,
   hiddenControls: ["gradient"],
   quality: "Auto",
 };
@@ -68,6 +72,10 @@ function read(profileId: string | null): PlayerPreferences {
         typeof saved.trailersStartMuted === "boolean"
           ? saved.trailersStartMuted
           : DEFAULT_PLAYER_PREFERENCES.trailersStartMuted,
+      autoLandscapeOnPlay:
+        typeof saved.autoLandscapeOnPlay === "boolean"
+          ? saved.autoLandscapeOnPlay
+          : DEFAULT_PLAYER_PREFERENCES.autoLandscapeOnPlay,
       hiddenControls: Array.isArray(saved.hiddenControls)
         ? [...new Set(saved.hiddenControls)].filter(
             (control): control is VidriftHiddenControl =>
@@ -127,4 +135,28 @@ export function usePlayerPreferences() {
   };
 
   return { preferences, updatePreferences };
+}
+
+/** True only inside the installed Android app shell, never the website or another WebView. */
+export function isAndroidApp(): boolean {
+  return typeof document !== "undefined" && document.documentElement.classList.contains("android-app");
+}
+
+interface AndroidPlayerBridge {
+  setAutoLandscapeEnabled?: (enabled: boolean) => void;
+}
+
+/**
+ * Keeps the native shell's auto-landscape-on-play flag in sync with the active
+ * profile's preference. The native side stores its own copy (it decides
+ * orientation before any page JS runs on the next fullscreen request), so this
+ * only needs to push on mount and whenever the preference changes.
+ */
+export function useSyncAutoLandscapeToNative(): void {
+  const { preferences } = usePlayerPreferences();
+  useEffect(() => {
+    if (!isAndroidApp()) return;
+    const bridge = (window as unknown as { Android?: AndroidPlayerBridge }).Android;
+    bridge?.setAutoLandscapeEnabled?.(preferences.autoLandscapeOnPlay);
+  }, [preferences.autoLandscapeOnPlay]);
 }
