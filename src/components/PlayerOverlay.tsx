@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { type ProviderId, type MediaItem } from "@/lib/api";
 import { usePlaybackProgress } from "@/hooks/usePlaybackProgress";
 import { markPlayerOpen } from "@/lib/adGuard";
-import { usePlayerPreferences } from "@/lib/playerPreferences";
+import { isAndroidApp, usePlayerPreferences } from "@/lib/playerPreferences";
 import { useAuth } from "@/lib/authContext";
 import { isVidriftNextupPlay } from "@/lib/vidriftMessages";
 import { withVidriftInterface } from "@/lib/vidriftInterface";
@@ -107,8 +107,14 @@ export function PlayerOverlay({
     else u.searchParams.set("autoplay", "0");
     if (preferences.muted) u.searchParams.set("muted", "1");
     else u.searchParams.delete("muted");
-    if (preferences.hiddenControls.length > 0) {
-      u.searchParams.set("hide", preferences.hiddenControls.join(","));
+    // The Android app's WebView has no Google Cast framework, so Vidrift's own
+    // cast button can never find a device there; hide it instead of leaving a
+    // control that looks real but does nothing.
+    const hiddenControls = isAndroidApp()
+      ? [...new Set([...preferences.hiddenControls, "cast" as const])]
+      : preferences.hiddenControls;
+    if (hiddenControls.length > 0) {
+      u.searchParams.set("hide", hiddenControls.join(","));
     } else {
       u.searchParams.delete("hide");
     }
