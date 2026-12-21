@@ -2071,6 +2071,12 @@ html[data-mode="tablet"] .ww-catalog-rows {
   padding-top: 0 !important;
 }
 
+/* The app's tablet view needs more room than the website: the status bar and
+   taller hero still crowd the row at 32px. */
+html.android-app[data-mode="tablet"] .ww-catalog-rows {
+  margin-top: 96px !important;
+}
+
 /* The Android app draws edge-to-edge with transparent, swipe-revealable system
    bars; Vidrift's own in-player controls anchor to the edges of its iframe, so
    without this the player surface (not native fullscreen, which hides the bars
