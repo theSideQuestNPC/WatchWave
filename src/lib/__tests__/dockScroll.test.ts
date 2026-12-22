@@ -11,8 +11,8 @@ describe("scrolling dock", () => {
     expect(dockShouldCompact(80, false)).toBe(false);
   });
   it("restores near the top without threshold flicker", () => {
-    expect(dockShouldCompact(49, true)).toBe(true);
-    expect(dockShouldCompact(48, true)).toBe(false);
+    expect(dockShouldCompact(65, true)).toBe(true);
+    expect(dockShouldCompact(64, true)).toBe(false);
   });
 });
 
