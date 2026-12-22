@@ -2074,7 +2074,7 @@ html[data-mode="tablet"] .ww-catalog-rows {
 /* The app's tablet view needs more room than the website: the status bar and
    taller hero still crowd the row at 32px. */
 html.android-app[data-mode="tablet"] .ww-catalog-rows {
-  margin-top: 96px !important;
+  margin-top: 160px !important;
 }
 
 /* The Android app draws edge-to-edge with transparent, swipe-revealable system
