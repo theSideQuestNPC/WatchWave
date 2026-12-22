@@ -1,4 +1,12 @@
 # Architecture rules
+
+Read `CODE_MAP.md` first to find the right file without re-exploring the
+tree. See `HANDBOOK.md` for the human-facing overview and the licensing
+notice on `public/` assets (don't reuse the logo or the third-party avatar
+packs). When a change makes a rule below stale, or adds something
+`CODE_MAP.md` should mention, update that file in the same change — these
+documents are meant to stay accurate, not go stale like a one-off report.
+
 - Guest access uses the existing guest namespace and one local profile; never create anonymous Cloud accounts. Enforce collection and reaction restrictions at the shared write boundary, and suppress Christmas mode and match scores for guests.
 - Christmas shelves reuse keyword discovery through deferred Row feeds so offscreen festive shelves make no immediate requests.
 - Seasonal decorations use the existing Christmas-mode switch and semantic Christmas tokens, remain pointer-transparent and lightweight, and hide during main playback; mobile decorations never add layout spacing.
