@@ -514,6 +514,7 @@ function LinkMenu({
   return (
     <Link
       to={to}
+      preload="viewport"
       role="menuitem"
       onClick={onClick}
       onMouseEnter={(event) => {

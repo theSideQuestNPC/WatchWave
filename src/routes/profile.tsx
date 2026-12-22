@@ -2661,8 +2661,13 @@ function ProfilePage() {
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousBodyOverflow = document.body.style.overflow;
     const previousDocumentOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = "hidden";
-    document.documentElement.style.overflow = "hidden";
+    // On phones the fixed full-screen sheet already blocks the background from
+    // scrolling; locking html/body overflow there too just makes the browser's
+    // address bar snap and briefly clips the 100dvh hero behind it.
+    if (window.matchMedia("(min-width: 768px)").matches) {
+      document.body.style.overflow = "hidden";
+      document.documentElement.style.overflow = "hidden";
+    }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();

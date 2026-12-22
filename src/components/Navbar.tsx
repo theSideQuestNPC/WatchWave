@@ -886,6 +886,7 @@ export function Navbar() {
                         <Link
                           key={label}
                           to={to}
+                          preload="viewport"
                           role="menuitem"
                           onClick={() => setProfileOpen(false)}
                           className={`${MENU_ITEM_CLASS} ${
@@ -1288,6 +1289,7 @@ export function Navbar() {
 
               <Link
                 to="/profile"
+                preload="viewport"
                 onClick={() => setMenu(false)}
                 className="flex w-full max-w-[420px] items-center justify-center py-3 text-white"
               >
