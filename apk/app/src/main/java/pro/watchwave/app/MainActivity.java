@@ -1122,6 +1122,13 @@ public final class MainActivity extends Activity {
             window.setLayout(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT);
+            // A Dialog owns its own Window, so the activity's own edge-to-edge setup
+            // doesn't carry over here; without this the card's dark background stops
+            // short of the status bar instead of running fully behind it.
+            window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+            if (Build.VERSION.SDK_INT >= 30) {
+                window.setDecorFitsSystemWindows(false);
+            }
         }
         updateDialog = dialog;
     }
