@@ -6,7 +6,7 @@ import { WatchWaveLogo } from "@/components/WatchWaveLogo";
 
 // Bump together with every release: the tag below, both download links, and
 // the highlights shown in the "What's new" panel all describe one version.
-export const CURRENT_APP_VERSION = "2.2.7.7";
+export const CURRENT_APP_VERSION = "2.2.7.8";
 
 // Keep each platform download pointed at its published release.
 export const APP_LINKS = {
@@ -17,9 +17,9 @@ export const APP_LINKS = {
 // Short, real highlights for this release — not every commit, just what a
 // person would actually notice.
 const WHATS_NEW: string[] = [
-  "Added a \"Where to Watch\" filter to search (Netflix, Prime, Apple TV+ and more)",
-  "Reverted a fix that was clipping the player instead of fully extending it",
-  "Open-sourced the codebase and cleaned up leftover scratch files",
+  "Fixed the update screen's logo (was a flattened white-background version) and centered its content",
+  "The desktop app now checks for and installs updates on its own",
+  "Allowed the player's cast button to use casting permissions it needs",
 ];
 
 export function AppDownloadModal({ open, onClose }: { open: boolean; onClose: () => void }) {

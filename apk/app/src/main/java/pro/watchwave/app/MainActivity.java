@@ -1044,6 +1044,7 @@ public final class MainActivity extends Activity {
         String cleanNotes = plainTextFromMarkdown(release.notes);
         if (!cleanNotes.isEmpty()) {
             TextView notesHeading = createUpdateText("What's new", 13, 0xFFA1A1AA, true);
+            notesHeading.setGravity(Gravity.CENTER);
             LinearLayout.LayoutParams notesHeadingParams = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             notesHeadingParams.topMargin = dp(22);

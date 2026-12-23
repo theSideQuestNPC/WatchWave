@@ -119,6 +119,11 @@ feature work happens in `src/` and never needs an app rebuild.
 - Android: `MainActivity.java`'s update checker reads the latest release on
   the `WatchWave` GitHub repo, compares `versionName`, and shows a mandatory
   update dialog with the release's size and notes.
+- Desktop: `electron/updater.ts` uses `electron-updater`, which reads the same
+  repo's releases via `latest.yml` (generated locally by `npm run dist`,
+  since it runs with `--publish never`). Upload `dist/latest.yml` alongside
+  `WatchWave_Setup.exe` on every release, or old installs won't see the new
+  version.
 - Releases are created on **github.com/theSideQuestNPC/WatchWave** (binaries
   only). Source code is pushed to **github.com/theSideQuestNPC/popcornflixer**
   (this repo). They are separate repos on purpose — see `HANDBOOK.md`.

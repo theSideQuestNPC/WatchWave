@@ -28,6 +28,7 @@ import {
   titlebarDragCss,
   TITLEBAR_HEIGHT,
 } from "./config";
+import * as updater from "./updater";
 
 /**
  * Pages without the website navbar (auth wall, legal pages) have no drag
@@ -524,6 +525,7 @@ if (hasLock) {
     createMainWindow();
     shortcuts.registerAll();
     media.registerMediaKeys();
+    updater.start();
 
     app.on("activate", () => {
       if (!mainWindow) createMainWindow();

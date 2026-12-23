@@ -7,6 +7,15 @@ directories:
   output: dist
   buildResources: build
 
+# Lets electron-updater find new releases. `npm run dist` passes
+# --publish never, so this only generates latest.yml locally; upload it
+# alongside WatchWave_Setup.exe by hand (see CODE_MAP.md's "Release
+# mechanics") since we never run electron-builder with a GH_TOKEN.
+publish:
+  provider: github
+  owner: theSideQuestNPC
+  repo: WatchWave
+
 files:
   - dist-electron/**
   - build/icon.png

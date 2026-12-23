@@ -1,6 +1,6 @@
 {
   "name": "watchwave-desktop",
-  "version": "2.2.7.7",
+  "version": "2.2.7.8",
   "private": true,
   "author": "WatchWave",
   "description": "WatchWave desktop app — a native Electron shell around https://watchwave.pro",
@@ -11,7 +11,7 @@
     "build:preload": "esbuild electron/preload.ts --bundle --platform=node --format=cjs --external:electron --outfile=dist-electron/preload.js",
     "start": "electron .",
     "dev": "npm run build && electron . --dev",
-    "dist": "npm run build && electron-builder"
+    "dist": "npm run build && electron-builder --publish never"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
@@ -21,6 +21,7 @@
     "typescript": "^5.6.0"
   },
   "dependencies": {
-    "@xhayper/discord-rpc": "^1.5.1"
+    "@xhayper/discord-rpc": "^1.5.1",
+    "electron-updater": "^6.8.11"
   }
 }

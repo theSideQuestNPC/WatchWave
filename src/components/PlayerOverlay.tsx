@@ -297,7 +297,7 @@ export function PlayerOverlay({
         width="100%"
         height="100%"
         scrolling="no"
-        allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+        allow="autoplay; fullscreen; encrypted-media; picture-in-picture; presentation"
         onLoad={() => {
           // Vidrift need not post ready/progress when autoplay is disabled.
           // A loaded frame must be visible so its own Play control is usable.
