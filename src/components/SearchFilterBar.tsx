@@ -13,6 +13,7 @@ import {
   DEFAULT_FILTERS,
   genresFor,
   MATURITY_OPTIONS,
+  NETWORK_OPTIONS,
   RATING_STEPS,
   SORT_OPTIONS,
   studiosFor,
@@ -245,6 +246,32 @@ function StudioMenu({ filters, onChange }: ControlsProps) {
   );
 }
 
+function NetworkMenu({ filters, onChange }: ControlsProps) {
+  const toggle = (n: string) =>
+    onChange({
+      ...filters,
+      networks: filters.networks.includes(n)
+        ? filters.networks.filter((x) => x !== n)
+        : [...filters.networks, n],
+    });
+
+  return (
+    <Dropdown
+      label={filters.networks.length ? `Where to Watch (${filters.networks.length})` : "Where to Watch"}
+      active={filters.networks.length > 0}
+    >
+      {NETWORK_OPTIONS.map((n) => (
+        <OptionRow
+          key={n}
+          label={n}
+          selected={filters.networks.includes(n)}
+          onClick={() => toggle(n)}
+        />
+      ))}
+    </Dropdown>
+  );
+}
+
 function RatingMenu({ filters, onChange }: ControlsProps) {
   return (
     <Dropdown
@@ -347,7 +374,8 @@ export function SearchFilterBar({
   const [moreFiltersOpen, setMoreFiltersOpen] = useState(false);
   const chips = activeChips(filters);
   const count = activeCount(filters);
-  const advancedCount = filters.studios.length + (filters.maturity !== "all" ? 1 : 0);
+  const advancedCount =
+    filters.studios.length + filters.networks.length + (filters.maturity !== "all" ? 1 : 0);
   const reset = () => onChange({ ...DEFAULT_FILTERS });
 
   const controls = { filters, onChange };
@@ -380,6 +408,7 @@ export function SearchFilterBar({
           </button>
           {moreFiltersOpen && (
             <div className="flex flex-wrap items-center gap-2">
+              <NetworkMenu {...controls} />
               <StudioMenu {...controls} />
               <MaturityMenu {...controls} />
             </div>
@@ -511,6 +540,7 @@ export function SearchFilterBar({
                     </button>
                     {moreFiltersOpen && (
                       <div className="flex flex-col gap-2">
+                        <NetworkMenu {...controls} />
                         <StudioMenu {...controls} />
                         <MaturityMenu {...controls} />
                       </div>

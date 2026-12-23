@@ -174,6 +174,8 @@ export interface MediaItem {
   genres?: string[];
   /** Production companies / animation studios. */
   studios?: string[];
+  /** Streaming platforms (US) this title is available on, e.g. "Netflix". */
+  networks?: string[];
   /** Age certification, e.g. "PG-13", "R", "TV-MA", or MAL's "R - 17+". */
   certification?: string;
   /** MyAnimeList id (from AniList `idMal`) — required by several anime embed hosts. */
@@ -1587,14 +1589,19 @@ const rawApi = {
     studios: string[];
     certification: string;
     genres: string[];
+    networks: string[];
     /** True once a US digital/physical release exists — used to label HD vs CAM. */
     hasDigitalRelease: boolean;
   }> => {
     const j = await tmdb(`/${type}/${id}`, {
-      append_to_response: type === "movie" ? "release_dates" : "content_ratings",
+      append_to_response:
+        (type === "movie" ? "release_dates" : "content_ratings") + ",watch/providers",
     });
     const studios = (j.production_companies || []).map((c: any) => c?.name).filter(Boolean);
     const genres = (j.genres || []).map((g: any) => g?.name).filter(Boolean);
+    const networks = ((j["watch/providers"]?.results?.US?.flatrate as any[]) || [])
+      .map((p: any) => p?.provider_name)
+      .filter(Boolean);
     let certification = "";
     let hasDigitalRelease = type !== "movie";
     if (type === "movie") {
@@ -1614,7 +1621,7 @@ const rawApi = {
       const us = (j.content_ratings?.results || []).find((r: any) => r.iso_3166_1 === "US");
       certification = us?.rating || "";
     }
-    return { studios, certification, genres, hasDigitalRelease };
+    return { studios, certification, genres, networks, hasDigitalRelease };
   },
   tvSeason: async (id: number, season: number) => {
     return tmdb(`/tv/${id}/season/${season}`);

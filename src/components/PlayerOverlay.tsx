@@ -289,7 +289,7 @@ export function PlayerOverlay({
   ]);
 
   return (
-    <div className="ww-player-surface fixed inset-0 z-[200] overflow-hidden bg-background">
+    <div className="fixed inset-0 z-[200] overflow-hidden bg-background">
       <iframe
         ref={iframeRef}
         key={identity}

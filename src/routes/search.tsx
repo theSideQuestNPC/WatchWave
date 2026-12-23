@@ -499,7 +499,7 @@ function Search() {
             const meta = await api.titleMeta(type as "movie" | "tv", Number(id));
             return [key, meta] as const;
           } catch {
-            return [key, { studios: [], certification: "", genres: [] }] as const;
+            return [key, { studios: [], certification: "", genres: [], networks: [] }] as const;
           }
         }),
       );
@@ -509,7 +509,10 @@ function Search() {
 
   const enriched = useMemo(() => {
     const meta = metaQ.data as
-      | Record<string, { studios: string[]; certification: string; genres: string[] }>
+      | Record<
+          string,
+          { studios: string[]; certification: string; genres: string[]; networks: string[] }
+        >
       | undefined;
     if (!meta) return base;
     return base.map((item) => {
@@ -520,6 +523,7 @@ function Search() {
         studios: m.studios,
         certification: m.certification,
         genres: m.genres.length ? m.genres : item.genres,
+        networks: m.networks,
       };
     });
   }, [base, metaQ.data]);

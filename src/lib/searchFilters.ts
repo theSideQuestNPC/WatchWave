@@ -16,6 +16,7 @@ export type Filters = {
   yearFrom: number | null;
   yearTo: number | null;
   studios: string[];
+  networks: string[];
   minRating: number;
   maturity: Maturity;
   sort: SortKey;
@@ -29,6 +30,7 @@ export const DEFAULT_FILTERS: Filters = {
   yearFrom: null,
   yearTo: null,
   studios: [],
+  networks: [],
   minRating: 0,
   maturity: "all",
   sort: "relevance",
@@ -111,6 +113,18 @@ export function studiosFor(tab: MediaTab): string[] {
   return LIVE_ACTION_STUDIOS;
 }
 
+// ── Streaming platforms (TMDB "watch providers", US) ────────
+export const NETWORK_OPTIONS = [
+  "Netflix",
+  "Prime Video",
+  "Apple TV+",
+  "Disney Plus",
+  "Hulu",
+  "Max",
+  "Paramount Plus",
+  "Peacock",
+];
+
 // ── Decade presets ──────────────────────────────────────────
 export const DECADES: { label: string; from: number; to: number }[] = [
   { label: `2024–${Math.max(CURRENT_YEAR, 2026)}`, from: 2024, to: Math.max(CURRENT_YEAR, 2026) },
@@ -168,7 +182,13 @@ export function maturityBucket(cert?: string): Maturity | null {
 /** True when the filter set needs studio/certification metadata that plain
  *  search results don't carry (TMDB items only). */
 export function needsTmdbMeta(f: Filters): boolean {
-  return f.studios.length > 0 || f.maturity !== "all";
+  return f.studios.length > 0 || f.networks.length > 0 || f.maturity !== "all";
+}
+
+/** TMDB spells some provider names differently ("Apple TV Plus", "Amazon
+ *  Prime Video") than the nicer labels shown in the filter menu. */
+function normalizeNetwork(name: string): string {
+  return name.toLowerCase().replace(/\+/g, " plus").replace(/[^a-z0-9]+/g, " ").trim();
 }
 
 export function isAnimeLike(item: MediaItem): boolean {
@@ -207,6 +227,13 @@ export function applyFilters(items: MediaItem[], f: Filters): MediaItem[] {
       const studios = (item.studios || []).map((s) => s.toLowerCase());
       if (!studios.length) return false;
       if (!f.studios.some((s) => studios.some((have) => have.includes(s.toLowerCase()))))
+        return false;
+    }
+
+    if (f.networks.length) {
+      const networks = (item.networks || []).map(normalizeNetwork);
+      if (!networks.length) return false;
+      if (!f.networks.some((n) => networks.some((have) => have.includes(normalizeNetwork(n)))))
         return false;
     }
 
@@ -251,6 +278,12 @@ export function activeChips(f: Filters): ActiveChip[] {
   }
   for (const s of f.studios) {
     chips.push({ label: s, clear: (p) => ({ ...p, studios: p.studios.filter((x) => x !== s) }) });
+  }
+  for (const n of f.networks) {
+    chips.push({
+      label: n,
+      clear: (p) => ({ ...p, networks: p.networks.filter((x) => x !== n) }),
+    });
   }
   if (f.minRating > 0) {
     chips.push({ label: `${f.minRating.toFixed(1)}+`, clear: (p) => ({ ...p, minRating: 0 }) });

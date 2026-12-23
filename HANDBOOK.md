@@ -89,4 +89,3 @@ accurate about what the app does and doesn't host.
 
 - `AGENTS.md` — binding architecture rules (for AI agents and humans alike).
 - `CODE_MAP.md` — file-by-file navigation reference.
-- `roadmap.md` — planned work.
