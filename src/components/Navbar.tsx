@@ -53,8 +53,6 @@ import { addSearchHistory, useSearchHistory } from "@/lib/searchHistory";
 import { useDisplayMode } from "@/lib/displayMode";
 import { usePendingFilters } from "@/lib/pendingFilters";
 import { QuickFilterBar } from "@/components/SearchFilterBar";
-import { isAndroidApp } from "@/lib/playerPreferences";
-import { isElectronApp } from "@/lib/downloads";
 
 const NAV_ICONS: Record<string, typeof Ghost> = {
   popcorn: Popcorn,
@@ -886,9 +884,6 @@ export function Navbar() {
                         { to: "/profiles", label: "Manage Profiles", Icon: Users },
                         { to: "/my-space", label: "MySpace", Icon: UserRound },
                         { to: "/profile", label: "Settings", Icon: Settings },
-                        ...(isElectronApp()
-                          ? [{ to: "/downloads", label: "Downloads", Icon: Download }]
-                          : []),
                         { to: "/faq", label: "Help Center", Icon: CircleHelp },
                       ].map(({ to, label, Icon }) => (
                         <Link
@@ -1318,25 +1313,6 @@ export function Navbar() {
                   Settings
                 </span>
               </Link>
-              {isAndroidApp() && (
-                <Link
-                  to="/downloads"
-                  preload="viewport"
-                  onClick={() => setMenu(false)}
-                  className="flex w-full max-w-[420px] items-center justify-center py-3 text-white"
-                >
-                  <span
-                    style={{
-                      fontFamily: NF_FONT,
-                      fontSize: 22,
-                      fontWeight: 700,
-                      letterSpacing: "0.02em",
-                    }}
-                  >
-                    Downloads
-                  </span>
-                </Link>
-              )}
               {user ? (
                 <button
                   onClick={signOut}

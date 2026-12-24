@@ -9,7 +9,6 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.ContentUris;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageInfo;
@@ -27,8 +26,6 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.ParcelFileDescriptor;
-import android.provider.MediaStore;
 import android.provider.Settings;
 import android.view.inputmethod.InputMethodManager;
 import android.text.SpannableStringBuilder;
@@ -45,13 +42,11 @@ import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
 import android.webkit.JavascriptInterface;
-import android.webkit.MimeTypeMap;
 import android.webkit.URLUtil;
 import android.webkit.WebBackForwardList;
 import android.webkit.WebChromeClient;
 import android.webkit.WebHistoryItem;
 import android.webkit.WebResourceRequest;
-import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -66,17 +61,10 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import java.io.BufferedReader;
-import java.io.Closeable;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.io.RandomAccessFile;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
 
 public final class MainActivity extends Activity {
     private static final String HOME_URL = "https://watchwave.pro/";
@@ -110,13 +98,6 @@ public final class MainActivity extends Activity {
     private boolean autoLandscapeEnabled;
     private static final String APP_SETTINGS_PREFERENCES = "app_settings";
     private static final String AUTO_LANDSCAPE_PREFERENCE_KEY = "auto_landscape_enabled";
-    private static final String DOWNLOAD_FOLDER_PREFERENCE_KEY = "download_folder_name";
-    private static final String DEFAULT_DOWNLOAD_FOLDER = "WatchWave";
-    /** Same-origin path the page fetches downloaded files from for in-app playback. */
-    private static final String DOWNLOADS_SERVE_PREFIX = "/__ww_downloads__/";
-    private static final Set<String> PLAYABLE_EXTENSIONS =
-            new HashSet<>(java.util.Arrays.asList("mp4", "webm", "m4v", "mov", "3gp"));
-    private String downloadFolderName;
     private int safeTopPx;
     private int safeBottomPx;
     private int safeLeftPx;
@@ -199,8 +180,6 @@ public final class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         autoLandscapeEnabled = getSharedPreferences(APP_SETTINGS_PREFERENCES, MODE_PRIVATE)
                 .getBoolean(AUTO_LANDSCAPE_PREFERENCE_KEY, false);
-        downloadFolderName = getSharedPreferences(APP_SETTINGS_PREFERENCES, MODE_PRIVATE)
-                .getString(DOWNLOAD_FOLDER_PREFERENCE_KEY, DEFAULT_DOWNLOAD_FOLDER);
         setPlayerOrientation(false);
         enableEdgeToEdge();
         root = new FrameLayout(this) {
@@ -284,17 +263,6 @@ public final class MainActivity extends Activity {
             }
         });
         webView.setWebViewClient(new WebViewClient() {
-            @Override
-            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                String path = request.getUrl().getPath();
-                if (path != null && path.startsWith(DOWNLOADS_SERVE_PREFIX)) {
-                    WebResourceResponse served = serveDownloadedFile(
-                            path.substring(DOWNLOADS_SERVE_PREFIX.length()), request.getRequestHeaders());
-                    if (served != null) return served;
-                }
-                return super.shouldInterceptRequest(view, request);
-            }
-
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return routeUrl(view, request.getUrl());
@@ -738,348 +706,16 @@ public final class MainActivity extends Activity {
             request.setDescription("Downloading from WatchWave");
             request.setMimeType(mimeType);
             request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-            request.setDestinationInExternalPublicDir(
-                    android.os.Environment.DIRECTORY_DOWNLOADS, downloadFolderName + "/" + filename);
+            request.setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, filename);
             String cookie = CookieManager.getInstance().getCookie(url);
             if (cookie != null) request.addRequestHeader("Cookie", cookie);
             if (userAgent != null) request.addRequestHeader("User-Agent", userAgent);
             if (webView.getUrl() != null) request.addRequestHeader("Referer", webView.getUrl());
-            long id = manager.enqueue(request);
-            addActiveDownloadId(id);
+            manager.enqueue(request);
             Toast.makeText(this, "Download started", Toast.LENGTH_SHORT).show();
         } catch (Exception e) {
             Toast.makeText(this, "Unable to start download", Toast.LENGTH_LONG).show();
         }
-    }
-
-    /** The public Downloads/&lt;folder&gt; directory the in-app Downloads page reads from. */
-    private File downloadDir() {
-        File base = android.os.Environment.getExternalStoragePublicDirectory(
-                android.os.Environment.DIRECTORY_DOWNLOADS);
-        return new File(base, downloadFolderName);
-    }
-
-    /** Resolves a name the page asks for strictly inside the download folder (no traversal). */
-    private File resolveDownloadFile(String name) {
-        if (name == null || name.isEmpty()) return null;
-        File dir = downloadDir();
-        File file = new File(dir, name).getAbsoluteFile();
-        try {
-            String dirPath = dir.getCanonicalPath();
-            String filePath = file.getCanonicalPath();
-            if (!filePath.equals(dirPath) && !filePath.startsWith(dirPath + File.separator)) return null;
-        } catch (IOException e) {
-            return null;
-        }
-        return file;
-    }
-
-    /** The MediaStore RELATIVE_PATH value matching files inside the download folder (API 29+). */
-    private String downloadRelativePath() {
-        return Environment.DIRECTORY_DOWNLOADS + "/" + downloadFolderName + "/";
-    }
-
-    /** Looks up the content:// URI for a downloaded file by name (API 29+ scoped storage). */
-    private Uri findMediaStoreUri(String name) {
-        Uri collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
-        String[] projection = { MediaStore.Downloads._ID };
-        String selection = MediaStore.Downloads.RELATIVE_PATH + "=? AND "
-                + MediaStore.Downloads.DISPLAY_NAME + "=?";
-        String[] args = { downloadRelativePath(), name };
-        try (Cursor cursor = getContentResolver().query(collection, projection, selection, args, null)) {
-            if (cursor != null && cursor.moveToFirst()) {
-                long id = cursor.getLong(cursor.getColumnIndexOrThrow(MediaStore.Downloads._ID));
-                return ContentUris.withAppendedId(collection, id);
-            }
-        } catch (Exception ignored) {
-            // falls through to null
-        }
-        return null;
-    }
-
-    private static WebResourceResponse notFoundResponse() {
-        return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found",
-                new HashMap<>(), new java.io.ByteArrayInputStream(new byte[0]));
-    }
-
-    private static WebResourceResponse serverErrorResponse() {
-        return new WebResourceResponse("text/plain", "utf-8", 500, "Server Error",
-                new HashMap<>(), new java.io.ByteArrayInputStream(new byte[0]));
-    }
-
-    /** Serves a downloaded file to the page over its own origin, with Range support
-     *  (needed so the in-app player can seek). Scoped storage (API 29+) means a
-     *  self-owned public-Downloads file must be opened via its MediaStore content
-     *  URI, not a raw file path, so this branches on SDK level. */
-    private WebResourceResponse serveDownloadedFile(String encodedName, Map<String, String> headers) {
-        String name;
-        try {
-            name = java.net.URLDecoder.decode(encodedName, "UTF-8");
-        } catch (Exception e) {
-            return null;
-        }
-        String ext = MimeTypeMap.getFileExtensionFromUrl(name).toLowerCase(java.util.Locale.US);
-        String mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext);
-        if (mime == null) mime = "application/octet-stream";
-        String range = headers == null ? null : headers.get("Range");
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            Uri uri = findMediaStoreUri(name);
-            if (uri == null) return notFoundResponse();
-            try {
-                ParcelFileDescriptor pfd = getContentResolver().openFileDescriptor(uri, "r");
-                if (pfd == null) return notFoundResponse();
-                long length = pfd.getStatSize();
-                long[] bounds = parseRange(range, length);
-                long start = bounds[0];
-                long end = bounds[1];
-                boolean partial = bounds[2] == 1;
-                long readLength = end - start + 1;
-                if (start > 0) {
-                    android.system.Os.lseek(pfd.getFileDescriptor(), start, android.system.OsConstants.SEEK_SET);
-                }
-                java.io.InputStream stream = new java.io.BufferedInputStream(
-                        new LimitedInputStream(new ParcelFileDescriptor.AutoCloseInputStream(pfd), readLength));
-                return rangeResponse(mime, stream, start, end, length, readLength, partial);
-            } catch (Exception e) {
-                return serverErrorResponse();
-            }
-        }
-
-        File file = resolveDownloadFile(name);
-        if (file == null || !file.isFile()) return notFoundResponse();
-        long length = file.length();
-        long[] bounds = parseRange(range, length);
-        long start = bounds[0];
-        long end = bounds[1];
-        boolean partial = bounds[2] == 1;
-        long readLength = end - start + 1;
-        try {
-            RandomAccessFile raf = new RandomAccessFile(file, "r");
-            raf.seek(start);
-            java.io.InputStream stream = new java.io.BufferedInputStream(
-                    new LimitedInputStream(new java.io.FileInputStream(raf.getFD()), readLength, raf));
-            return rangeResponse(mime, stream, start, end, length, readLength, partial);
-        } catch (IOException e) {
-            return serverErrorResponse();
-        }
-    }
-
-    /** Parses a "bytes=start-end" Range header; returns {start, end, isPartial ? 1 : 0}. */
-    private static long[] parseRange(String range, long length) {
-        long start = 0;
-        long end = length - 1;
-        if (range != null && range.startsWith("bytes=")) {
-            try {
-                String[] parts = range.substring(6).split("-", 2);
-                if (!parts[0].isEmpty()) start = Long.parseLong(parts[0]);
-                if (parts.length > 1 && !parts[1].isEmpty()) end = Long.parseLong(parts[1]);
-                return new long[] { start, end, 1 };
-            } catch (NumberFormatException ignored) {
-                return new long[] { 0, length - 1, 0 };
-            }
-        }
-        return new long[] { start, end, 0 };
-    }
-
-    private static WebResourceResponse rangeResponse(String mime, java.io.InputStream stream,
-            long start, long end, long length, long readLength, boolean partial) {
-        Map<String, String> respHeaders = new HashMap<>();
-        respHeaders.put("Accept-Ranges", "bytes");
-        respHeaders.put("Content-Length", String.valueOf(readLength));
-        if (partial) {
-            respHeaders.put("Content-Range", "bytes " + start + "-" + end + "/" + length);
-            return new WebResourceResponse(mime, null, 206, "Partial Content", respHeaders, stream);
-        }
-        return new WebResourceResponse(mime, null, 200, "OK", respHeaders, stream);
-    }
-
-    /** Reads only up to {@code length} bytes from the wrapped stream, then closes it
-     *  (and, for the legacy RandomAccessFile path, the file it shares a descriptor with). */
-    private static final class LimitedInputStream extends java.io.InputStream {
-        private final java.io.InputStream source;
-        private final Closeable extra;
-        private long remaining;
-
-        LimitedInputStream(java.io.InputStream source, long length) {
-            this(source, length, null);
-        }
-
-        LimitedInputStream(java.io.InputStream source, long length, Closeable extra) {
-            this.source = source;
-            this.remaining = length;
-            this.extra = extra;
-        }
-
-        @Override
-        public int read() throws IOException {
-            if (remaining <= 0) return -1;
-            int b = source.read();
-            if (b >= 0) remaining--;
-            return b;
-        }
-
-        @Override
-        public int read(byte[] b, int off, int len) throws IOException {
-            if (remaining <= 0) return -1;
-            int toRead = (int) Math.min(len, remaining);
-            int read = source.read(b, off, toRead);
-            if (read > 0) remaining -= read;
-            return read;
-        }
-
-        @Override
-        public void close() throws IOException {
-            source.close();
-            if (extra != null) extra.close();
-        }
-    }
-
-    /** JSON array of {name, size, mtime, playable} for every file in the download folder.
-     *  Scoped storage (API 29+) means listing must go through MediaStore, not a raw
-     *  directory listing, for the results to actually reflect what's accessible. */
-    private String listDownloadsJson() {
-        JSONArray out = new JSONArray();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            Uri collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
-            String[] projection = {
-                    MediaStore.Downloads.DISPLAY_NAME,
-                    MediaStore.Downloads.SIZE,
-                    MediaStore.Downloads.DATE_MODIFIED,
-            };
-            String selection = MediaStore.Downloads.RELATIVE_PATH + "=?";
-            String[] args = { downloadRelativePath() };
-            try (Cursor cursor = getContentResolver().query(collection, projection, selection, args, null)) {
-                if (cursor != null) {
-                    int nameCol = cursor.getColumnIndexOrThrow(MediaStore.Downloads.DISPLAY_NAME);
-                    int sizeCol = cursor.getColumnIndexOrThrow(MediaStore.Downloads.SIZE);
-                    int dateCol = cursor.getColumnIndexOrThrow(MediaStore.Downloads.DATE_MODIFIED);
-                    while (cursor.moveToNext()) {
-                        try {
-                            String name = cursor.getString(nameCol);
-                            JSONObject entry = new JSONObject();
-                            entry.put("name", name);
-                            entry.put("size", cursor.getLong(sizeCol));
-                            entry.put("mtime", cursor.getLong(dateCol) * 1000L);
-                            String ext = MimeTypeMap.getFileExtensionFromUrl(name).toLowerCase(java.util.Locale.US);
-                            entry.put("playable", PLAYABLE_EXTENSIONS.contains(ext));
-                            out.put(entry);
-                        } catch (JSONException ignored) {
-                            // skip this entry
-                        }
-                    }
-                }
-            } catch (Exception ignored) {
-                // returns whatever was collected so far (likely none)
-            }
-            return out.toString();
-        }
-
-        File[] files = downloadDir().listFiles();
-        if (files != null) {
-            for (File file : files) {
-                if (!file.isFile()) continue;
-                try {
-                    JSONObject entry = new JSONObject();
-                    entry.put("name", file.getName());
-                    entry.put("size", file.length());
-                    entry.put("mtime", file.lastModified());
-                    String ext = MimeTypeMap.getFileExtensionFromUrl(file.getName())
-                            .toLowerCase(java.util.Locale.US);
-                    entry.put("playable", PLAYABLE_EXTENSIONS.contains(ext));
-                    out.put(entry);
-                } catch (JSONException ignored) {
-                    // skip this entry
-                }
-            }
-        }
-        return out.toString();
-    }
-
-    private static final String ACTIVE_DOWNLOAD_IDS_KEY = "active_download_ids";
-
-    private void addActiveDownloadId(long id) {
-        SharedPreferences prefs = getSharedPreferences(APP_SETTINGS_PREFERENCES, MODE_PRIVATE);
-        String existing = prefs.getString(ACTIVE_DOWNLOAD_IDS_KEY, "");
-        String updated = existing.isEmpty() ? String.valueOf(id) : existing + "," + id;
-        prefs.edit().putString(ACTIVE_DOWNLOAD_IDS_KEY, updated).apply();
-    }
-
-    private long[] readActiveDownloadIds() {
-        String raw = getSharedPreferences(APP_SETTINGS_PREFERENCES, MODE_PRIVATE)
-                .getString(ACTIVE_DOWNLOAD_IDS_KEY, "");
-        if (raw.isEmpty()) return new long[0];
-        String[] parts = raw.split(",");
-        long[] ids = new long[parts.length];
-        for (int i = 0; i < parts.length; i++) {
-            try {
-                ids[i] = Long.parseLong(parts[i].trim());
-            } catch (NumberFormatException e) {
-                ids[i] = -1;
-            }
-        }
-        return ids;
-    }
-
-    private void removeActiveDownloadId(long id) {
-        long[] ids = readActiveDownloadIds();
-        StringBuilder updated = new StringBuilder();
-        for (long existingId : ids) {
-            if (existingId == id || existingId < 0) continue;
-            if (updated.length() > 0) updated.append(",");
-            updated.append(existingId);
-        }
-        getSharedPreferences(APP_SETTINGS_PREFERENCES, MODE_PRIVATE)
-                .edit().putString(ACTIVE_DOWNLOAD_IDS_KEY, updated.toString()).apply();
-    }
-
-    /** JSON array of in-progress downloads. DownloadManager has no app-level pause/resume
-     *  (only the system can pause one, e.g. for no network), so this only supports cancel. */
-    private String listActiveDownloadsJson() {
-        JSONArray out = new JSONArray();
-        long[] ids = readActiveDownloadIds();
-        if (ids.length == 0) return out.toString();
-        DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
-        DownloadManager.Query query = new DownloadManager.Query().setFilterById(ids);
-        try (Cursor cursor = manager.query(query)) {
-            while (cursor.moveToNext()) {
-                long id = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_ID));
-                int status = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
-                String state;
-                if (status == DownloadManager.STATUS_SUCCESSFUL) {
-                    state = "completed";
-                    removeActiveDownloadId(id);
-                } else if (status == DownloadManager.STATUS_FAILED) {
-                    state = "interrupted";
-                    removeActiveDownloadId(id);
-                } else if (status == DownloadManager.STATUS_PAUSED) {
-                    state = "paused";
-                } else {
-                    state = "progressing";
-                }
-                try {
-                    JSONObject entry = new JSONObject();
-                    entry.put("id", String.valueOf(id));
-                    entry.put("name", cursor.getString(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_TITLE)));
-                    entry.put("receivedBytes", cursor.getLong(
-                            cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR)));
-                    entry.put("totalBytes", cursor.getLong(
-                            cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)));
-                    entry.put("state", state);
-                    entry.put("startTime", 0);
-                    out.put(entry);
-                } catch (JSONException ignored) {
-                    // skip this entry
-                }
-            }
-        }
-        return out.toString();
-    }
-
-    private void cancelDownloadById(long id) {
-        DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
-        manager.remove(id);
-        removeActiveDownloadId(id);
     }
 
     private void registerUpdateReceiver() {
@@ -2145,92 +1781,6 @@ public final class MainActivity extends Activity {
                         .edit()
                         .putBoolean(AUTO_LANDSCAPE_PREFERENCE_KEY, enabled)
                         .apply();
-            });
-        }
-
-        @JavascriptInterface
-        public String getDownloadFolderName() {
-            return downloadFolderName;
-        }
-
-        /** Renames the Downloads subfolder new files land in; existing files are left where they are. */
-        @JavascriptInterface
-        public void setDownloadFolderName(String name) {
-            if (name == null) return;
-            String sanitized = name.trim().replaceAll("[\\\\/:*?\"<>|]", "");
-            if (sanitized.isEmpty()) sanitized = DEFAULT_DOWNLOAD_FOLDER;
-            String finalName = sanitized;
-            runOnUiThread(() -> {
-                downloadFolderName = finalName;
-                getSharedPreferences(APP_SETTINGS_PREFERENCES, MODE_PRIVATE)
-                        .edit()
-                        .putString(DOWNLOAD_FOLDER_PREFERENCE_KEY, finalName)
-                        .apply();
-            });
-        }
-
-        @JavascriptInterface
-        public String listDownloads() {
-            return listDownloadsJson();
-        }
-
-        @JavascriptInterface
-        public String listActiveDownloads() {
-            return listActiveDownloadsJson();
-        }
-
-        /** No app-level pause/resume on Android — DownloadManager only supports cancel. */
-        @JavascriptInterface
-        public void cancelActiveDownload(String id) {
-            try {
-                long parsed = Long.parseLong(id);
-                runOnUiThread(() -> cancelDownloadById(parsed));
-            } catch (NumberFormatException ignored) {
-                // bad id from the page; nothing to cancel
-            }
-        }
-
-        @JavascriptInterface
-        public boolean deleteDownload(String name) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                Uri uri = findMediaStoreUri(name);
-                if (uri == null) return false;
-                try {
-                    return getContentResolver().delete(uri, null, null) > 0;
-                } catch (SecurityException e) {
-                    return false;
-                }
-            }
-            File file = resolveDownloadFile(name);
-            return file != null && file.isFile() && file.delete();
-        }
-
-        /** Opens the specific file in another app via its MediaStore content:// URI (API 29+,
-         *  no FileProvider needed since MediaStore grants its own URI permissions). Below that,
-         *  this hand-rolled build has no AndroidX/FileProvider to safely expose a file:// URI,
-         *  so it falls back to just opening the system Downloads app. */
-        @JavascriptInterface
-        public void revealDownload(String name) {
-            runOnUiThread(() -> {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    Uri uri = findMediaStoreUri(name);
-                    if (uri != null) {
-                        try {
-                            Intent intent = new Intent(Intent.ACTION_VIEW);
-                            intent.setDataAndType(uri, getContentResolver().getType(uri));
-                            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                            startActivity(intent);
-                            return;
-                        } catch (Exception ignored) {
-                            // falls through to the generic Downloads app below
-                        }
-                    }
-                }
-                try {
-                    startActivity(new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS));
-                } catch (Exception ignored) {
-                    // No app can handle this; nothing more we can do here.
-                }
             });
         }
     }

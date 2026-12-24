@@ -32,15 +32,6 @@ export const IPC = {
   appRetry: "app:retry",
   chromeCss: "chrome:css",
   presencePatch: "presence:patch",
-  downloadsGetFolder: "downloads:get-folder",
-  downloadsChooseFolder: "downloads:choose-folder",
-  downloadsList: "downloads:list",
-  downloadsReveal: "downloads:reveal",
-  downloadsDelete: "downloads:delete",
-  downloadsActive: "downloads:active",
-  downloadsPause: "downloads:pause",
-  downloadsResume: "downloads:resume",
-  downloadsCancel: "downloads:cancel",
 } as const;
 
 export type MediaCommand =
@@ -110,22 +101,6 @@ export interface AppError {
   kind?: "offline" | "error";
 }
 
-export interface DownloadEntry {
-  name: string;
-  size: number;
-  mtimeMs: number;
-  playable: boolean;
-}
-
-export interface ActiveDownload {
-  id: string;
-  name: string;
-  receivedBytes: number;
-  totalBytes: number;
-  state: "progressing" | "paused" | "interrupted" | "completed" | "cancelled";
-  startTime: number;
-}
-
 /** The only object exposed to the page via contextBridge. */
 export interface WatchWaveBridge {
   presence: {
@@ -165,19 +140,6 @@ export interface WatchWaveBridge {
   };
   onAppReady: (callback: () => void) => () => void;
   onAppError: (callback: (error: AppError) => void) => () => void;
-  downloads: {
-    getFolder: () => Promise<string>;
-    chooseFolder: () => Promise<string>;
-    list: () => Promise<DownloadEntry[]>;
-    reveal: (name: string) => Promise<void>;
-    delete: (name: string) => Promise<boolean>;
-    /** URL to hand a <video>/<a> element for in-app playback or opening the file. */
-    playUrl: (name: string) => string;
-    active: () => Promise<ActiveDownload[]>;
-    pause: (id: string) => Promise<void>;
-    resume: (id: string) => Promise<void>;
-    cancel: (id: string) => Promise<void>;
-  };
 }
 
 declare global {
