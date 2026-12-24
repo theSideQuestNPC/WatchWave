@@ -142,7 +142,7 @@ type ControlsProps = {
   onChange: (next: Filters) => void;
 };
 
-function GenreMenu({ filters, onChange }: ControlsProps) {
+function GenreOptions({ filters, onChange }: ControlsProps) {
   const options = useMemo(() => genresFor(filters.tab), [filters.tab]);
   const toggle = (g: string) =>
     onChange({
@@ -153,18 +153,22 @@ function GenreMenu({ filters, onChange }: ControlsProps) {
     });
 
   return (
+    <>
+      {options.map((g) => (
+        <OptionRow key={g} label={g} selected={filters.genres.includes(g)} onClick={() => toggle(g)} />
+      ))}
+    </>
+  );
+}
+
+function GenreMenu(props: ControlsProps) {
+  const { filters } = props;
+  return (
     <Dropdown
       label={filters.genres.length ? `Genres (${filters.genres.length})` : "Genres"}
       active={filters.genres.length > 0}
     >
-      {options.map((g) => (
-        <OptionRow
-          key={g}
-          label={g}
-          selected={filters.genres.includes(g)}
-          onClick={() => toggle(g)}
-        />
-      ))}
+      <GenreOptions {...props} />
     </Dropdown>
   );
 }
@@ -226,7 +230,7 @@ function YearMenu({ filters, onChange }: ControlsProps) {
   );
 }
 
-function StudioMenu({ filters, onChange }: ControlsProps) {
+function StudioOptions({ filters, onChange }: ControlsProps) {
   const [q, setQ] = useState("");
   const options = useMemo(() => {
     const all = studiosFor(filters.tab);
@@ -243,10 +247,7 @@ function StudioMenu({ filters, onChange }: ControlsProps) {
     });
 
   return (
-    <Dropdown
-      label={filters.studios.length ? `Studios (${filters.studios.length})` : "Studios"}
-      active={filters.studios.length > 0}
-    >
+    <>
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
@@ -257,12 +258,7 @@ function StudioMenu({ filters, onChange }: ControlsProps) {
         <p className="px-2.5 py-2 text-xs text-zinc-500">No matches found</p>
       )}
       {options.map((s) => (
-        <OptionRow
-          key={s}
-          label={s}
-          selected={filters.studios.includes(s)}
-          onClick={() => toggle(s)}
-        />
+        <OptionRow key={s} label={s} selected={filters.studios.includes(s)} onClick={() => toggle(s)} />
       ))}
       {q.trim().length > 1 && !options.includes(q.trim()) && (
         <OptionRow
@@ -271,7 +267,37 @@ function StudioMenu({ filters, onChange }: ControlsProps) {
           onClick={() => toggle(q.trim())}
         />
       )}
+    </>
+  );
+}
+
+function StudioMenu(props: ControlsProps) {
+  const { filters } = props;
+  return (
+    <Dropdown
+      label={filters.studios.length ? `Studios (${filters.studios.length})` : "Studios"}
+      active={filters.studios.length > 0}
+    >
+      <StudioOptions {...props} />
     </Dropdown>
+  );
+}
+
+function NetworkOptions({ filters, onChange }: ControlsProps) {
+  const toggle = (n: string) =>
+    onChange({
+      ...filters,
+      networks: filters.networks.includes(n)
+        ? filters.networks.filter((x) => x !== n)
+        : [...filters.networks, n],
+    });
+
+  return (
+    <>
+      {NETWORK_OPTIONS.map((n) => (
+        <OptionRow key={n} label={n} selected={filters.networks.includes(n)} onClick={() => toggle(n)} />
+      ))}
+    </>
   );
 }
 
@@ -281,14 +307,6 @@ export function NetworkMenu({
   variant,
   icon,
 }: ControlsProps & { variant?: "default" | "pill"; icon?: React.ReactNode }) {
-  const toggle = (n: string) =>
-    onChange({
-      ...filters,
-      networks: filters.networks.includes(n)
-        ? filters.networks.filter((x) => x !== n)
-        : [...filters.networks, n],
-    });
-
   return (
     <Dropdown
       label={filters.networks.length ? `Where to Watch (${filters.networks.length})` : "Where to Watch"}
@@ -296,68 +314,14 @@ export function NetworkMenu({
       variant={variant}
       icon={icon}
     >
-      {NETWORK_OPTIONS.map((n) => (
-        <OptionRow
-          key={n}
-          label={n}
-          selected={filters.networks.includes(n)}
-          onClick={() => toggle(n)}
-        />
-      ))}
+      <NetworkOptions filters={filters} onChange={onChange} />
     </Dropdown>
   );
 }
 
-/** Always-visible "Where to Watch" pills in one scrollable row — no dropdown,
- *  for placing directly under a search bar. Edge fades hint at the scroll. */
-export function NetworkChipsRow({ filters, onChange }: ControlsProps) {
-  const toggle = (n: string) =>
-    onChange({
-      ...filters,
-      networks: filters.networks.includes(n)
-        ? filters.networks.filter((x) => x !== n)
-        : [...filters.networks, n],
-    });
-
+function RatingOptions({ filters, onChange }: ControlsProps) {
   return (
-    <div
-      className="relative -mx-4 px-4"
-      style={{
-        WebkitMaskImage:
-          "linear-gradient(to right, transparent 0, black 20px, black calc(100% - 20px), transparent 100%)",
-        maskImage:
-          "linear-gradient(to right, transparent 0, black 20px, black calc(100% - 20px), transparent 100%)",
-      }}
-    >
-      <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {NETWORK_OPTIONS.map((n) => {
-          const active = filters.networks.includes(n);
-          return (
-            <button
-              key={n}
-              type="button"
-              onClick={() => toggle(n)}
-              aria-pressed={active}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${
-                active ? "bg-white text-black" : "text-white hover:brightness-110"
-              }`}
-              style={!active ? { background: "rgba(78,78,78,0.94)" } : undefined}
-            >
-              {n}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-function RatingMenu({ filters, onChange }: ControlsProps) {
-  return (
-    <Dropdown
-      label={filters.minRating > 0 ? `${filters.minRating.toFixed(1)}+ Rating` : "Rating"}
-      active={filters.minRating > 0}
-    >
+    <>
       {RATING_STEPS.map((r) => (
         <OptionRow
           key={r.value}
@@ -377,17 +341,28 @@ function RatingMenu({ filters, onChange }: ControlsProps) {
           className="w-full accent-[#E50914] cursor-pointer"
         />
         <p className="pt-1.5 text-[11px] text-zinc-400">
-          Minimum score:{" "}
-          <span className="font-bold text-white">{filters.minRating.toFixed(1)}</span>
+          Minimum score: <span className="font-bold text-white">{filters.minRating.toFixed(1)}</span>
         </p>
       </div>
+    </>
+  );
+}
+
+function RatingMenu(props: ControlsProps) {
+  const { filters } = props;
+  return (
+    <Dropdown
+      label={filters.minRating > 0 ? `${filters.minRating.toFixed(1)}+ Rating` : "Rating"}
+      active={filters.minRating > 0}
+    >
+      <RatingOptions {...props} />
     </Dropdown>
   );
 }
 
-function MaturityMenu({ filters, onChange }: ControlsProps) {
+function MaturityOptions({ filters, onChange }: ControlsProps) {
   return (
-    <Dropdown label="Maturity" active={filters.maturity !== "all"}>
+    <>
       {MATURITY_OPTIONS.map((m) => (
         <OptionRow
           key={m.value}
@@ -396,16 +371,21 @@ function MaturityMenu({ filters, onChange }: ControlsProps) {
           onClick={() => onChange({ ...filters, maturity: m.value })}
         />
       ))}
+    </>
+  );
+}
+
+function MaturityMenu(props: ControlsProps) {
+  return (
+    <Dropdown label="Maturity" active={props.filters.maturity !== "all"}>
+      <MaturityOptions {...props} />
     </Dropdown>
   );
 }
 
-function SortMenu({ filters, onChange }: ControlsProps) {
+function SortOptions({ filters, onChange }: ControlsProps) {
   return (
-    <Dropdown
-      label={SORT_OPTIONS.find((s) => s.value === filters.sort)?.label ?? "Sort"}
-      active={filters.sort !== "relevance"}
-    >
+    <>
       {SORT_OPTIONS.map((s) => (
         <OptionRow
           key={s.value}
@@ -414,7 +394,34 @@ function SortMenu({ filters, onChange }: ControlsProps) {
           onClick={() => onChange({ ...filters, sort: s.value })}
         />
       ))}
+    </>
+  );
+}
+
+function SortMenu(props: ControlsProps) {
+  const { filters } = props;
+  return (
+    <Dropdown
+      label={SORT_OPTIONS.find((s) => s.value === filters.sort)?.label ?? "Sort"}
+      active={filters.sort !== "relevance"}
+    >
+      <SortOptions {...props} />
     </Dropdown>
+  );
+}
+
+function TabOptions({ filters, onChange }: ControlsProps) {
+  return (
+    <>
+      {TABS.map((t) => (
+        <OptionRow
+          key={t.value}
+          label={t.label}
+          selected={filters.tab === t.value}
+          onClick={() => onChange({ ...filters, tab: t.value, genres: [], studios: [] })}
+        />
+      ))}
+    </>
   );
 }
 
@@ -435,6 +442,98 @@ function TabPills({ filters, onChange }: ControlsProps) {
           {t.label}
         </button>
       ))}
+    </div>
+  );
+}
+
+const QUICK_GROUPS = [
+  { key: "type", label: "Type" },
+  { key: "networks", label: "Where to Watch" },
+  { key: "genres", label: "Genres" },
+  { key: "rating", label: "Rating" },
+  { key: "studios", label: "Studios" },
+  { key: "sort", label: "Sort" },
+  { key: "maturity", label: "Maturity" },
+] as const;
+type QuickGroupKey = (typeof QUICK_GROUPS)[number]["key"];
+
+function quickGroupActive(key: QuickGroupKey, filters: Filters): boolean {
+  switch (key) {
+    case "type":
+      return filters.tab !== "all";
+    case "networks":
+      return filters.networks.length > 0;
+    case "genres":
+      return filters.genres.length > 0;
+    case "rating":
+      return filters.minRating > 0;
+    case "studios":
+      return filters.studios.length > 0;
+    case "sort":
+      return filters.sort !== "relevance";
+    case "maturity":
+      return filters.maturity !== "all";
+  }
+}
+
+/** Grouped filter pills for placing directly under a search bar: click a group
+ *  and its options flare out to the right (below it on narrow screens, where
+ *  there's no room to the side), no separate "more filters" dropdown mode. */
+export function QuickFilterBar({ filters, onChange }: ControlsProps) {
+  const [open, setOpen] = useState<QuickGroupKey | null>(null);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(null);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [open]);
+
+  return (
+    <div ref={ref} className="relative">
+      <div className="relative -mx-4 px-4">
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-6 bg-gradient-to-r from-black/70 to-transparent" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-6 bg-gradient-to-l from-black/70 to-transparent" />
+        <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {QUICK_GROUPS.map((g) => {
+            const active = quickGroupActive(g.key, filters) || open === g.key;
+            return (
+              <button
+                key={g.key}
+                type="button"
+                onClick={() => setOpen((cur) => (cur === g.key ? null : g.key))}
+                aria-pressed={active}
+                aria-expanded={open === g.key}
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${
+                  active ? "bg-white text-black" : "text-white hover:brightness-110"
+                }`}
+                style={!active ? { background: "rgba(78,78,78,0.94)" } : undefined}
+              >
+                {g.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div
+        className={`max-h-80 overflow-y-auto rounded-md border border-zinc-800 bg-[#141414] p-2 text-zinc-200 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.75)] transition-all duration-300 ease-out origin-top lg:absolute lg:left-full lg:top-0 lg:ml-2 lg:w-64 lg:origin-left ${
+          open
+            ? "mt-2 max-h-80 scale-100 opacity-100 lg:mt-0 lg:scale-x-100"
+            : "pointer-events-none mt-0 max-h-0 scale-95 overflow-hidden p-0 opacity-0 lg:scale-x-0"
+        }`}
+      >
+        {open === "type" && <TabOptions filters={filters} onChange={onChange} />}
+        {open === "networks" && <NetworkOptions filters={filters} onChange={onChange} />}
+        {open === "genres" && <GenreOptions filters={filters} onChange={onChange} />}
+        {open === "rating" && <RatingOptions filters={filters} onChange={onChange} />}
+        {open === "studios" && <StudioOptions filters={filters} onChange={onChange} />}
+        {open === "sort" && <SortOptions filters={filters} onChange={onChange} />}
+        {open === "maturity" && <MaturityOptions filters={filters} onChange={onChange} />}
+      </div>
     </div>
   );
 }

@@ -447,7 +447,13 @@ function startPresenceTracker(): void {
       const live = /live|sports/i.test(page ?? "");
       const anonymous = settings.anonymous || (settings.alwaysAnonymousLiveSports && live);
       const path = window.location.pathname.replace(/\/+$/, "") || "/";
-      const browsing = WWD_BROWSE_PATHS.has(path);
+      // The real player renders as a full-screen overlay, not its own route —
+      // the URL stays on "/", "/movies", etc. while it's open. So a path being
+      // a "browse route" must not win over an actually-open player, or every
+      // title played from Home/Movies/TV/Anime gets stuck reporting "browsing"
+      // even though a real, unmuted video is playing right there.
+      const playerOpen = document.body.hasAttribute("data-player-open");
+      const browsing = WWD_BROWSE_PATHS.has(path) && !playerOpen;
       // Muted autoplay (the Live TV hero, previews) is browsing, and browse
       // routes never claim a title just because a video is on screen.
       const video = Array.from(document.querySelectorAll("video")).find(
@@ -463,9 +469,22 @@ function startPresenceTracker(): void {
         browseStartedAt = Date.now();
       }
 
+      // The player overlay exposes what it's actually playing on document.body
+      // (data-presence-*) — document.title never changes for it, since it's an
+      // overlay rather than a route, so it can't be used as the title source.
+      const presenceTitle = document.body.getAttribute("data-presence-title") || undefined;
+      const presenceMediaType = document.body.getAttribute("data-presence-media-type") || undefined;
+      const presenceSeason = document.body.getAttribute("data-presence-season");
+      const presenceEpisode = document.body.getAttribute("data-presence-episode");
+      const presenceEpisodeTitle = document.body.getAttribute("data-presence-episode-title") || undefined;
+
       const details = playing
-        ? wwdTitle() || "Watching on WatchWave"
+        ? presenceTitle || wwdTitle() || "Watching on WatchWave"
         : "Browsing on WatchWave";
+      let state: string | undefined;
+      if (playing && presenceMediaType && presenceMediaType !== "movie" && presenceSeason && presenceEpisode) {
+        state = `S${presenceSeason}:E${presenceEpisode}${presenceEpisodeTitle ? ` — ${presenceEpisodeTitle}` : ""}`;
+      }
 
       const payload: Record<string, unknown> = {
         details: details.slice(0, 128),
@@ -476,7 +495,8 @@ function startPresenceTracker(): void {
             : PRESENCE_LOGO_ASSET,
         largeImageText: anonymous ? "WatchWave" : (page ?? "WatchWave"),
       };
-      if (!anonymous && page) payload.state = page.slice(0, 128);
+      if (!anonymous && state) payload.state = state.slice(0, 128);
+      else if (!anonymous && page) payload.state = page.slice(0, 128);
       if (playing && video) {
         payload.smallImage = "play";
         // Whole seconds keep the payload stable between refreshes: the offset is

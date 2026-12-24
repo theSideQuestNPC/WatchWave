@@ -52,7 +52,7 @@ import {
 import { addSearchHistory, useSearchHistory } from "@/lib/searchHistory";
 import { useDisplayMode } from "@/lib/displayMode";
 import { usePendingFilters } from "@/lib/pendingFilters";
-import { NetworkChipsRow } from "@/components/SearchFilterBar";
+import { QuickFilterBar } from "@/components/SearchFilterBar";
 import { isAndroidApp } from "@/lib/playerPreferences";
 import { isElectronApp } from "@/lib/downloads";
 
@@ -1047,6 +1047,10 @@ export function Navbar() {
                 </button>
               </div>
 
+              <div className="mt-2">
+                <QuickFilterBar filters={pendingFilters} onChange={setPendingFilters} />
+              </div>
+
               <div
                 className="mt-1.5 max-h-[min(70vh,620px)] overflow-y-auto rounded-[14px] bg-[#141414] py-3 shadow-2xl"
                 style={{
@@ -1209,7 +1213,6 @@ export function Navbar() {
                 )}
               </div>
             </form>
-            <NetworkChipsRow filters={pendingFilters} onChange={setPendingFilters} />
             </div>
           </div>
         </>

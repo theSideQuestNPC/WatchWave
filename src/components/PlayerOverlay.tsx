@@ -48,6 +48,8 @@ interface Props {
   mediaId: number;
   imdbId?: string;
   item?: MediaItem;
+  /** The current episode's own name, for TV/anime — Discord presence shows it. */
+  episodeTitle?: string;
   resumeAt?: number;
   canSeek?: boolean;
   /** Optional: called once when the current source fails to load within the
@@ -77,6 +79,7 @@ export function PlayerOverlay({
   nextEpisode,
   onNextEpisode,
   onEpisodeChange,
+  episodeTitle,
   close,
 }: Props) {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
@@ -173,6 +176,32 @@ export function PlayerOverlay({
       document.body.removeAttribute("data-player-open");
     };
   }, []);
+
+  // Discord presence (Electron) reads these off document.body rather than
+  // guessing from the page's static SEO title, which never reflects what's
+  // actually playing — the player is an overlay, not a route.
+  useEffect(() => {
+    const body = document.body;
+    body.setAttribute("data-presence-title", title);
+    body.setAttribute("data-presence-media-type", mediaType);
+    if (mediaType !== "movie") {
+      body.setAttribute("data-presence-season", String(season));
+      body.setAttribute("data-presence-episode", String(episode));
+      if (episodeTitle) body.setAttribute("data-presence-episode-title", episodeTitle);
+      else body.removeAttribute("data-presence-episode-title");
+    } else {
+      body.removeAttribute("data-presence-season");
+      body.removeAttribute("data-presence-episode");
+      body.removeAttribute("data-presence-episode-title");
+    }
+    return () => {
+      body.removeAttribute("data-presence-title");
+      body.removeAttribute("data-presence-media-type");
+      body.removeAttribute("data-presence-season");
+      body.removeAttribute("data-presence-episode");
+      body.removeAttribute("data-presence-episode-title");
+    };
+  }, [title, mediaType, season, episode, episodeTitle]);
 
   useEffect(() => {
     if (!isFrameLoaded || !resumeAt || resumeAt < 5) return;

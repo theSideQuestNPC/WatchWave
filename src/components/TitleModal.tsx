@@ -1111,6 +1111,9 @@ const TitleModalInner = memo(function TitleModalInner({
         .sort((a, b) => a - b)[0] ?? null)
     : null;
   const currentSeasonEpisodes = seasonQ.data?.episodes ?? [];
+  const currentEpisodeTitle = !isAnime
+    ? currentSeasonEpisodes.find((entry) => Number(entry.episode_number) === episode)?.name
+    : undefined;
   const currentSeasonLastEpisode = Math.max(
     0,
     ...currentSeasonEpisodes.map((entry) => Number(entry.episode_number) || 0),
@@ -1947,6 +1950,7 @@ const TitleModalInner = memo(function TitleModalInner({
               mediaId={tid}
               imdbId={tmdbQ.data?.external_ids?.imdb_id}
               item={item || undefined}
+              episodeTitle={currentEpisodeTitle}
               resumeAt={effectiveResumeAt > 5 ? effectiveResumeAt : undefined}
               canSeek={canSeek}
               onLoadFailure={() => {
