@@ -6,7 +6,7 @@ import { WatchWaveLogo } from "@/components/WatchWaveLogo";
 
 // Bump together with every release: the tag below, both download links, and
 // the highlights shown in the "What's new" panel all describe one version.
-export const CURRENT_APP_VERSION = "2.2.7.8";
+export const CURRENT_APP_VERSION = "2.2.7.9";
 
 // Keep each platform download pointed at its published release.
 export const APP_LINKS = {
@@ -17,9 +17,10 @@ export const APP_LINKS = {
 // Short, real highlights for this release — not every commit, just what a
 // person would actually notice.
 const WHATS_NEW: string[] = [
-  "Fixed the update screen's logo (was a flattened white-background version) and centered its content",
-  "The desktop app now checks for and installs updates on its own",
-  "Allowed the player's cast button to use casting permissions it needs",
+  "Reworked the quick filter row next to search: grouped filter chips flare out to the right, with a clear (x) on each active one",
+  "Fixed Discord Rich Presence getting stuck on \"Browsing\" instead of showing what you're actually watching",
+  "Removed the in-app Downloads manager — downloads now just save to your device's normal location",
+  "Hid the Chromecast button in the Android app, where it can never actually find a Chromecast",
 ];
 
 export function AppDownloadModal({ open, onClose }: { open: boolean; onClose: () => void }) {
