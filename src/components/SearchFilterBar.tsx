@@ -308,6 +308,50 @@ export function NetworkMenu({
   );
 }
 
+/** Always-visible "Where to Watch" pills in one scrollable row — no dropdown,
+ *  for placing directly under a search bar. Edge fades hint at the scroll. */
+export function NetworkChipsRow({ filters, onChange }: ControlsProps) {
+  const toggle = (n: string) =>
+    onChange({
+      ...filters,
+      networks: filters.networks.includes(n)
+        ? filters.networks.filter((x) => x !== n)
+        : [...filters.networks, n],
+    });
+
+  return (
+    <div
+      className="relative -mx-4 px-4"
+      style={{
+        WebkitMaskImage:
+          "linear-gradient(to right, transparent 0, black 20px, black calc(100% - 20px), transparent 100%)",
+        maskImage:
+          "linear-gradient(to right, transparent 0, black 20px, black calc(100% - 20px), transparent 100%)",
+      }}
+    >
+      <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {NETWORK_OPTIONS.map((n) => {
+          const active = filters.networks.includes(n);
+          return (
+            <button
+              key={n}
+              type="button"
+              onClick={() => toggle(n)}
+              aria-pressed={active}
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${
+                active ? "bg-white text-black" : "text-white hover:brightness-110"
+              }`}
+              style={!active ? { background: "rgba(78,78,78,0.94)" } : undefined}
+            >
+              {n}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function RatingMenu({ filters, onChange }: ControlsProps) {
   return (
     <Dropdown

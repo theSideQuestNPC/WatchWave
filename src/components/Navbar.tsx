@@ -28,7 +28,6 @@ import {
   Users,
   Settings,
   CircleHelp,
-  SlidersHorizontal,
 } from "lucide-react";
 import { useContext, useEffect, useRef, useState } from "react";
 import { AppDownloadModal } from "@/components/AppDownloadModal";
@@ -53,7 +52,7 @@ import {
 import { addSearchHistory, useSearchHistory } from "@/lib/searchHistory";
 import { useDisplayMode } from "@/lib/displayMode";
 import { usePendingFilters } from "@/lib/pendingFilters";
-import { NetworkMenu } from "@/components/SearchFilterBar";
+import { NetworkChipsRow } from "@/components/SearchFilterBar";
 import { isAndroidApp } from "@/lib/playerPreferences";
 import { isElectronApp } from "@/lib/downloads";
 
@@ -1002,10 +1001,10 @@ export function Navbar() {
             className="fixed inset-0 z-[110] bg-black/55 backdrop-blur-[7px]"
           />
           <div className="pointer-events-none fixed inset-x-0 top-[calc(84px+var(--safe-top,0px))] z-[120] px-4 lg:inset-0 lg:flex lg:items-center lg:justify-center lg:pt-0">
-            <div className="pointer-events-auto mx-auto flex w-full max-w-[656px] items-start gap-2">
+            <div className="pointer-events-auto mx-auto flex w-full max-w-[656px] flex-col gap-2">
             <form
               onSubmit={submit}
-              className="min-w-0 flex-1"
+              className="min-w-0"
               role="search"
             >
               <div
@@ -1210,12 +1209,7 @@ export function Navbar() {
                 )}
               </div>
             </form>
-            <NetworkMenu
-              filters={pendingFilters}
-              onChange={setPendingFilters}
-              variant="pill"
-              icon={<SlidersHorizontal size={18} />}
-            />
+            <NetworkChipsRow filters={pendingFilters} onChange={setPendingFilters} />
             </div>
           </div>
         </>
@@ -1321,6 +1315,25 @@ export function Navbar() {
                   Settings
                 </span>
               </Link>
+              {isAndroidApp() && (
+                <Link
+                  to="/downloads"
+                  preload="viewport"
+                  onClick={() => setMenu(false)}
+                  className="flex w-full max-w-[420px] items-center justify-center py-3 text-white"
+                >
+                  <span
+                    style={{
+                      fontFamily: NF_FONT,
+                      fontSize: 22,
+                      fontWeight: 700,
+                      letterSpacing: "0.02em",
+                    }}
+                  >
+                    Downloads
+                  </span>
+                </Link>
+              )}
               {user ? (
                 <button
                   onClick={signOut}

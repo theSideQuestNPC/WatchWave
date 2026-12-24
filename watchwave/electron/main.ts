@@ -472,6 +472,10 @@ function registerIpc(): void {
   handle(IPC.downloadsList, () => downloads.listDownloads());
   handle(IPC.downloadsReveal, (name: string) => downloads.revealDownload(name));
   handle(IPC.downloadsDelete, (name: string) => downloads.deleteDownload(name));
+  handle(IPC.downloadsActive, () => downloads.listActiveDownloads());
+  handle(IPC.downloadsPause, (id: string) => downloads.pauseDownload(id));
+  handle(IPC.downloadsResume, (id: string) => downloads.resumeDownload(id));
+  handle(IPC.downloadsCancel, (id: string) => downloads.cancelDownload(id));
 
   // The error dialog's "Try again" button lands here: reload the app URL.
   listen(IPC.appRetry, () => {

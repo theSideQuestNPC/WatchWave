@@ -37,6 +37,10 @@ export const IPC = {
   downloadsList: "downloads:list",
   downloadsReveal: "downloads:reveal",
   downloadsDelete: "downloads:delete",
+  downloadsActive: "downloads:active",
+  downloadsPause: "downloads:pause",
+  downloadsResume: "downloads:resume",
+  downloadsCancel: "downloads:cancel",
 } as const;
 
 export type MediaCommand =
@@ -113,6 +117,15 @@ export interface DownloadEntry {
   playable: boolean;
 }
 
+export interface ActiveDownload {
+  id: string;
+  name: string;
+  receivedBytes: number;
+  totalBytes: number;
+  state: "progressing" | "paused" | "interrupted" | "completed" | "cancelled";
+  startTime: number;
+}
+
 /** The only object exposed to the page via contextBridge. */
 export interface WatchWaveBridge {
   presence: {
@@ -160,6 +173,10 @@ export interface WatchWaveBridge {
     delete: (name: string) => Promise<boolean>;
     /** URL to hand a <video>/<a> element for in-app playback or opening the file. */
     playUrl: (name: string) => string;
+    active: () => Promise<ActiveDownload[]>;
+    pause: (id: string) => Promise<void>;
+    resume: (id: string) => Promise<void>;
+    cancel: (id: string) => Promise<void>;
   };
 }
 

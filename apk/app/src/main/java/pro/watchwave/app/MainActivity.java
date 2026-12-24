@@ -744,7 +744,8 @@ public final class MainActivity extends Activity {
             if (cookie != null) request.addRequestHeader("Cookie", cookie);
             if (userAgent != null) request.addRequestHeader("User-Agent", userAgent);
             if (webView.getUrl() != null) request.addRequestHeader("Referer", webView.getUrl());
-            manager.enqueue(request);
+            long id = manager.enqueue(request);
+            addActiveDownloadId(id);
             Toast.makeText(this, "Download started", Toast.LENGTH_SHORT).show();
         } catch (Exception e) {
             Toast.makeText(this, "Unable to start download", Toast.LENGTH_LONG).show();
@@ -993,6 +994,92 @@ public final class MainActivity extends Activity {
             }
         }
         return out.toString();
+    }
+
+    private static final String ACTIVE_DOWNLOAD_IDS_KEY = "active_download_ids";
+
+    private void addActiveDownloadId(long id) {
+        SharedPreferences prefs = getSharedPreferences(APP_SETTINGS_PREFERENCES, MODE_PRIVATE);
+        String existing = prefs.getString(ACTIVE_DOWNLOAD_IDS_KEY, "");
+        String updated = existing.isEmpty() ? String.valueOf(id) : existing + "," + id;
+        prefs.edit().putString(ACTIVE_DOWNLOAD_IDS_KEY, updated).apply();
+    }
+
+    private long[] readActiveDownloadIds() {
+        String raw = getSharedPreferences(APP_SETTINGS_PREFERENCES, MODE_PRIVATE)
+                .getString(ACTIVE_DOWNLOAD_IDS_KEY, "");
+        if (raw.isEmpty()) return new long[0];
+        String[] parts = raw.split(",");
+        long[] ids = new long[parts.length];
+        for (int i = 0; i < parts.length; i++) {
+            try {
+                ids[i] = Long.parseLong(parts[i].trim());
+            } catch (NumberFormatException e) {
+                ids[i] = -1;
+            }
+        }
+        return ids;
+    }
+
+    private void removeActiveDownloadId(long id) {
+        long[] ids = readActiveDownloadIds();
+        StringBuilder updated = new StringBuilder();
+        for (long existingId : ids) {
+            if (existingId == id || existingId < 0) continue;
+            if (updated.length() > 0) updated.append(",");
+            updated.append(existingId);
+        }
+        getSharedPreferences(APP_SETTINGS_PREFERENCES, MODE_PRIVATE)
+                .edit().putString(ACTIVE_DOWNLOAD_IDS_KEY, updated.toString()).apply();
+    }
+
+    /** JSON array of in-progress downloads. DownloadManager has no app-level pause/resume
+     *  (only the system can pause one, e.g. for no network), so this only supports cancel. */
+    private String listActiveDownloadsJson() {
+        JSONArray out = new JSONArray();
+        long[] ids = readActiveDownloadIds();
+        if (ids.length == 0) return out.toString();
+        DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+        DownloadManager.Query query = new DownloadManager.Query().setFilterById(ids);
+        try (Cursor cursor = manager.query(query)) {
+            while (cursor.moveToNext()) {
+                long id = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_ID));
+                int status = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
+                String state;
+                if (status == DownloadManager.STATUS_SUCCESSFUL) {
+                    state = "completed";
+                    removeActiveDownloadId(id);
+                } else if (status == DownloadManager.STATUS_FAILED) {
+                    state = "interrupted";
+                    removeActiveDownloadId(id);
+                } else if (status == DownloadManager.STATUS_PAUSED) {
+                    state = "paused";
+                } else {
+                    state = "progressing";
+                }
+                try {
+                    JSONObject entry = new JSONObject();
+                    entry.put("id", String.valueOf(id));
+                    entry.put("name", cursor.getString(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_TITLE)));
+                    entry.put("receivedBytes", cursor.getLong(
+                            cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR)));
+                    entry.put("totalBytes", cursor.getLong(
+                            cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)));
+                    entry.put("state", state);
+                    entry.put("startTime", 0);
+                    out.put(entry);
+                } catch (JSONException ignored) {
+                    // skip this entry
+                }
+            }
+        }
+        return out.toString();
+    }
+
+    private void cancelDownloadById(long id) {
+        DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+        manager.remove(id);
+        removeActiveDownloadId(id);
     }
 
     private void registerUpdateReceiver() {
@@ -2085,6 +2172,22 @@ public final class MainActivity extends Activity {
         @JavascriptInterface
         public String listDownloads() {
             return listDownloadsJson();
+        }
+
+        @JavascriptInterface
+        public String listActiveDownloads() {
+            return listActiveDownloadsJson();
+        }
+
+        /** No app-level pause/resume on Android — DownloadManager only supports cancel. */
+        @JavascriptInterface
+        public void cancelActiveDownload(String id) {
+            try {
+                long parsed = Long.parseLong(id);
+                runOnUiThread(() -> cancelDownloadById(parsed));
+            } catch (NumberFormatException ignored) {
+                // bad id from the page; nothing to cancel
+            }
         }
 
         @JavascriptInterface

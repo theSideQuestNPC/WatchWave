@@ -38,6 +38,7 @@ injectTitlebarCssEarly();
 import { statusContent, statusStyles } from "./status";
 import {
   IPC,
+  ActiveDownload,
   AppError,
   AppInfo,
   DownloadEntry,
@@ -135,6 +136,10 @@ const api: WatchWaveBridge = {
     reveal: (name: string) => invoke<void>(IPC.downloadsReveal, name),
     delete: (name: string) => invoke<boolean>(IPC.downloadsDelete, name),
     playUrl: (name: string) => `ww-download://local/${encodeURIComponent(name)}`,
+    active: () => invoke<ActiveDownload[]>(IPC.downloadsActive),
+    pause: (id: string) => invoke<void>(IPC.downloadsPause, id),
+    resume: (id: string) => invoke<void>(IPC.downloadsResume, id),
+    cancel: (id: string) => invoke<void>(IPC.downloadsCancel, id),
   },
 };
 

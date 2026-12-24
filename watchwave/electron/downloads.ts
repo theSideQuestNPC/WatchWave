@@ -17,7 +17,19 @@ export interface DownloadEntry {
   playable: boolean;
 }
 
+export interface ActiveDownload {
+  id: string;
+  name: string;
+  receivedBytes: number;
+  totalBytes: number;
+  state: "progressing" | "paused" | "interrupted" | "completed" | "cancelled";
+  startTime: number;
+}
+
 const PLAYABLE_EXT = new Set([".mp4", ".webm", ".ogg", ".m4v", ".mov"]);
+
+let nextDownloadId = 1;
+const activeDownloads = new Map<string, { item: Electron.DownloadItem; name: string; startTime: number }>();
 
 function settingsFile(): string {
   return path.join(app.getPath("userData"), "downloads-settings.json");
@@ -80,7 +92,8 @@ export async function chooseDownloadsFolder(win: BrowserWindow | null): Promise<
   return folder;
 }
 
-/** Every download the page starts lands in the configured folder, deduped by name. */
+/** Every download the page starts lands in the configured folder, deduped by name,
+ *  and is tracked while in flight so the Downloads page can show live progress. */
 export function registerDownloadInterception(ses: Session): void {
   ses.on("will-download", (_event, item) => {
     ensureFolder();
@@ -94,7 +107,40 @@ export function registerDownloadInterception(ses: Session): void {
       n += 1;
     }
     item.setSavePath(destination);
+
+    const id = String(nextDownloadId++);
+    activeDownloads.set(id, { item, name: path.basename(destination), startTime: Date.now() });
+    item.once("done", () => activeDownloads.delete(id));
   });
+}
+
+export function listActiveDownloads(): ActiveDownload[] {
+  const out: ActiveDownload[] = [];
+  for (const [id, entry] of activeDownloads) {
+    const { item, name, startTime } = entry;
+    const state = item.isPaused() ? "paused" : (item.getState() as ActiveDownload["state"]);
+    out.push({
+      id,
+      name,
+      receivedBytes: item.getReceivedBytes(),
+      totalBytes: item.getTotalBytes(),
+      state,
+      startTime,
+    });
+  }
+  return out;
+}
+
+export function pauseDownload(id: string): void {
+  activeDownloads.get(id)?.item.pause();
+}
+
+export function resumeDownload(id: string): void {
+  activeDownloads.get(id)?.item.resume();
+}
+
+export function cancelDownload(id: string): void {
+  activeDownloads.get(id)?.item.cancel();
 }
 
 export function listDownloads(): DownloadEntry[] {
