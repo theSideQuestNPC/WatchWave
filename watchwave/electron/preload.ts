@@ -40,6 +40,7 @@ import {
   IPC,
   AppError,
   AppInfo,
+  DownloadEntry,
   MediaCommand,
   MediaResult,
   PipStatus,
@@ -127,6 +128,14 @@ const api: WatchWaveBridge = {
   onAppReady: (callback: () => void) => subscribe<void>(IPC.appReady, () => callback()),
   onAppError: (callback: (error: AppError) => void) =>
     subscribe<AppError>(IPC.appError, callback),
+  downloads: {
+    getFolder: () => invoke<string>(IPC.downloadsGetFolder),
+    chooseFolder: () => invoke<string>(IPC.downloadsChooseFolder),
+    list: () => invoke<DownloadEntry[]>(IPC.downloadsList),
+    reveal: (name: string) => invoke<void>(IPC.downloadsReveal, name),
+    delete: (name: string) => invoke<boolean>(IPC.downloadsDelete, name),
+    playUrl: (name: string) => `ww-download://local/${encodeURIComponent(name)}`,
+  },
 };
 
 contextBridge.exposeInMainWorld("watchwave", api);

@@ -54,6 +54,8 @@ import { addSearchHistory, useSearchHistory } from "@/lib/searchHistory";
 import { useDisplayMode } from "@/lib/displayMode";
 import { usePendingFilters } from "@/lib/pendingFilters";
 import { NetworkMenu } from "@/components/SearchFilterBar";
+import { isAndroidApp } from "@/lib/playerPreferences";
+import { isElectronApp } from "@/lib/downloads";
 
 const NAV_ICONS: Record<string, typeof Ghost> = {
   popcorn: Popcorn,
@@ -885,6 +887,9 @@ export function Navbar() {
                         { to: "/profiles", label: "Manage Profiles", Icon: Users },
                         { to: "/my-space", label: "MySpace", Icon: UserRound },
                         { to: "/profile", label: "Settings", Icon: Settings },
+                        ...(isElectronApp()
+                          ? [{ to: "/downloads", label: "Downloads", Icon: Download }]
+                          : []),
                         { to: "/faq", label: "Help Center", Icon: CircleHelp },
                       ].map(({ to, label, Icon }) => (
                         <Link

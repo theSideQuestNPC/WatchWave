@@ -42,11 +42,13 @@ import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
 import android.webkit.JavascriptInterface;
+import android.webkit.MimeTypeMap;
 import android.webkit.URLUtil;
 import android.webkit.WebBackForwardList;
 import android.webkit.WebChromeClient;
 import android.webkit.WebHistoryItem;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -61,10 +63,14 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.RandomAccessFile;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.HashMap;
+import java.util.Map;
 
 public final class MainActivity extends Activity {
     private static final String HOME_URL = "https://watchwave.pro/";
@@ -98,6 +104,11 @@ public final class MainActivity extends Activity {
     private boolean autoLandscapeEnabled;
     private static final String APP_SETTINGS_PREFERENCES = "app_settings";
     private static final String AUTO_LANDSCAPE_PREFERENCE_KEY = "auto_landscape_enabled";
+    private static final String DOWNLOAD_FOLDER_PREFERENCE_KEY = "download_folder_name";
+    private static final String DEFAULT_DOWNLOAD_FOLDER = "WatchWave";
+    /** Same-origin path the page fetches downloaded files from for in-app playback. */
+    private static final String DOWNLOADS_SERVE_PREFIX = "/__ww_downloads__/";
+    private String downloadFolderName;
     private int safeTopPx;
     private int safeBottomPx;
     private int safeLeftPx;
@@ -180,6 +191,8 @@ public final class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         autoLandscapeEnabled = getSharedPreferences(APP_SETTINGS_PREFERENCES, MODE_PRIVATE)
                 .getBoolean(AUTO_LANDSCAPE_PREFERENCE_KEY, false);
+        downloadFolderName = getSharedPreferences(APP_SETTINGS_PREFERENCES, MODE_PRIVATE)
+                .getString(DOWNLOAD_FOLDER_PREFERENCE_KEY, DEFAULT_DOWNLOAD_FOLDER);
         setPlayerOrientation(false);
         enableEdgeToEdge();
         root = new FrameLayout(this) {
@@ -263,6 +276,17 @@ public final class MainActivity extends Activity {
             }
         });
         webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                String path = request.getUrl().getPath();
+                if (path != null && path.startsWith(DOWNLOADS_SERVE_PREFIX)) {
+                    WebResourceResponse served = serveDownloadedFile(
+                            path.substring(DOWNLOADS_SERVE_PREFIX.length()), request.getRequestHeaders());
+                    if (served != null) return served;
+                }
+                return super.shouldInterceptRequest(view, request);
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return routeUrl(view, request.getUrl());
@@ -706,7 +730,8 @@ public final class MainActivity extends Activity {
             request.setDescription("Downloading from WatchWave");
             request.setMimeType(mimeType);
             request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-            request.setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, filename);
+            request.setDestinationInExternalPublicDir(
+                    android.os.Environment.DIRECTORY_DOWNLOADS, downloadFolderName + "/" + filename);
             String cookie = CookieManager.getInstance().getCookie(url);
             if (cookie != null) request.addRequestHeader("Cookie", cookie);
             if (userAgent != null) request.addRequestHeader("User-Agent", userAgent);
@@ -716,6 +741,142 @@ public final class MainActivity extends Activity {
         } catch (Exception e) {
             Toast.makeText(this, "Unable to start download", Toast.LENGTH_LONG).show();
         }
+    }
+
+    /** The public Downloads/&lt;folder&gt; directory the in-app Downloads page reads from. */
+    private File downloadDir() {
+        File base = android.os.Environment.getExternalStoragePublicDirectory(
+                android.os.Environment.DIRECTORY_DOWNLOADS);
+        return new File(base, downloadFolderName);
+    }
+
+    /** Resolves a name the page asks for strictly inside the download folder (no traversal). */
+    private File resolveDownloadFile(String name) {
+        if (name == null || name.isEmpty()) return null;
+        File dir = downloadDir();
+        File file = new File(dir, name).getAbsoluteFile();
+        try {
+            String dirPath = dir.getCanonicalPath();
+            String filePath = file.getCanonicalPath();
+            if (!filePath.equals(dirPath) && !filePath.startsWith(dirPath + File.separator)) return null;
+        } catch (IOException e) {
+            return null;
+        }
+        return file;
+    }
+
+    /** Serves a downloaded file to the page over its own origin, with Range support
+     *  (needed so the in-app player can seek). */
+    private WebResourceResponse serveDownloadedFile(String encodedName, Map<String, String> headers) {
+        String name;
+        try {
+            name = java.net.URLDecoder.decode(encodedName, "UTF-8");
+        } catch (Exception e) {
+            return null;
+        }
+        File file = resolveDownloadFile(name);
+        if (file == null || !file.isFile()) {
+            return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found",
+                    new HashMap<>(), new java.io.ByteArrayInputStream(new byte[0]));
+        }
+        String ext = MimeTypeMap.getFileExtensionFromUrl(file.getName()).toLowerCase(java.util.Locale.US);
+        String mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext);
+        if (mime == null) mime = "application/octet-stream";
+
+        long length = file.length();
+        long start = 0;
+        long end = length - 1;
+        String range = headers == null ? null : headers.get("Range");
+        boolean partial = false;
+        if (range != null && range.startsWith("bytes=")) {
+            try {
+                String[] parts = range.substring(6).split("-", 2);
+                if (!parts[0].isEmpty()) start = Long.parseLong(parts[0]);
+                if (parts.length > 1 && !parts[1].isEmpty()) end = Long.parseLong(parts[1]);
+                partial = true;
+            } catch (NumberFormatException ignored) {
+                start = 0;
+                end = length - 1;
+            }
+        }
+        long readLength = end - start + 1;
+
+        try {
+            RandomAccessFile raf = new RandomAccessFile(file, "r");
+            raf.seek(start);
+            java.io.InputStream stream = new java.io.BufferedInputStream(
+                    new RandomAccessFileInputStream(raf, readLength));
+
+            Map<String, String> respHeaders = new HashMap<>();
+            respHeaders.put("Accept-Ranges", "bytes");
+            respHeaders.put("Content-Length", String.valueOf(readLength));
+            if (partial) {
+                respHeaders.put("Content-Range", "bytes " + start + "-" + end + "/" + length);
+                return new WebResourceResponse(mime, null, 206, "Partial Content", respHeaders, stream);
+            }
+            return new WebResourceResponse(mime, null, 200, "OK", respHeaders, stream);
+        } catch (IOException e) {
+            return new WebResourceResponse("text/plain", "utf-8", 500, "Server Error",
+                    new HashMap<>(), new java.io.ByteArrayInputStream(new byte[0]));
+        }
+    }
+
+    /** Wraps a RandomAccessFile so it reads only up to {@code length} bytes, closing the file after. */
+    private static final class RandomAccessFileInputStream extends java.io.InputStream {
+        private final RandomAccessFile raf;
+        private long remaining;
+
+        RandomAccessFileInputStream(RandomAccessFile raf, long length) {
+            this.raf = raf;
+            this.remaining = length;
+        }
+
+        @Override
+        public int read() throws IOException {
+            if (remaining <= 0) return -1;
+            int b = raf.read();
+            if (b >= 0) remaining--;
+            return b;
+        }
+
+        @Override
+        public int read(byte[] b, int off, int len) throws IOException {
+            if (remaining <= 0) return -1;
+            int toRead = (int) Math.min(len, remaining);
+            int read = raf.read(b, off, toRead);
+            if (read > 0) remaining -= read;
+            return read;
+        }
+
+        @Override
+        public void close() throws IOException {
+            raf.close();
+        }
+    }
+
+    /** JSON array of {name, size, mtime, playable} for every file in the download folder. */
+    private String listDownloadsJson() {
+        JSONArray out = new JSONArray();
+        File[] files = downloadDir().listFiles();
+        if (files != null) {
+            for (File file : files) {
+                if (!file.isFile()) continue;
+                try {
+                    JSONObject entry = new JSONObject();
+                    entry.put("name", file.getName());
+                    entry.put("size", file.length());
+                    entry.put("mtime", file.lastModified());
+                    String ext = MimeTypeMap.getFileExtensionFromUrl(file.getName())
+                            .toLowerCase(java.util.Locale.US);
+                    entry.put("playable", ext.equals("mp4") || ext.equals("webm")
+                            || ext.equals("m4v") || ext.equals("mov") || ext.equals("3gp"));
+                    out.put(entry);
+                } catch (JSONException ignored) {
+                    // skip this entry
+                }
+            }
+        }
+        return out.toString();
     }
 
     private void registerUpdateReceiver() {
@@ -1781,6 +1942,51 @@ public final class MainActivity extends Activity {
                         .edit()
                         .putBoolean(AUTO_LANDSCAPE_PREFERENCE_KEY, enabled)
                         .apply();
+            });
+        }
+
+        @JavascriptInterface
+        public String getDownloadFolderName() {
+            return downloadFolderName;
+        }
+
+        /** Renames the Downloads subfolder new files land in; existing files are left where they are. */
+        @JavascriptInterface
+        public void setDownloadFolderName(String name) {
+            if (name == null) return;
+            String sanitized = name.trim().replaceAll("[\\\\/:*?\"<>|]", "");
+            if (sanitized.isEmpty()) sanitized = DEFAULT_DOWNLOAD_FOLDER;
+            String finalName = sanitized;
+            runOnUiThread(() -> {
+                downloadFolderName = finalName;
+                getSharedPreferences(APP_SETTINGS_PREFERENCES, MODE_PRIVATE)
+                        .edit()
+                        .putString(DOWNLOAD_FOLDER_PREFERENCE_KEY, finalName)
+                        .apply();
+            });
+        }
+
+        @JavascriptInterface
+        public String listDownloads() {
+            return listDownloadsJson();
+        }
+
+        @JavascriptInterface
+        public boolean deleteDownload(String name) {
+            File file = resolveDownloadFile(name);
+            return file != null && file.isFile() && file.delete();
+        }
+
+        /** No FileProvider in this hand-rolled build (no AndroidX), so "reveal" just opens the
+         *  system Downloads app rather than a specific file — see HANDBOOK.md for why. */
+        @JavascriptInterface
+        public void revealDownload(String name) {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS));
+                } catch (Exception ignored) {
+                    // No app can handle this; nothing more we can do here.
+                }
             });
         }
     }

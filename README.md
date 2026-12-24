@@ -78,11 +78,10 @@ Available now as **Windows** and **Android** apps alongside the web client, comp
 
 <img src="pixel/f-discovery.svg" width="100%" alt="Discovery and library: Smart Match recommendations, My List and custom bookmarks, unified search powered by TMDB and AniList, filter by genre, year, rating, studio or where to watch" />
 
-- **Personal collections** — organize your own media library with custom collections, on top of My List
-- **Discord Rich Presence** — show what you're watching in real time on the desktop app
+<img src="pixel/f-extra.svg" width="100%" alt="Experimental and extras: Discord Rich Presence, custom collections, Surprise Me, finish time counter, spoiler shield, Christmas mode" />
+
 - **Account sync** — profiles, settings, My List and watch history follow you between the website, Android app and desktop app
 - **Trakt & Simkl integration** — connect either over OAuth (Simkl via the device flow) to sync watch history both ways
-- **Seasonal Christmas mode** — a site-wide decorative theme that turns on and off without touching the normal UI
 
 <br />
 
@@ -94,7 +93,7 @@ Available now as **Windows** and **Android** apps alongside the web client, comp
 
 <br />
 
-## Documentation
+<img src="pixel/sec-setup.svg" width="100%" alt="Setup and run" />
 
 | File | What it's for |
 | --- | --- |
@@ -102,11 +101,31 @@ Available now as **Windows** and **Android** apps alongside the web client, comp
 | [`CODE_MAP.md`](CODE_MAP.md) | File-by-file navigation reference across the website, Android app and desktop app |
 | [`AGENTS.md`](AGENTS.md) | Binding architecture rules — read before changing behavior |
 
+**Website**
+
 ```bash
 npm install
 cp .env.example .env   # fill in your own TMDB/Supabase/etc. keys
-npm run dev
+npm run dev            # http://localhost:5173
 ```
+
+**Android app** — `apk/`, a WebView shell built with a hand-rolled aapt2/javac/d8 pipeline:
+
+```bash
+cd apk
+./build-apk.sh          # outputs an unsigned/signed APK depending on your keystore setup
+```
+
+**Desktop app** — `watchwave/`, Electron:
+
+```bash
+cd watchwave
+npm install
+npm run dev             # live dev build
+npm run dist            # packaged Windows installer in watchwave/dist/
+```
+
+See [`HANDBOOK.md`](HANDBOOK.md) for environment variables, the Supabase schema and what each `.env` key is for.
 
 <img src="pixel/sec-legal.svg" width="100%" alt="Terms and legal" />
 

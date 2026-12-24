@@ -18,6 +18,7 @@ import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as CollectionsRouteImport } from './routes/collections'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DisclaimerRouteImport } from './routes/disclaimer'
+import { Route as DownloadsRouteImport } from './routes/downloads'
 import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as LiveRouteImport } from './routes/live'
@@ -103,6 +104,11 @@ const DashboardRoute = DashboardRouteImport.update({
 const DisclaimerRoute = DisclaimerRouteImport.update({
   id: '/disclaimer',
   path: '/disclaimer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DownloadsRoute = DownloadsRouteImport.update({
+  id: '/downloads',
+  path: '/downloads',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ExploreRoute = ExploreRouteImport.update({
@@ -323,6 +329,7 @@ export interface FileRoutesByFullPath {
   '/collections': typeof CollectionsRoute
   '/dashboard': typeof DashboardRoute
   '/disclaimer': typeof DisclaimerRoute
+  '/downloads': typeof DownloadsRoute
   '/explore': typeof ExploreRoute
   '/faq': typeof FaqRoute
   '/live': typeof LiveRoute
@@ -375,6 +382,7 @@ export interface FileRoutesByTo {
   '/collections': typeof CollectionsRoute
   '/dashboard': typeof DashboardRoute
   '/disclaimer': typeof DisclaimerRoute
+  '/downloads': typeof DownloadsRoute
   '/explore': typeof ExploreRoute
   '/faq': typeof FaqRoute
   '/live': typeof LiveRoute
@@ -428,6 +436,7 @@ export interface FileRoutesById {
   '/collections': typeof CollectionsRoute
   '/dashboard': typeof DashboardRoute
   '/disclaimer': typeof DisclaimerRoute
+  '/downloads': typeof DownloadsRoute
   '/explore': typeof ExploreRoute
   '/faq': typeof FaqRoute
   '/live': typeof LiveRoute
@@ -482,6 +491,7 @@ export interface FileRouteTypes {
     | '/collections'
     | '/dashboard'
     | '/disclaimer'
+    | '/downloads'
     | '/explore'
     | '/faq'
     | '/live'
@@ -534,6 +544,7 @@ export interface FileRouteTypes {
     | '/collections'
     | '/dashboard'
     | '/disclaimer'
+    | '/downloads'
     | '/explore'
     | '/faq'
     | '/live'
@@ -586,6 +597,7 @@ export interface FileRouteTypes {
     | '/collections'
     | '/dashboard'
     | '/disclaimer'
+    | '/downloads'
     | '/explore'
     | '/faq'
     | '/live'
@@ -639,6 +651,7 @@ export interface RootRouteChildren {
   CollectionsRoute: typeof CollectionsRoute
   DashboardRoute: typeof DashboardRoute
   DisclaimerRoute: typeof DisclaimerRoute
+  DownloadsRoute: typeof DownloadsRoute
   ExploreRoute: typeof ExploreRoute
   FaqRoute: typeof FaqRoute
   LiveRoute: typeof LiveRoute
@@ -745,6 +758,13 @@ declare module '@tanstack/react-router' {
       path: '/disclaimer'
       fullPath: '/disclaimer'
       preLoaderRoute: typeof DisclaimerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/downloads': {
+      id: '/downloads'
+      path: '/downloads'
+      fullPath: '/downloads'
+      preLoaderRoute: typeof DownloadsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/explore': {
@@ -1047,6 +1067,7 @@ const rootRouteChildren: RootRouteChildren = {
   CollectionsRoute: CollectionsRoute,
   DashboardRoute: DashboardRoute,
   DisclaimerRoute: DisclaimerRoute,
+  DownloadsRoute: DownloadsRoute,
   ExploreRoute: ExploreRoute,
   FaqRoute: FaqRoute,
   LiveRoute: LiveRoute,
@@ -1092,13 +1113,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

@@ -64,6 +64,7 @@ const DRAG_STRIP_JS = `(() => {
   setInterval(sync, 1000);
   return "installed";
 })()`;
+import * as downloads from "./downloads";
 import { MediaController } from "./media";
 import { enterPip, exitPip, getPipStatus, togglePip } from "./pip";
 import { PresenceManager } from "./presence";
@@ -82,6 +83,9 @@ import { IPC, PresencePayload, PresenceStatus } from "./types";
 const MIN_WIDTH = 960;
 const MIN_HEIGHT = 600;
 const THEME_BACKGROUND = "#0b0b0f";
+
+// Must run before the app's "ready" event.
+downloads.registerPlaybackSchemePrivileges();
 
 /** Window icon; harmless when absent (packaged builds use the exe icon). */
 function windowIcon(): string | undefined {
@@ -463,6 +467,12 @@ function registerIpc(): void {
     packaged: app.isPackaged,
   }));
 
+  handle(IPC.downloadsGetFolder, () => downloads.getDownloadsFolder());
+  handle(IPC.downloadsChooseFolder, () => downloads.chooseDownloadsFolder(mainWindow));
+  handle(IPC.downloadsList, () => downloads.listDownloads());
+  handle(IPC.downloadsReveal, (name: string) => downloads.revealDownload(name));
+  handle(IPC.downloadsDelete, (name: string) => downloads.deleteDownload(name));
+
   // The error dialog's "Try again" button lands here: reload the app URL.
   listen(IPC.appRetry, () => {
     const win = mainWindow;
@@ -499,6 +509,9 @@ if (hasLock) {
     );
 
     storedState = loadWindowState();
+    downloads.loadDownloadsSettings();
+    downloads.registerPlaybackProtocol();
+    downloads.registerDownloadInterception(session.defaultSession);
     registerIpc();
     presence.onStatus((status) => {
       if (mainWindow && !mainWindow.isDestroyed()) {
