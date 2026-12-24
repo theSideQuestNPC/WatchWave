@@ -476,12 +476,38 @@ function quickGroupActive(key: QuickGroupKey, filters: Filters): boolean {
   }
 }
 
+/** Resets one group's fields back to their defaults, leaving the rest alone. */
+function clearedGroup(key: QuickGroupKey, filters: Filters): Filters {
+  switch (key) {
+    case "type":
+      return { ...filters, tab: DEFAULT_FILTERS.tab, genres: [], studios: [] };
+    case "networks":
+      return { ...filters, networks: [] };
+    case "genres":
+      return { ...filters, genres: [] };
+    case "rating":
+      return { ...filters, minRating: DEFAULT_FILTERS.minRating };
+    case "studios":
+      return { ...filters, studios: [] };
+    case "sort":
+      return { ...filters, sort: DEFAULT_FILTERS.sort };
+    case "maturity":
+      return { ...filters, maturity: DEFAULT_FILTERS.maturity };
+  }
+}
+
+/** The search bar's own pill background — reused so the quick-filter row and
+ *  its flare-out panel read as one UI with the bar, not a separate widget. */
+const SEARCH_BAR_BG = "rgba(78,78,78,0.94)";
+
 /** Grouped filter pills for placing directly under a search bar: click a group
  *  and its options flare out to the right (below it on narrow screens, where
  *  there's no room to the side), no separate "more filters" dropdown mode. */
 export function QuickFilterBar({ filters, onChange }: ControlsProps) {
   const [open, setOpen] = useState<QuickGroupKey | null>(null);
   const ref = useRef<HTMLDivElement>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
 
   useEffect(() => {
     if (!open) return;
@@ -492,39 +518,83 @@ export function QuickFilterBar({ filters, onChange }: ControlsProps) {
     return () => document.removeEventListener("mousedown", onDown);
   }, [open]);
 
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const update = () => {
+      setEdges({
+        left: el.scrollLeft > 2,
+        right: el.scrollLeft + el.clientWidth < el.scrollWidth - 2,
+      });
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    const resizeObserver = new ResizeObserver(update);
+    resizeObserver.observe(el);
+    return () => {
+      el.removeEventListener("scroll", update);
+      resizeObserver.disconnect();
+    };
+  }, []);
+
   return (
     <div ref={ref} className="relative">
       <div className="relative -mx-4 px-4">
-        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-6 bg-gradient-to-r from-black/70 to-transparent" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-6 bg-gradient-to-l from-black/70 to-transparent" />
-        <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {edges.left && (
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-black/55 to-transparent backdrop-blur-[7px] [mask-image:linear-gradient(to_right,black,transparent)]" />
+        )}
+        {edges.right && (
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-black/55 to-transparent backdrop-blur-[7px] [mask-image:linear-gradient(to_left,black,transparent)]" />
+        )}
+        <div
+          ref={scrollerRef}
+          className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           {QUICK_GROUPS.map((g) => {
-            const active = quickGroupActive(g.key, filters) || open === g.key;
+            const hasSelection = quickGroupActive(g.key, filters);
+            const active = hasSelection || open === g.key;
             return (
-              <button
-                key={g.key}
-                type="button"
-                onClick={() => setOpen((cur) => (cur === g.key ? null : g.key))}
-                aria-pressed={active}
-                aria-expanded={open === g.key}
-                className={`shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${
-                  active ? "bg-white text-black" : "text-white hover:brightness-110"
-                }`}
-                style={!active ? { background: "rgba(78,78,78,0.94)" } : undefined}
-              >
-                {g.label}
-              </button>
+              <div key={g.key} className="relative shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setOpen((cur) => (cur === g.key ? null : g.key))}
+                  aria-pressed={active}
+                  aria-expanded={open === g.key}
+                  className={`rounded-full py-1.5 text-[13px] font-semibold transition-colors ${
+                    hasSelection ? "pl-3.5 pr-7" : "px-3.5"
+                  } ${active ? "bg-white text-black" : "text-white hover:brightness-110"}`}
+                  style={!active ? { background: SEARCH_BAR_BG } : undefined}
+                >
+                  {g.label}
+                </button>
+                {hasSelection && (
+                  <button
+                    type="button"
+                    aria-label={`Clear ${g.label}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onChange(clearedGroup(g.key, filters));
+                    }}
+                    className={`absolute right-1.5 top-1/2 grid h-4 w-4 -translate-y-1/2 place-items-center rounded-full transition-colors ${
+                      active ? "text-black/60 hover:text-black" : "text-white/70 hover:text-white"
+                    }`}
+                  >
+                    <X size={12} />
+                  </button>
+                )}
+              </div>
             );
           })}
         </div>
       </div>
 
       <div
-        className={`max-h-80 overflow-y-auto rounded-md border border-zinc-800 bg-[#141414] p-2 text-zinc-200 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.75)] transition-all duration-300 ease-out origin-top lg:absolute lg:left-full lg:top-0 lg:ml-2 lg:w-64 lg:origin-left ${
+        className={`max-h-80 overflow-y-auto rounded-2xl p-2 text-white shadow-xl transition-all duration-300 ease-out origin-top lg:absolute lg:left-full lg:top-0 lg:ml-2 lg:w-64 lg:origin-left ${
           open
             ? "mt-2 max-h-80 scale-100 opacity-100 lg:mt-0 lg:scale-x-100"
             : "pointer-events-none mt-0 max-h-0 scale-95 overflow-hidden p-0 opacity-0 lg:scale-x-0"
         }`}
+        style={{ background: SEARCH_BAR_BG }}
       >
         {open === "type" && <TabOptions filters={filters} onChange={onChange} />}
         {open === "networks" && <NetworkOptions filters={filters} onChange={onChange} />}
