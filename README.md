@@ -14,7 +14,6 @@
 <a href="https://github.com/theSideQuestNPC/WatchWave/releases"><img src="https://img.shields.io/badge/Release-v2.2.7.8-ffffff?style=for-the-badge&logo=github&logoColor=white&labelColor=000000" alt="Release v2.2.7.8" /></a>
 <a href="https://watchwave.pro"><img src="https://img.shields.io/badge/Windows-App_Live-ffffff?style=for-the-badge&logo=windows&logoColor=white&labelColor=000000" alt="Windows app" /></a>
 <a href="https://watchwave.pro"><img src="https://img.shields.io/badge/Android-APK_Live-ffffff?style=for-the-badge&logo=android&logoColor=white&labelColor=000000" alt="Android app" /></a>
-<a href="https://rookieenough.github.io/Orion-Data/app/?id=watchwave"><img src="https://img.shields.io/badge/Orion_Store-Available-ffffff?style=for-the-badge&labelColor=000000" alt="Available on Orion Store" /></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-ffffff?style=for-the-badge&labelColor=000000" alt="License" /></a>
 <a href="#features"><img src="https://img.shields.io/badge/Ads-Zero%20%2F%20100%25%20Free-ffffff?style=for-the-badge&labelColor=000000" alt="Zero ads" /></a>
 <a href="https://discord.gg/Ftu9X34wVM"><img src="https://img.shields.io/badge/Discord-Join_Community-ffffff?style=for-the-badge&logo=discord&logoColor=white&labelColor=000000" alt="Discord" /></a>
@@ -30,7 +29,9 @@ Available now as **Windows** and **Android** apps alongside the web client, comp
 
 <br /><br />
 
-📦 <a href="https://rookieenough.github.io/Orion-Data/app/?id=watchwave"><strong>Check out WatchWave on Orion Store!</strong></a>
+<a href="https://rookieenough.github.io/Orion-Data/app/?id=watchwave"><img src="pixel/orion-logo.png" height="42" alt="Orion Store" style="border-radius:8px;" /></a>
+<br />
+<a href="https://rookieenough.github.io/Orion-Data/app/?id=watchwave">Check out WatchWave on Orion Store!</a>
 
 </div>
 
