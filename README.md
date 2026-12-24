@@ -1,102 +1,124 @@
 <div align="center">
 
-<img src="public/assets/wlogonobg.png" alt="WatchWave" width="420" />
+<img width="360" alt="WatchWave" src="https://github.com/user-attachments/assets/aeb7f77f-7729-468e-b2cf-f0034bf6354a" />
 
-**A self-hosted streaming front end for movies, TV, anime and sports — website, Android app and Windows desktop app, one codebase.**
+<img src="pixel/banner.svg" width="100%" alt="WatchWave: the ultimate cross-platform media streaming and tracking suite" />
 
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
-![React 19](https://img.shields.io/badge/React-19-61DAFB?style=flat&logo=react&logoColor=white)
-![TanStack Start](https://img.shields.io/badge/TanStack-Start-FF4154?style=flat&logo=react&logoColor=white)
-![Tailwind CSS 4](https://img.shields.io/badge/Tailwind-4-06B6D4?style=flat&logo=tailwindcss&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-Postgres-3ECF8E?style=flat&logo=supabase&logoColor=white)
-![Electron](https://img.shields.io/badge/Electron-Desktop-47848F?style=flat&logo=electron&logoColor=white)
-![Android](https://img.shields.io/badge/Android-WebView%20shell-3DDC84?style=flat&logo=android&logoColor=white)
+<br />
 
-<img src="preview-home.png" alt="WatchWave sign-in screen" width="280" />
+<a href="https://github.com/theSideQuestNPC/WatchWave/stargazers"><img src="pixel/star.svg" width="550" alt="Give us a star on GitHub" /></a>
+
+<br /><br />
+
+<a href="https://github.com/theSideQuestNPC/WatchWave/stargazers"><img src="https://img.shields.io/github/stars/theSideQuestNPC/WatchWave?style=for-the-badge&logo=github&color=ffffff&labelColor=000000" alt="GitHub Stars" /></a>
+<a href="https://github.com/theSideQuestNPC/WatchWave/releases"><img src="https://img.shields.io/badge/Release-v2.2.7.8-ffffff?style=for-the-badge&logo=github&logoColor=white&labelColor=000000" alt="Release v2.2.7.8" /></a>
+<a href="https://watchwave.pro"><img src="https://img.shields.io/badge/Windows-App_Live-ffffff?style=for-the-badge&logo=windows&logoColor=white&labelColor=000000" alt="Windows app" /></a>
+<a href="https://watchwave.pro"><img src="https://img.shields.io/badge/Android-APK_Live-ffffff?style=for-the-badge&logo=android&logoColor=white&labelColor=000000" alt="Android app" /></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-ffffff?style=for-the-badge&labelColor=000000" alt="License" /></a>
+<a href="#features"><img src="https://img.shields.io/badge/Ads-Zero%20%2F%20100%25%20Free-ffffff?style=for-the-badge&labelColor=000000" alt="Zero ads" /></a>
+<a href="https://discord.gg/Ftu9X34wVM"><img src="https://img.shields.io/badge/Discord-Join_Community-ffffff?style=for-the-badge&logo=discord&logoColor=white&labelColor=000000" alt="Discord" /></a>
+
+<br /><br />
+
+WatchWave is a lightweight, modern, cross-platform media streaming and tracking suite built for seamless entertainment discovery.<br />
+Available now as **Windows** and **Android** apps alongside the web client, completely free with zero ads and no subscriptions — and now fully open source under Apache 2.0.
+
+<br />
+
+<a href="https://watchwave.pro"><img src="pixel/btn-visit.svg" width="290" alt="Visit WatchWave" /></a>&nbsp;&nbsp;<a href="https://discord.gg/Ftu9X34wVM"><img src="pixel/btn-discord.svg" width="290" alt="Join Discord" /></a>
 
 </div>
 
----
+<br />
 
-## What this is
+<img src="pixel/sec-previews.svg" width="100%" alt="Platform previews" />
 
-WatchWave is a full streaming catalog and player: browse movies, TV shows,
-anime and sports, track what you're watching, and keep it in sync across
-every device you use it on. It's one TypeScript codebase that ships three
-ways — see [`CODE_MAP.md`](CODE_MAP.md) for exactly where each lives:
+<img src="pixel/sub-desktop.svg" width="100%" alt="Desktop experience" />
 
-- **Website** — a TanStack Start app on Cloudflare Workers (`src/`)
-- **Android app** — a native WebView shell around the website (`apk/`)
-- **Windows desktop app** — an Electron shell with Discord Rich Presence and
-  its own auto-updater (`watchwave/`)
+<div align="center">
+<img src="pixel/d-top-home.svg" width="100%" align="top" alt="" /><br /><img src="https://github.com/user-attachments/assets/185356c2-9ed6-4884-87a9-6214a4ab32e7" width="100%" align="top" alt="WatchWave Desktop Home" /><br /><img src="pixel/d-bottom-home.svg" width="100%" align="top" alt="" />
+</div>
 
-## Features
+> **Desktop Hub:** A fast, grid-based dashboard designed for desktop monitors. Browse trending releases, jump into personalized recommendations, or manage your continue watching queue with full keyboard and mouse navigation. The Windows app now checks GitHub Releases on launch and installs updates on its own.
 
-- **Movies, TV shows, anime and sports** — catalog data from TMDB and
-  AniList, with genre/year/rating/studio/"where to watch" filtering and
-  search
-- **Personalized discovery** — a recommendation engine driven by what you've
-  actually watched, plus Top 10 and Awards shelves
-- **Continue watching & watch status** — resume progress is tracked per
-  title and synced through your account
-- **My List / Collections** — save titles into the built-in list or your own
-  custom collections
-- **Account sync across devices** — profiles, settings, My List and watch
-  history follow you between the website, the Android app and the desktop
-  app
-- **Guest mode** — a restricted local profile for anyone who doesn't want to
-  make an account, with collection/reaction writes blocked at the shared
-  write boundary
-- **Kids mode** — a filtered, simplified catalog for a dedicated kids
-  profile
-- **Trakt & Simkl integration** — connect either over OAuth (Simkl via the
-  device flow) to sync watch history both ways
-- **Data export/import** — take your account's settings and library with
-  you, transferred through a security-invoker Postgres transaction scoped to
-  the signed-in account
-- **Seasonal Christmas mode** — a site-wide decorative theme (snow, festive
-  shelves, semantic tokens) that turns on and off without touching the
-  normal UI
-- **TV mode** — a dedicated sidebar and spatial-navigation focus manager for
-  Android TV and other 10-foot displays
-- **Native desktop & mobile shells** — the Android app embeds a real video
-  player with safe-area-aware chrome and a Discord presence/media-session
-  integration on desktop; both apps check GitHub Releases and can update
-  themselves
-- **Share cards** — dynamic Open Graph images per title, rendered at the
-  edge from real artwork, not a generic template
+<br />
 
-> Live TV channel browsing exists in the codebase but is currently disabled
-> site-wide; `/live` redirects to `/sports`, which is active. See
-> [`AGENTS.md`](AGENTS.md) if you're re-enabling it.
+<div align="center">
+<img src="pixel/d-top-details.svg" width="100%" align="top" alt="" /><br /><img src="https://github.com/user-attachments/assets/b4c99d99-ecd2-450b-b32a-52dfe00697df" width="100%" align="top" alt="WatchWave Media Details" /><br /><img src="pixel/d-bottom-details.svg" width="100%" align="top" alt="" />
+</div>
 
-## Getting started
+> **Rich Media Details:** Dive deep into full movie, TV show, and anime metadata powered by TMDB and AniList. View episode guides, cast listings, high-definition backdrops, "where to watch" streaming availability, and language audio selections instantly before launching playback.
 
-```bash
-npm install
-cp .env.example .env   # fill in your own Supabase/TMDB/etc. keys
-npm run dev
-```
+<br />
 
-The Android app and desktop app are built and versioned separately — see
-[`CODE_MAP.md`](CODE_MAP.md)'s "Release mechanics" section for both build
-pipelines, and [`HANDBOOK.md`](HANDBOOK.md) for the full human-facing
-overview.
+<img src="pixel/sub-mobile.svg" width="100%" alt="Mobile experience" />
+
+<div align="center">
+<img src="pixel/m-top.svg" width="29%" hspace="4" align="top" alt="" /><img src="pixel/m-top.svg" width="29%" hspace="4" align="top" alt="" /><img src="pixel/m-top.svg" width="29%" hspace="4" align="top" alt="" /><br /><img src="https://github.com/user-attachments/assets/a6e4ca44-850f-42be-bfec-b5e58b817317" width="29%" hspace="4" align="top" alt="WatchWave Mobile Home" /><img src="https://github.com/user-attachments/assets/24e8ebd1-04c0-4231-9d78-42988da12ce2" width="29%" hspace="4" align="top" alt="WatchWave Mobile Navigation" /><img src="https://github.com/user-attachments/assets/6d766199-8736-495d-a15a-54e56188d817" width="29%" hspace="4" align="top" alt="WatchWave Mobile Details" /><br /><img src="pixel/m-bottom-1.svg" width="29%" hspace="4" align="top" alt="" /><img src="pixel/m-bottom-2.svg" width="29%" hspace="4" align="top" alt="" /><img src="pixel/m-bottom-3.svg" width="29%" hspace="4" align="top" alt="" />
+</div>
+
+> **Mobile Interface:** Optimized for on-the-go streaming on Android devices. Features smooth gesture navigation, responsive touch controls, instant Sub/Dub toggles, and direct file/torrent downloading for offline viewing.
+
+<br />
+
+<a id="features"></a>
+<img src="pixel/sec-features.svg" width="100%" alt="Features" />
+
+<img src="pixel/f-playback.svg" width="100%" alt="Playback and downloads: zero ads, Vidrift playback engine, anime sub and dub switching, multi-language support, direct and torrent downloads, continue watching sync" />
+
+<img src="pixel/f-calendar.svg" width="100%" alt="Calendar and availability: integrated release calendar, Windows, Android and Android TV apps" />
+
+<img src="pixel/f-profiles.svg" width="100%" alt="Profiles and security: multi-profile system, kids profile mode, PIN lock protection, custom status and badges" />
+
+<img src="pixel/f-discovery.svg" width="100%" alt="Discovery and library: Smart Match recommendations, My List and custom bookmarks, unified search powered by TMDB and AniList, filter by genre, year, rating, studio or where to watch" />
+
+- **Personal collections** — organize your own media library with custom collections, on top of My List
+- **Discord Rich Presence** — show what you're watching in real time on the desktop app
+- **Account sync** — profiles, settings, My List and watch history follow you between the website, Android app and desktop app
+- **Trakt & Simkl integration** — connect either over OAuth (Simkl via the device flow) to sync watch history both ways
+- **Seasonal Christmas mode** — a site-wide decorative theme that turns on and off without touching the normal UI
+
+<br />
+
+<div align="center">
+
+<a href="https://github.com/theSideQuestNPC/WatchWave/stargazers"><img src="pixel/star.svg" width="550" alt="Give us a star on GitHub" /></a>
+
+</div>
+
+<br />
 
 ## Documentation
 
 | File | What it's for |
 | --- | --- |
 | [`HANDBOOK.md`](HANDBOOK.md) | Human-facing overview: running it locally, project conventions, licensing notes |
-| [`CODE_MAP.md`](CODE_MAP.md) | File-by-file navigation reference across all three codebases |
+| [`CODE_MAP.md`](CODE_MAP.md) | File-by-file navigation reference across the website, Android app and desktop app |
 | [`AGENTS.md`](AGENTS.md) | Binding architecture rules — read before changing behavior |
 
-## License
+```bash
+npm install
+cp .env.example .env   # fill in your own TMDB/Supabase/etc. keys
+npm run dev
+```
 
-There is currently no `LICENSE` file in this repo, so the source is "all
-rights reserved" by default. The WatchWave name and logo are not licensed
-for reuse, and two bundled asset packs
-(`public/netflix-avatars-main/`, `public/avatars_web/`) are third-party or
-unclear-license and should not be redistributed. See
-[`HANDBOOK.md`](HANDBOOK.md)'s "Licensing & assets" section before reusing
-anything from `public/` in a fork.
+<img src="pixel/sec-legal.svg" width="100%" alt="Terms and legal" />
+
+### 1. License
+
+WatchWave is open source under the **[Apache License 2.0](LICENSE)**. You're
+free to use, modify and redistribute it, with attribution and under the same
+terms — see the `LICENSE` file for the full text.
+
+The WatchWave name and logo are **not** covered by that license and aren't
+licensed for reuse; see [`HANDBOOK.md`](HANDBOOK.md)'s "Licensing & assets"
+section for that, and for two bundled third-party avatar packs with
+unclear/third-party licensing that a fork should replace before
+redistributing.
+
+### 2. Legal Disclaimer & Content Aggregation
+
+- **No Content Hosted:** WatchWave does not host, store, upload, archive, or manage any video content, media files, streaming servers, or database files on its own infrastructure or servers.
+- **Aggregator Service:** WatchWave acts purely as a search and indexing tool that aggregates third-party links, metadata, and web embeds publicly accessible on the internet.
+- **Third-Party Sources:** All media content is provided directly by unaffiliated third-party services. WatchWave has no control over, responsibility for, or affiliation with any third-party content providers or media hosts.
+- **Liability Notice:** WatchWave does not verify the legality or accuracy of content made available by external third-party sources. Users are solely responsible for their compliance with local laws and regulations regarding online media viewing.

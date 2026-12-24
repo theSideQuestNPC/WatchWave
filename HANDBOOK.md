@@ -37,18 +37,22 @@ keys in this repo's `.env.example` are filled in — there is nothing to leak.
 
 ## Two repos, on purpose
 
-- **Source code** is pushed to `popcornflixer` (this repo).
-- **App binaries** (Android APK, Windows installer) are published as
-  **releases on the `WatchWave` repo**, not here.
+- **github.com/theSideQuestNPC/WatchWave** is the public, open-source repo:
+  the full source (this file included) and the binary releases (Android
+  APK, Windows installer) both live here.
+- **popcornflixer** is a private working copy used for day-to-day
+  development; it is not the canonical public repo and isn't kept public.
 
-Don't attach built binaries to this repo's releases or commits — if you're
-cutting a release, it belongs on `WatchWave`.
+When you're ready to publish a batch of changes, push to `WatchWave`'s
+`main` (that's what the live website, and both apps' update checkers, read
+from) — don't leave `popcornflixer` as the place other people look for the
+source.
 
 ## Licensing & assets — read before reusing anything from `public/`
 
-**There is currently no `LICENSE` file in this repo.** Until one is added,
-treat the source as "all rights reserved" by default for anything not
-covered by a third-party license below — don't assume MIT/permissive terms.
+**The source is licensed under Apache 2.0** — see the `LICENSE` file. That
+covers the code; it does not cover the name/logo or the third-party assets
+below.
 
 **The WatchWave name and logo are not licensed for reuse.** If you fork this
 project, replace `public/logos/` and any WatchWave wordmark/icon before

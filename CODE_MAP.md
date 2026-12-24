@@ -124,12 +124,15 @@ feature work happens in `src/` and never needs an app rebuild.
   since it runs with `--publish never`). Upload `dist/latest.yml` alongside
   `WatchWave_Setup.exe` on every release, or old installs won't see the new
   version.
-- Releases are created on **github.com/theSideQuestNPC/WatchWave** (binaries
-  only). Source code is pushed to **github.com/theSideQuestNPC/popcornflixer**
-  (this repo). They are separate repos on purpose — see `HANDBOOK.md`.
-- The live website is a Lovable-connected project; pushing to `popcornflixer`
-  syncs the code into Lovable but does **not** publish it live — a separate
-  explicit deploy/publish step is required for watchwave.pro to update.
+- **github.com/theSideQuestNPC/WatchWave** is the public open-source repo:
+  full source and binary releases both live there. `popcornflixer` is a
+  private working copy, not the canonical public repo — see `HANDBOOK.md`.
+- The live website is a Lovable-connected project tracking `popcornflixer`;
+  pushing there syncs the code into Lovable but does **not** publish it
+  live — a separate explicit deploy/publish step is required for
+  watchwave.pro to update. Mirror (force-push, since the two repos' history
+  diverged when `WatchWave` went public) finished changes to `WatchWave`'s
+  `main` too, so the public repo doesn't lag behind.
 
 ## Licensing / do-not-reuse assets
 
