@@ -41,10 +41,15 @@ function Dropdown({
   label,
   active,
   children,
+  variant = "default",
+  icon,
 }: {
   label: string;
   active?: boolean;
   children: React.ReactNode;
+  /** "pill" is a standalone round icon button, for placing next to a search bar. */
+  variant?: "default" | "pill";
+  icon?: React.ReactNode;
 }) {
   const inSheet = useContext(InSheet);
   const [open, setOpen] = useState(false);
@@ -58,6 +63,30 @@ function Dropdown({
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
   }, [open, inSheet]);
+
+  if (variant === "pill") {
+    return (
+      <div ref={ref} className="relative inline-block shrink-0">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-label={label}
+          aria-expanded={open}
+          className={`grid h-12 w-12 place-items-center rounded-full transition-colors ${
+            active ? "bg-white text-black" : "text-white hover:brightness-110"
+          }`}
+          style={!active ? { background: "rgba(78,78,78,0.94)" } : undefined}
+        >
+          {icon}
+        </button>
+        {open && (
+          <div className="absolute right-0 top-full z-50 mt-2 w-64 max-h-80 overflow-y-auto rounded-md border border-zinc-800 bg-[#141414] p-2 text-zinc-200 shadow-2xl">
+            {children}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div ref={ref} className={inSheet ? "w-full" : "relative inline-block text-left"}>
@@ -246,7 +275,12 @@ function StudioMenu({ filters, onChange }: ControlsProps) {
   );
 }
 
-function NetworkMenu({ filters, onChange }: ControlsProps) {
+export function NetworkMenu({
+  filters,
+  onChange,
+  variant,
+  icon,
+}: ControlsProps & { variant?: "default" | "pill"; icon?: React.ReactNode }) {
   const toggle = (n: string) =>
     onChange({
       ...filters,
@@ -259,6 +293,8 @@ function NetworkMenu({ filters, onChange }: ControlsProps) {
     <Dropdown
       label={filters.networks.length ? `Where to Watch (${filters.networks.length})` : "Where to Watch"}
       active={filters.networks.length > 0}
+      variant={variant}
+      icon={icon}
     >
       {NETWORK_OPTIONS.map((n) => (
         <OptionRow

@@ -28,6 +28,7 @@ import {
   Users,
   Settings,
   CircleHelp,
+  SlidersHorizontal,
 } from "lucide-react";
 import { useContext, useEffect, useRef, useState } from "react";
 import { AppDownloadModal } from "@/components/AppDownloadModal";
@@ -51,6 +52,8 @@ import {
 } from "@/lib/continuousAmbient";
 import { addSearchHistory, useSearchHistory } from "@/lib/searchHistory";
 import { useDisplayMode } from "@/lib/displayMode";
+import { usePendingFilters } from "@/lib/pendingFilters";
+import { NetworkMenu } from "@/components/SearchFilterBar";
 
 const NAV_ICONS: Record<string, typeof Ghost> = {
   popcorn: Popcorn,
@@ -167,6 +170,7 @@ export function Navbar() {
   const { open: openTitleModal } = useTitleModalActions();
   const watchedHistory = useLocalSync(() => storage.getHistory());
   const searchHistory = useSearchHistory();
+  const [pendingFilters, setPendingFilters] = usePendingFilters();
   const { resolved: displayMode, tabletViewport, navigationStyle } = useDisplayMode();
   const tvMode = displayMode === "tv";
   const tabletMode = displayMode === "tablet" || tabletViewport;
@@ -993,9 +997,10 @@ export function Navbar() {
             className="fixed inset-0 z-[110] bg-black/55 backdrop-blur-[7px]"
           />
           <div className="pointer-events-none fixed inset-x-0 top-[calc(84px+var(--safe-top,0px))] z-[120] px-4 lg:inset-0 lg:flex lg:items-center lg:justify-center lg:pt-0">
+            <div className="pointer-events-auto mx-auto flex w-full max-w-[656px] items-start gap-2">
             <form
               onSubmit={submit}
-              className="pointer-events-auto mx-auto w-full max-w-[600px]"
+              className="min-w-0 flex-1"
               role="search"
             >
               <div
@@ -1200,6 +1205,13 @@ export function Navbar() {
                 )}
               </div>
             </form>
+            <NetworkMenu
+              filters={pendingFilters}
+              onChange={setPendingFilters}
+              variant="pill"
+              icon={<SlidersHorizontal size={18} />}
+            />
+            </div>
           </div>
         </>
       )}

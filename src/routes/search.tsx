@@ -22,6 +22,7 @@ import {
 } from "@/lib/searchFilters";
 import { useCardStyle } from "@/lib/cardStyle";
 import { useDisplayMode } from "@/lib/displayMode";
+import { getPendingFilters, setPendingFilters } from "@/lib/pendingFilters";
 
 export const Route = createFileRoute("/search")({
   validateSearch: (s: Record<string, unknown>) => ({ q: typeof s.q === "string" ? s.q : "" }),
@@ -271,7 +272,11 @@ function Search() {
   // The navbar already debounces typing (250ms) before it updates the URL,
   // so the URL value is used directly here — no second debounce.
   const debouncedQ = q.trim();
-  const [rawFilters, setRawFilters] = useState<Filters>({ ...DEFAULT_FILTERS });
+  const [rawFilters, setRawFiltersState] = useState<Filters>(() => getPendingFilters());
+  const setRawFilters = useCallback((next: Filters) => {
+    setRawFiltersState(next);
+    setPendingFilters(next);
+  }, []);
   const filters = useDebounced(rawFilters, 200);
   const [mounted, setMounted] = useState(false);
   const { cardStyle } = useCardStyle();
