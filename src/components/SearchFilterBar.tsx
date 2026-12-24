@@ -125,10 +125,8 @@ function OptionRow({
     <button
       type="button"
       onClick={onClick}
-      className={`flex w-full items-center justify-between gap-2 rounded px-2.5 py-2 text-left text-xs font-medium transition-colors ${
-        selected
-          ? "bg-zinc-800 text-white font-bold"
-          : "text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-200"
+      className={`flex w-full items-center justify-between gap-2 rounded px-2.5 py-2 text-left text-xs font-medium text-white transition-colors ${
+        selected ? "bg-white/15 font-bold" : "hover:bg-white/10"
       }`}
     >
       <span className="truncate">{label}</span>
@@ -255,7 +253,7 @@ function StudioOptions({ filters, onChange }: ControlsProps) {
         className="mb-2 w-full rounded border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs text-white outline-none placeholder:text-zinc-600 focus:border-zinc-500"
       />
       {options.length === 0 && (
-        <p className="px-2.5 py-2 text-xs text-zinc-500">No matches found</p>
+        <p className="px-2.5 py-2 text-xs text-white/70">No matches found</p>
       )}
       {options.map((s) => (
         <OptionRow key={s} label={s} selected={filters.studios.includes(s)} onClick={() => toggle(s)} />
@@ -340,7 +338,7 @@ function RatingOptions({ filters, onChange }: ControlsProps) {
           onChange={(e) => onChange({ ...filters, minRating: Number(e.target.value) })}
           className="w-full accent-[#E50914] cursor-pointer"
         />
-        <p className="pt-1.5 text-[11px] text-zinc-400">
+        <p className="pt-1.5 text-[11px] text-white/80">
           Minimum score: <span className="font-bold text-white">{filters.minRating.toFixed(1)}</span>
         </p>
       </div>
