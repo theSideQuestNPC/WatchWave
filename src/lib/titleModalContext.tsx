@@ -91,17 +91,11 @@ export function TitleModalProvider({ children }: { children: ReactNode }) {
     // cache hit, so this is free.
     void import("@/components/TitleModal").catch(() => {});
     setActive({ type, id, originRect, resume, requestId: requestId.current, skipWarp, resumeEp, initialItem });
-    // Don't start the wipe until playback actually begins. Starting it before
-    // the detail query / modal mount usually leaves the wipe covering the screen
-    // before the player iframe is ready, so the fade either never finishes or
-    // tears down mid-transition and leaves a permanent black screen.
-    // Skip warp entirely if skipWarp is true (direct play from hover).
-    // For skipWarp we still start the curtain later, the moment the first play
-    // is triggered inside TitleModalInner, so the details page can paint at least
-    // once before the player takes over.
-    if (!skipWarp) {
-      setWarp(resume ? 1 : 0);
-    }
+    // The curtain covers immediately for any resume open (hover Resume included,
+    // skipWarp just skips the card-to-modal zoom animation underneath it) and
+    // fades out once onPlay() calls endWarp(), so the details page is never
+    // actually visible, not even for one frame.
+    setWarp(resume ? 1 : 0);
   }, []);
 
   const endWarp = useCallback(() => {
