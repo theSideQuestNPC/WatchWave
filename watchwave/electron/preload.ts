@@ -499,13 +499,11 @@ function startPresenceTracker(): void {
       // even though a real, unmuted video is playing right there.
       const playerOpen = document.body.hasAttribute("data-player-open");
       const browsing = WWD_BROWSE_PATHS.has(path) && !playerOpen;
-      // Muted autoplay (the Live TV hero, previews) is browsing, and browse
-      // routes never claim a title just because a video is on screen.
-      const video = Array.from(document.querySelectorAll("video")).find(
-        (node) =>
-          node.duration > 0 && node.currentTime > 0 && !node.paused && !node.muted && !node.ended,
-      ) as HTMLVideoElement | undefined;
-      const playing = !!video && !browsing;
+      // The real player is a cross-origin provider iframe, so there's no
+      // <video> element this page can read directly — data-player-open (set
+      // by the player overlay itself, only for real, unmuted playback, never
+      // muted autoplay previews) is the only reliable signal here.
+      const playing = playerOpen && !browsing;
       if (playing) {
         lastPlayingAt = Date.now();
         // Playback supplies the media clock; browsing starts fresh after it.
@@ -522,6 +520,9 @@ function startPresenceTracker(): void {
       const presenceSeason = document.body.getAttribute("data-presence-season");
       const presenceEpisode = document.body.getAttribute("data-presence-episode");
       const presenceEpisodeTitle = document.body.getAttribute("data-presence-episode-title") || undefined;
+      const presencePosition = Number(document.body.getAttribute("data-presence-position"));
+      const presenceDuration = Number(document.body.getAttribute("data-presence-duration"));
+      const hasClock = playing && Number.isFinite(presencePosition) && presencePosition >= 0;
 
       const details = playing
         ? presenceTitle || wwdTitle() || "Watching on WatchWave"
@@ -542,16 +543,16 @@ function startPresenceTracker(): void {
       };
       if (!anonymous && state) payload.state = state.slice(0, 128);
       else if (!anonymous && page) payload.state = page.slice(0, 128);
-      if (playing && video) {
+      if (playing) {
         payload.smallImage = "play";
         // Whole seconds keep the payload stable between refreshes: the offset is
         // constant while playback advances, so Discord is not re-timed each tick.
-        if (settings.showTime === "elapsed") {
-          payload.startTimestamp = Math.round(Date.now() - video.currentTime * 1000);
+        if (hasClock && settings.showTime === "elapsed") {
+          payload.startTimestamp = Math.round(Date.now() - presencePosition * 1000);
         }
-        if (settings.showTime === "remaining") {
+        if (hasClock && settings.showTime === "remaining" && presenceDuration > 0) {
           payload.endTimestamp = Math.round(
-            Date.now() + Math.max(0, video.duration - video.currentTime) * 1000,
+            Date.now() + Math.max(0, presenceDuration - presencePosition) * 1000,
           );
         }
       } else if (browseStartedAt && settings.showTime !== "off") {

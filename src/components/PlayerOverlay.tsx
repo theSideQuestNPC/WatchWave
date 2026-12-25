@@ -1,7 +1,7 @@
 // Clean Vidrift surface; progress and resume stay invisible to the viewer.
 import { useEffect, useRef, useState } from "react";
 import { type ProviderId, type MediaItem } from "@/lib/api";
-import { usePlaybackProgress } from "@/hooks/usePlaybackProgress";
+import { usePlaybackProgress, parseProviderMessage } from "@/hooks/usePlaybackProgress";
 import { markPlayerOpen } from "@/lib/adGuard";
 import { isAndroidApp, usePlayerPreferences } from "@/lib/playerPreferences";
 import { useAuth } from "@/lib/authContext";
@@ -202,6 +202,26 @@ export function PlayerOverlay({
       body.removeAttribute("data-presence-episode-title");
     };
   }, [title, mediaType, season, episode, episodeTitle]);
+
+  // Same channel, for the elapsed/remaining clock: the provider iframe is
+  // cross-origin, so there's no <video> element presence can read directly.
+  useEffect(() => {
+    const body = document.body;
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== iframeOrigin || event.source !== iframeRef.current?.contentWindow)
+        return;
+      const n = parseProviderMessage(event.data);
+      if (!n) return;
+      body.setAttribute("data-presence-position", String(Math.floor(n.currentTime)));
+      body.setAttribute("data-presence-duration", String(Math.floor(n.duration)));
+    };
+    window.addEventListener("message", onMessage);
+    return () => {
+      window.removeEventListener("message", onMessage);
+      body.removeAttribute("data-presence-position");
+      body.removeAttribute("data-presence-duration");
+    };
+  }, [iframeOrigin]);
 
   useEffect(() => {
     if (!isFrameLoaded || !resumeAt || resumeAt < 5) return;
