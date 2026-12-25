@@ -17,6 +17,7 @@ export const APP_LINKS = {
 // Short, real highlights for this release — not every commit, just what a
 // person would actually notice.
 const WHATS_NEW: string[] = [
+  "Fixed Discord Rich Presence actually being stuck on \"Browsing\" the whole time, even mid-episode — it now correctly shows what you're watching",
   "Desktop now shows a real prompt when an update is ready, with a Restart button, instead of relying on a Windows notification you could miss",
 ];
 
