@@ -46,6 +46,7 @@ import {
   PresencePayload,
   PresenceStatus,
   ShortcutInfo,
+  UpdateInfo,
   WatchWaveBridge,
 } from "./types";
 
@@ -127,11 +128,69 @@ const api: WatchWaveBridge = {
   onAppReady: (callback: () => void) => subscribe<void>(IPC.appReady, () => callback()),
   onAppError: (callback: (error: AppError) => void) =>
     subscribe<AppError>(IPC.appError, callback),
+  update: {
+    onAvailable: (callback) => subscribe<UpdateInfo>(IPC.updateAvailable, callback),
+    onDownloaded: (callback) => subscribe<UpdateInfo>(IPC.updateDownloaded, callback),
+    install: () => invoke<void>(IPC.updateInstall),
+  },
 };
 
 contextBridge.exposeInMainWorld("watchwave", api);
 // Backwards-compatible alias for the name the first desktop build used.
 contextBridge.exposeInMainWorld("watchwaveDesktop", api);
+
+// ── Update prompt ────────────────────────────────────────────────────────
+// Painted the same way as the loader/status views above, since the website
+// doesn't know it's inside the desktop shell.
+function showUpdateToast(
+  message: string,
+  action?: { label: string; onClick: () => void },
+): void {
+  const body = document.body ?? document.documentElement;
+  document.getElementById("ww-update-toast")?.remove();
+  const toast = document.createElement("div");
+  toast.id = "ww-update-toast";
+  toast.style.cssText =
+    "position:fixed;right:16px;bottom:16px;z-index:999998;display:flex;" +
+    "align-items:center;gap:12px;max-width:320px;padding:12px 14px;" +
+    "background:#18181b;color:#fff;border:1px solid rgba(255,255,255,0.12);" +
+    "border-radius:10px;font:13px -apple-system,Segoe UI,sans-serif;" +
+    "box-shadow:0 8px 24px rgba(0,0,0,0.45);";
+  const text = document.createElement("span");
+  text.textContent = message;
+  toast.appendChild(text);
+  if (action) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = action.label;
+    btn.style.cssText =
+      "background:#e50914;color:#fff;border:none;border-radius:6px;" +
+      "padding:6px 10px;font-weight:600;cursor:pointer;white-space:nowrap;";
+    btn.addEventListener("click", action.onClick);
+    toast.appendChild(btn);
+  }
+  body.appendChild(toast);
+}
+
+function installUpdateToasts(): void {
+  ipcRenderer.on(IPC.updateAvailable, () => {
+    showUpdateToast("Downloading a WatchWave update…");
+  });
+  ipcRenderer.on(IPC.updateDownloaded, (_event, info: UpdateInfo) => {
+    showUpdateToast(`WatchWave ${info?.version ?? ""} is ready to install`, {
+      label: "Restart now",
+      onClick: () => {
+        void ipcRenderer.invoke(IPC.updateInstall).catch(() => undefined);
+      },
+    });
+  });
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", installUpdateToasts, { once: true });
+} else {
+  installUpdateToasts();
+}
 
 // ── In-page chrome: load bar and fatal-error dialog ─────────────────────────
 // The website cannot render these itself (it does not know it is inside the

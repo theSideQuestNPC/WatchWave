@@ -525,7 +525,7 @@ if (hasLock) {
     createMainWindow();
     shortcuts.registerAll();
     media.registerMediaKeys();
-    updater.start();
+    updater.start(mainWindow);
 
     app.on("activate", () => {
       if (!mainWindow) createMainWindow();

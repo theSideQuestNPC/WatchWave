@@ -3,12 +3,33 @@
 // build and installs it on quit, the same way the Android app auto-updates.
 // =============================================================
 
-import { app } from "electron";
+import { app, ipcMain, BrowserWindow } from "electron";
 import { autoUpdater } from "electron-updater";
 import { isDevelopment } from "./config";
+import { IPC, UpdateInfo } from "./types";
 
-export function start(): void {
+export function start(win: BrowserWindow | null): void {
   if (isDevelopment) return;
+
+  const send = (channel: string, payload: UpdateInfo) => {
+    if (win && !win.isDestroyed() && !win.webContents.isDestroyed()) {
+      win.webContents.send(channel, payload);
+    }
+  };
+
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  // A page-painted prompt (below, via preload) rather than electron-updater's
+  // own silent OS notification, which is too easy to miss.
+  autoUpdater.on("update-available", (info) =>
+    send(IPC.updateAvailable, { version: info.version }),
+  );
+  autoUpdater.on("update-downloaded", (info) =>
+    send(IPC.updateDownloaded, { version: info.version }),
+  );
+  ipcMain.handle(IPC.updateInstall, () => {
+    autoUpdater.quitAndInstall();
+  });
 
   // electron-updater requires the app's own version to be valid semver, but
   // our version string follows Android's "2.2.7.N" scheme instead. Present
@@ -19,9 +40,7 @@ export function start(): void {
   const realGetVersion = app.getVersion.bind(app);
   app.getVersion = () => realGetVersion().replace(/\.(\d+)$/, "-$1");
   try {
-    autoUpdater.autoDownload = true;
-    autoUpdater.autoInstallOnAppQuit = true;
-    autoUpdater.checkForUpdatesAndNotify().catch(() => {
+    autoUpdater.checkForUpdates().catch(() => {
       // No network, no release yet, or rate-limited — just skip this check.
     });
   } finally {

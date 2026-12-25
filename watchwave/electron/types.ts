@@ -32,6 +32,9 @@ export const IPC = {
   appRetry: "app:retry",
   chromeCss: "chrome:css",
   presencePatch: "presence:patch",
+  updateAvailable: "update:available",
+  updateDownloaded: "update:downloaded",
+  updateInstall: "update:install",
 } as const;
 
 export type MediaCommand =
@@ -101,6 +104,10 @@ export interface AppError {
   kind?: "offline" | "error";
 }
 
+export interface UpdateInfo {
+  version: string;
+}
+
 /** The only object exposed to the page via contextBridge. */
 export interface WatchWaveBridge {
   presence: {
@@ -140,6 +147,11 @@ export interface WatchWaveBridge {
   };
   onAppReady: (callback: () => void) => () => void;
   onAppError: (callback: (error: AppError) => void) => () => void;
+  update: {
+    onAvailable: (callback: (info: UpdateInfo) => void) => () => void;
+    onDownloaded: (callback: (info: UpdateInfo) => void) => () => void;
+    install: () => Promise<void>;
+  };
 }
 
 declare global {
