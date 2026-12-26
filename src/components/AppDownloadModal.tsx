@@ -6,7 +6,7 @@ import { WatchWaveLogo } from "@/components/WatchWaveLogo";
 
 // Bump together with every release: the tag below, both download links, and
 // the highlights shown in the "What's new" panel all describe one version.
-export const CURRENT_APP_VERSION = "2.2.7.10";
+export const CURRENT_APP_VERSION = "2.2.7.11";
 
 // Keep each platform download pointed at its published release.
 export const APP_LINKS = {
@@ -17,8 +17,9 @@ export const APP_LINKS = {
 // Short, real highlights for this release — not every commit, just what a
 // person would actually notice.
 const WHATS_NEW: string[] = [
-  "Fixed Discord Rich Presence actually being stuck on \"Browsing\" the whole time, even mid-episode — it now correctly shows what you're watching",
-  "Desktop now shows a real prompt when an update is ready, with a Restart button, instead of relying on a Windows notification you could miss",
+  "Desktop auto-update is fixed: new versions are now found and offered inside the app",
+  "Downloads through WatchWave only ever save video and subtitle files",
+  "Resume can no longer leave you on a black screen",
 ];
 
 export function AppDownloadModal({ open, onClose }: { open: boolean; onClose: () => void }) {
