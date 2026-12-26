@@ -60,7 +60,7 @@ feature work happens in `src/` and never needs an app rebuild.
   - **Third-party integrations**: `trakt.*.ts`, `simkl.*.ts` (device-flow
     OAuth), `integrationTokenCrypto.server.ts`.
   - **Live TV** (disabled): `liveTv.ts`, `epgText.ts`, `epgPwChannels.ts`,
-    `epgPwChannelLogos.ts`, `tvLogoChannelLogos.ts`, `liveChannelCardStyle.ts`.
+    `epgPwChannelLogos.ts`, `tvLogoChannelLogos.ts`.
   - **Display/device**: `displayMode.tsx` (phone/tablet/desktop/TV mode),
     `deviceCategory.ts`, `tvMode.ts`, `spatialNav.ts` (TV remote focus),
     `safeAreaFallback.ts` (Android status-bar inset CSS vars), `dockScroll.ts`.

@@ -353,6 +353,9 @@ export function SportsMatches({ now }: { now: number }) {
 
       {streamsQuery.isLoading && !streamsQuery.data ? (
         <div className="mt-7 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <p role="status" className="col-span-full text-sm text-white/60">
+            Loading live games…
+          </p>
           {Array.from({ length: 6 }).map((_, index) => (
             <div key={index} className="h-[240px] animate-pulse rounded-xl bg-white/[0.04]" />
           ))}
