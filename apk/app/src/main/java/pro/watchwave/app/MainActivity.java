@@ -265,6 +265,11 @@ public final class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                // Screen casting: only the app page itself may ask, never the player iframe.
+                if ("watchwave://cast-screen".equals(request.getUrl().toString())) {
+                    if (request.isForMainFrame()) openCastSettings();
+                    return true;
+                }
                 return routeUrl(view, request.getUrl());
             }
 
@@ -1452,6 +1457,16 @@ public final class MainActivity extends Activity {
         return true;
     }
 
+    /** Android's own screen casting: mirrors the app, player included, to a TV. */
+    private void openCastSettings() {
+        try {
+            startActivity(new Intent(Settings.ACTION_CAST_SETTINGS));
+        } catch (Exception noCastScreen) {
+            Toast.makeText(this, "Open Screen cast or Smart View from your quick settings",
+                    Toast.LENGTH_LONG).show();
+        }
+    }
+
     private boolean isWatchWaveLink(Uri uri) {
         if (uri == null || !"https".equalsIgnoreCase(uri.getScheme())) return false;
         String host = uri.getHost();
@@ -1740,6 +1755,12 @@ public final class MainActivity extends Activity {
     }
 
     private final class PlayerBridge {
+        /** Lets the site show "Cast to TV" only in builds that handle it. */
+        @JavascriptInterface
+        public boolean canCastScreen() {
+            return true;
+        }
+
         @JavascriptInterface
         public void enterFullscreen() {
             runOnUiThread(() -> {

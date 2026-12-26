@@ -1313,6 +1313,25 @@ export function Navbar() {
                   Settings
                 </span>
               </Link>
+              {/* The menu only renders after a tap, so reading the native bridge here is safe. */}
+              {(window as { Android?: { canCastScreen?: () => boolean } }).Android?.canCastScreen && (
+                <a
+                  href="watchwave://cast-screen"
+                  onClick={() => setMenu(false)}
+                  className="flex w-full max-w-[420px] items-center justify-center py-3 text-white"
+                >
+                  <span
+                    style={{
+                      fontFamily: NF_FONT,
+                      fontSize: 22,
+                      fontWeight: 700,
+                      letterSpacing: "0.02em",
+                    }}
+                  >
+                    Cast screen to TV
+                  </span>
+                </a>
+              )}
               {user ? (
                 <button
                   onClick={signOut}
