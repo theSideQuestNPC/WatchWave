@@ -26,7 +26,7 @@
 // =============================================================
 
 import { createFileRoute } from "@tanstack/react-router";
-import { refererForUrl } from "@/lib/fileHosts";
+import { fetchPublic, refererForUrl } from "@/lib/fileHosts";
 
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
@@ -61,7 +61,8 @@ function deadline(ms: number): AbortSignal {
 
 function safeName(value: string | null): string {
   const cleaned = (value || "video.mkv").replace(/[^\w .()-]+/g, "_").trim();
-  return cleaned && /\.\w{2,4}$/i.test(cleaned) ? cleaned.slice(0, 160) : "video.mkv";
+  // Media only: the caller picks this, and an .exe must never download from our origin.
+  return cleaned && /\.(mkv|mp4|m4v|webm|avi|ts|srt|vtt)$/i.test(cleaned) ? cleaned.slice(0, 160) : "video.mkv";
 }
 
 function fail(message: string, status: number) {
@@ -209,12 +210,8 @@ async function streamHls(target: URL, name: string | null): Promise<Response> {
 
   const load = async (url: URL): Promise<string | null> => {
     try {
-      const res = await fetch(url.toString(), {
-        headers,
-        redirect: "follow",
-        signal: deadline(HLS_TIMEOUT_MS),
-      });
-      if (!res.ok) return null;
+      const res = await fetchPublic(url, { headers, signal: deadline(HLS_TIMEOUT_MS) });
+      if (!res?.ok) return null;
       return await res.text();
     } catch {
       return null;
@@ -224,12 +221,8 @@ async function streamHls(target: URL, name: string | null): Promise<Response> {
   /** One segment, container unwrapped; null when nothing playable came back. */
   const loadSegment = async (url: URL): Promise<Uint8Array | null> => {
     try {
-      const res = await fetch(url.toString(), {
-        headers,
-        redirect: "follow",
-        signal: deadline(HLS_TIMEOUT_MS),
-      });
-      if (!res.ok || !res.body) return null;
+      const res = await fetchPublic(url, { headers, signal: deadline(HLS_TIMEOUT_MS) });
+      if (!res?.ok || !res.body) return null;
       const bytes = unwrapSegment(new Uint8Array(await res.arrayBuffer()));
       if (bytes.length === 0 || looksLikeImage(bytes)) return null;
       return bytes;

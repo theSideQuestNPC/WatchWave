@@ -109,3 +109,29 @@ export function isProxyableUrl(raw: string): boolean {
     return false;
   }
 }
+
+/** https to a named public host: no IP literals, localhost or internal names. */
+export function isPublicHttps(url: URL): boolean {
+  const host = url.hostname.toLowerCase().replace(/\.$/, "");
+  return (
+    url.protocol === "https:" &&
+    host.includes(".") &&
+    !host.startsWith("[") &&
+    !/^[\d.]+$/.test(host) &&
+    !/\.(local|localhost|internal|home\.arpa)$/.test(host)
+  );
+}
+
+/** For URLs named inside an upstream playlist: every redirect hop is re-checked. */
+export async function fetchPublic(start: URL, init: RequestInit): Promise<Response | null> {
+  let current = start;
+  for (let hop = 0; hop <= 3; hop++) {
+    if (!isPublicHttps(current)) return null;
+    const res = await fetch(current.toString(), { ...init, redirect: "manual" });
+    const location = res.status >= 300 && res.status < 400 ? res.headers.get("location") : null;
+    if (!location) return res;
+    await res.body?.cancel();
+    current = new URL(location, current);
+  }
+  return null;
+}
