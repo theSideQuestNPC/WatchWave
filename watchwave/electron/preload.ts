@@ -565,6 +565,7 @@ function startPresenceTracker(): void {
     };
 
     const refreshPresence = (force = false): void => {
+      if (!document.body) return; // page still loading; the next tick retries
       const { payload, playing, settings, browsing } = buildPayload();
       if (!settings.enabled) {
         if (lastSent) void api.presence.clear();
