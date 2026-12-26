@@ -2296,7 +2296,7 @@ const ALL_PROVIDERS: StreamProvider[] = [
   {
     id: "bingr",
     name: "WatchWave",
-    subtitle: "No ads · Fast · Reliable",
+    subtitle: "Fast · Reliable",
     tier: 1,
     movie: (id) => `https://bingr.one/watch/movie/${id}`,
     tv: (id, s, e) => `https://bingr.one/watch/tv/${id}/${s}/${e}`,
@@ -2466,7 +2466,7 @@ const ALL_ANIME_PROVIDERS: AnimeProvider[] = [
   {
     id: "bingr",
     name: "WatchWave",
-    subtitle: "No ads · Fast · Reliable",
+    subtitle: "Fast · Reliable",
     url: (id, e, _d, _s, _t, anilistId) => `https://bingr.one/watch/anime/${anilistId ?? id}/${e}`,
   },
 ];

@@ -457,7 +457,7 @@ function StepWelcome({
   return (
     <StepShell n={1} heading="Welcome to WatchWave">
       <p className="mb-6 text-[15px] leading-relaxed text-white/60">
-        Let&apos;s set up your account so you can enjoy movies, TV shows, anime, live TV, and live
+        Let&apos;s set up your account so you can enjoy movies, TV shows, anime, and live
         sports in three quick steps.
       </p>
       <label htmlFor="onb-name" className="block text-[13px] font-medium text-white/80 mb-1.5">

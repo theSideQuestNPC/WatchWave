@@ -43,8 +43,8 @@ export function titleArtworkFallback(preview: Preview | null): Response {
 
 const PAGE_PREVIEWS: Record<string, Omit<Preview, "image">> = {
   "/": {
-    title: "WatchWave — Movies, Shows, Anime, Live TV & Sports",
-    description: "Movies, shows, anime, live TV and sports in one place with no ads.",
+    title: "WatchWave — Movies, Shows, Anime & Sports",
+    description: "Movies, shows, anime and live sports in one place.",
   },
   "/movies": {
     title: "Movies — WatchWave",

@@ -597,7 +597,7 @@ export function AuthPage() {
               </h1>
               <p className="mt-3 text-base text-white/60 max-w-md">
                 {mode === "signin"
-                  ? "Keep watching movies, TV shows, and anime, plus enjoy live TV and sports across your devices."
+                  ? "Keep watching movies, TV shows, and anime, plus live sports, across your devices."
                   : "Save your list, sync progress everywhere, and jump back in on any screen."}
               </p>
 
