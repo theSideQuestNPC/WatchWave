@@ -18,6 +18,9 @@ export function start(win: BrowserWindow | null): void {
   };
 
   autoUpdater.autoDownload = true;
+  // Our "2.2.7-10" build version turns prereleases on by default, which only
+  // accepts semver tags and so skips every "2.2.7.N" release. Use "latest".
+  autoUpdater.allowPrerelease = false;
   autoUpdater.autoInstallOnAppQuit = true;
   // A page-painted prompt (below, via preload) rather than electron-updater's
   // own silent OS notification, which is too easy to miss.
@@ -31,19 +34,7 @@ export function start(win: BrowserWindow | null): void {
     autoUpdater.quitAndInstall();
   });
 
-  // electron-updater requires the app's own version to be valid semver, but
-  // our version string follows Android's "2.2.7.N" scheme instead. Present
-  // the dash form (the same one `npm run dist` briefly sets in package.json
-  // to build latest.yml) just for the one read electron-updater's
-  // constructor does, so comparisons line up without changing the real
-  // app.getVersion() other code (Discord presence, the title bar) relies on.
-  const realGetVersion = app.getVersion.bind(app);
-  app.getVersion = () => realGetVersion().replace(/\.(\d+)$/, "-$1");
-  try {
-    autoUpdater.checkForUpdates().catch(() => {
-      // No network, no release yet, or rate-limited — just skip this check.
-    });
-  } finally {
-    app.getVersion = realGetVersion;
-  }
+  autoUpdater.checkForUpdates().catch(() => {
+    // No network, no release yet, or rate-limited — just skip this check.
+  });
 }
