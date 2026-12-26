@@ -107,11 +107,11 @@ export function TitleModalProvider({ children }: { children: ReactNode }) {
     setActive(null);
   }, []);
 
-  // State 2 = fading out: cancel the safety lift and unmount the curtain
-  // once the fade has had time to finish.
+  // 1: lift even if playback never starts (failed detail fetch), so the screen
+  // can't stay black. 2: unmount once the fade has finished.
   useEffect(() => {
-    if (warp !== 2) return;
-    const t = window.setTimeout(() => setWarp(0), 650);
+    if (warp === 0) return;
+    const t = window.setTimeout(() => setWarp(warp === 1 ? 2 : 0), warp === 1 ? 10_000 : 650);
     return () => window.clearTimeout(t);
   }, [warp]);
 
