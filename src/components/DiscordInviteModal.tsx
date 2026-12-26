@@ -6,6 +6,7 @@ import { X } from "lucide-react";
 export const DISCORD_URL = "https://discord.com/invite/pUEEpzhPdp";
 const HIDE_KEY = "pf_discord_hide";
 const SESSION_KEY = "pf_discord_shown";
+const VISITED_KEY = "pf_discord_visited";
 
 export function DiscordIcon({ className = "w-8 h-8" }: { className?: string }) {
   return (
@@ -32,6 +33,12 @@ export function DiscordInviteModal() {
     try {
       if (window.localStorage.getItem(HIDE_KEY) === "1") return;
       if (window.sessionStorage.getItem(SESSION_KEY) === "1") return;
+      // Not on a first visit: let new people see the app before asking them to join anything.
+      if (window.localStorage.getItem(VISITED_KEY) !== "1") {
+        window.localStorage.setItem(VISITED_KEY, "1");
+        window.sessionStorage.setItem(SESSION_KEY, "1");
+        return;
+      }
     } catch {
       return;
     }
@@ -57,6 +64,15 @@ export function DiscordInviteModal() {
     setOpen(false);
   };
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   if (!open) return null;
 
   return (
@@ -75,7 +91,7 @@ export function DiscordInviteModal() {
           type="button"
           onClick={close}
           aria-label="Close"
-          className="absolute top-3 right-3 text-white/50 hover:text-white transition-colors"
+          className="absolute top-1 right-1 p-2 text-white/50 hover:text-white transition-colors"
         >
           <X size={20} />
         </button>
