@@ -11,9 +11,7 @@
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
-    "analyze": "node scripts/build-analyze.mjs",
-    "doctor": "tsx scripts/doctor.ts",
-    "test:khdhub": "tsx scripts/test-4khdhub.ts"
+    "analyze": "node scripts/build-analyze.mjs"
   },
   "dependencies": {
     "@cloudflare/vite-plugin": "^1.25.5",

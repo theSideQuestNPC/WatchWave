@@ -63,3 +63,6 @@ screenshots/
 *.njsproj
 *.sln
 *.sw?
+
+# local AI tool config
+.claude/
