@@ -42,6 +42,7 @@ import {
   type ProviderId,
 } from "@/lib/api";
 import { DownloadModal } from "@/components/DownloadModal";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { fetchTrailerData, trailerQueryKey, type TrailerData } from "@/lib/trailer";
 import { EpisodeRowSkeleton } from "@/components/Skeletons";
 import { PlayerOverlay } from "@/components/PlayerOverlay";
@@ -871,6 +872,7 @@ const TitleModalInner = memo(function TitleModalInner({
   const [epRetry, setEpRetry] = useState(0);
   const [storageTick, setStorageTick] = useState(0);
   const [tvEpsExpanded, setTvEpsExpanded] = useState(false);
+  const [trailerPopup, setTrailerPopup] = useState<{ key: string; label: string } | null>(null);
   const modalRef = useRef<HTMLDivElement | null>(null);
   const heroFrameRef = useRef<HTMLIFrameElement | null>(null);
   const heroRegionRef = useRef<HTMLDivElement | null>(null);
@@ -879,7 +881,7 @@ const TitleModalInner = memo(function TitleModalInner({
     !!activeTitle,
     true,
     heroRegionRef,
-    playing || downloadOpen || overviewOpen || animState === "exiting",
+    playing || downloadOpen || overviewOpen || !!trailerPopup || animState === "exiting",
   );
   useEffect(() => {
     if (!trailerAllowed) return;
@@ -1148,6 +1150,15 @@ const TitleModalInner = memo(function TitleModalInner({
         animeQ.data?.year ? String(animeQ.data?.year) : null,
       ),
     enabled: isAnime && !!(animeQ.data?.title_english || animeQ.data?.title),
+    staleTime: 24 * 60 * 60 * 1000,
+  });
+
+  const collection: { id: number; name: string } | undefined =
+    type === "movie" ? data?.belongs_to_collection : undefined;
+  const collectionQ = useQuery({
+    queryKey: ["tmdb-collection", collection?.id],
+    queryFn: () => api.collection(collection!.id),
+    enabled: !!collection?.id,
     staleTime: 24 * 60 * 60 * 1000,
   });
 
@@ -1433,7 +1444,7 @@ const TitleModalInner = memo(function TitleModalInner({
   handleCloseRef.current = handleClose;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") handleCloseRef.current();
+      if (e.key === "Escape" && !e.defaultPrevented) handleCloseRef.current();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -2168,7 +2179,8 @@ const TitleModalInner = memo(function TitleModalInner({
                   <h2
                     className="mb-4 line-clamp-2 text-2xl font-bold leading-[0.95] drop-shadow-2xl md:mb-3 md:text-4xl"
                     style={{
-                      fontFamily: '"League Spartan Variable", "Inter Variable", system-ui, sans-serif',
+                      fontFamily:
+                        '"League Spartan Variable", "Inter Variable", system-ui, sans-serif',
                       fontWeight: 700,
                     }}
                   >
@@ -2975,70 +2987,50 @@ const TitleModalInner = memo(function TitleModalInner({
                 );
               })()}
 
+            {/* ── COLLECTION ── */}
+            {collection && (collectionQ.data?.length ?? 0) > 1 && (
+              <Row title={collection.name} items={collectionQ.data!} big moreLike />
+            )}
+
             {/* ── TRAILERS & MORE ── */}
             {trailerQ.data && (
               <section className="px-4 md:px-12 pt-6 pb-4">
                 <h3 className="text-2xl font-bold mb-4">Trailers &amp; More</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {/* Main trailer */}
-                  <a
-                    href={`https://www.youtube.com/watch?v=${trailerQ.data.key}`}
-                    target="_blank"
-                    rel="noopener"
-                    className="group"
-                  >
-                    <div className="aspect-video rounded-md overflow-hidden bg-black/40 relative">
-                      <img
-                        src={`https://img.youtube.com/vi/${trailerQ.data.key}/hqdefault.jpg`}
-                        alt="Main Trailer"
-                        loading="lazy"
-                        decoding="async"
-                        className="w-full h-full object-cover group-hover:scale-105 transition"
-                      />
-                      <div className="absolute inset-0 bg-black/30 grid place-items-center">
-                        <span className="w-9 h-9 sm:w-10 sm:h-10 grid place-items-center rounded-full bg-black/50">
-                          <Play className="fill-white" size={16} />
-                        </span>
-                      </div>
-                      <span className="absolute top-1.5 left-1.5 text-[11px] md:text-[10px] bg-black/70 px-1.5 py-0.5 rounded tracking-wider">
-                        Trailer
-                      </span>
-                    </div>
-                    <p className="mt-1.5 text-sm md:text-xs font-semibold line-clamp-1">
-                      Main Trailer
-                    </p>
-                  </a>
-                  {/* Alternate trailers */}
-                  {trailerQ.data.alternates?.map((altKey: string, idx: number) => (
-                    <a
-                      key={altKey}
-                      href={`https://www.youtube.com/watch?v=${altKey}`}
-                      target="_blank"
-                      rel="noopener"
-                      className="group"
-                    >
-                      <div className="aspect-video rounded-md overflow-hidden bg-black/40 relative">
-                        <img
-                          src={`https://img.youtube.com/vi/${altKey}/hqdefault.jpg`}
-                          alt={`Trailer ${idx + 2}`}
-                          loading="lazy"
-                          decoding="async"
-                          className="w-full h-full object-cover group-hover:scale-105 transition"
-                        />
-                        <div className="absolute inset-0 bg-black/30 grid place-items-center">
-                          <span className="w-9 h-9 sm:w-10 sm:h-10 grid place-items-center rounded-full bg-black/50">
-                            <Play className="fill-white" size={16} />
-                          </span>
-                        </div>
-                        <span className="absolute top-1.5 left-1.5 text-[11px] md:text-[10px] bg-black/70 px-1.5 py-0.5 rounded tracking-wider">
-                          Trailer
-                        </span>
-                      </div>
-                      <p className="mt-1.5 text-sm md:text-xs font-semibold line-clamp-1">
-                        Trailer {idx + 2}
-                      </p>
-                    </a>
-                  ))}
+                  {[trailerQ.data.key, ...(trailerQ.data.alternates ?? [])].map(
+                    (key: string, idx: number) => {
+                      const label = idx === 0 ? "Main Trailer" : `Trailer ${idx + 1}`;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => setTrailerPopup({ key, label })}
+                          className="group text-left cursor-pointer"
+                        >
+                          <div className="aspect-video rounded-md overflow-hidden bg-black/40 relative">
+                            <img
+                              src={`https://img.youtube.com/vi/${key}/hqdefault.jpg`}
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                              className="w-full h-full object-cover group-hover:scale-105 transition"
+                            />
+                            <div className="absolute inset-0 bg-black/30 grid place-items-center">
+                              <span className="w-9 h-9 sm:w-10 sm:h-10 grid place-items-center rounded-full bg-black/50">
+                                <Play className="fill-white" size={16} />
+                              </span>
+                            </div>
+                            <span className="absolute top-1.5 left-1.5 text-[11px] md:text-[10px] bg-black/70 px-1.5 py-0.5 rounded tracking-wider">
+                              Trailer
+                            </span>
+                          </div>
+                          <p className="mt-1.5 text-sm md:text-xs font-semibold line-clamp-1">
+                            {label}
+                          </p>
+                        </button>
+                      );
+                    },
+                  )}
                 </div>
               </section>
             )}
@@ -3154,6 +3146,32 @@ const TitleModalInner = memo(function TitleModalInner({
   return (
     <>
       {createPortal(backdrop, document.body)}
+      <Dialog open={!!trailerPopup} onOpenChange={(o) => !o && setTrailerPopup(null)}>
+        <DialogContent
+          overlayClassName="z-[270]"
+          aria-describedby={undefined}
+          // Focus the popup, not the video: key presses inside the iframe never reach us.
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            (e.currentTarget as HTMLElement).focus();
+          }}
+          className="z-[271] block w-[min(calc(100vw-1rem),calc((100dvh-4rem)*16/9))] max-w-5xl border-white/10 bg-black p-0 [&>button]:right-2 [&>button]:top-2 [&>button]:p-2"
+        >
+          <DialogTitle className="flex h-12 items-center px-4 text-sm font-semibold text-white">
+            {trailerPopup?.label}
+          </DialogTitle>
+          {trailerPopup && (
+            <iframe
+              src={`https://www.youtube.com/embed/${trailerPopup.key}?autoplay=1&controls=1&playsinline=1&rel=0`}
+              title={trailerPopup.label}
+              allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+              allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
+              className="aspect-video w-full border-0"
+            />
+          )}
+        </DialogContent>
+      </Dialog>
       <DownloadModal
         open={downloadOpen}
         onClose={() => setDownloadOpen(false)}

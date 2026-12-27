@@ -40,3 +40,4 @@ documents are meant to stay accurate, not go stale like a one-off report.
 - Title share cards load Inter and the existing bundled wordmark from public URLs, cropping its transparent margins in the renderer so self-hosting does not depend on Lovable's asset proxy; keep details unboxed.
 - Title-card failures fall back only to that title's trusted artwork, or a non-cacheable unavailable response; generic website cards belong only to non-title links.
 - Share-card detail text chooses black or white from local rendered artwork luminance, preserving the unboxed design and limiting analysis to the details strip.
+- The trailer popup on title details is user-controlled: it mounts only while open and blocks the hero trailer; do not tie it to useTrailerPlayback, which would restart it on tab return.

@@ -830,7 +830,9 @@ function getCurrentSeason() {
 
 const computeNextBroadcastDate = (
   broadcast:
-    { day?: string | null; time?: string | null; timezone?: string | null } | null | undefined,
+    | { day?: string | null; time?: string | null; timezone?: string | null }
+    | null
+    | undefined,
 ): string | null => {
   if (!broadcast?.day) return null;
   const DAY_MAP: Record<string, number> = {
@@ -1464,6 +1466,14 @@ const rawApi = {
       include_image_language: "en,null",
       include_video_language: "en,null,ja",
     });
+  },
+  /** Every film in a movie franchise, oldest first; undated (unreleased) ones last. */
+  collection: async (id: number): Promise<MediaItem[]> => {
+    const j = await tmdb(`/collection/${id}`);
+    const parts = [...(j.parts || [])].sort((a: any, b: any) =>
+      (a.release_date || "9999").localeCompare(b.release_date || "9999"),
+    );
+    return filterKids(parts.map((r: any) => mapTmdb(r, "movie")));
   },
   externalIds: async (type: "movie" | "tv", id: number) => {
     return tmdb(`/${type}/${id}/external_ids`);
@@ -2239,10 +2249,7 @@ export function khdhubUrl(
   opts?: { season?: number; episode?: number },
 ): string {
   const numericId = String(id);
-  const tail =
-    type === "tv"
-      ? `/${opts?.season ?? 1}/${opts?.episode ?? 1}`
-      : "";
+  const tail = type === "tv" ? `/${opts?.season ?? 1}/${opts?.episode ?? 1}` : "";
   return `https://4khdhub.one/${type}/${numericId}${tail}`;
 }
 
