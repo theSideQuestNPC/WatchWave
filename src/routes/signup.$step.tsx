@@ -174,7 +174,7 @@ function SignupFlow() {
   const step: Step = STEPS.includes(rawStep as Step) ? (rawStep as Step) : "welcome";
   const stepIndex = STEPS.indexOf(step);
   const navigate = useNavigate();
-  const { user, signUp, checkUsernameAvailable } = useAuth();
+  const { user, loading: authLoading, signUp, checkUsernameAvailable } = useAuth();
   const [slide, setSlide] = useState(0);
   const [drag, setDrag] = useState(0);
   const dragStart = useRef<number | null>(null);
@@ -205,6 +205,14 @@ function SignupFlow() {
       setProfileName(user.username);
     }
   }, [step, user, email, name]);
+
+  // Profile and genre steps save to an account, so a guest or signed-out
+  // visitor who opens them directly starts sign-up from the beginning.
+  useEffect(() => {
+    if (authLoading || hasSignedInAccount(user)) return;
+    if (step !== "profile" && step !== "genres") return;
+    void navigate({ to: "/signup/$step", params: { step: "welcome" }, replace: true });
+  }, [authLoading, user, step, navigate]);
 
   useLayoutEffect(() => {
     if (window.innerWidth > 760) return;
