@@ -5,36 +5,35 @@ import { DEFAULT_FILTERS, type Filters } from "@/lib/searchFilters";
 
 const KEY = "ww_pending_filters_v1";
 const listeners = new Set<() => void>();
+let pending: Filters = { ...DEFAULT_FILTERS };
 
 function read(): Filters {
   if (typeof window === "undefined") return { ...DEFAULT_FILTERS };
+  // Discard drafts saved by older versions; they were never meant to persist.
   try {
-    const parsed = JSON.parse(window.localStorage.getItem(KEY) ?? "null");
-    return parsed && typeof parsed === "object" ? { ...DEFAULT_FILTERS, ...parsed } : { ...DEFAULT_FILTERS };
-  } catch {
-    return { ...DEFAULT_FILTERS };
-  }
+    window.localStorage.removeItem(KEY);
+  } catch { /* Storage can be unavailable; the draft is still memory-only. */ }
+  return pending;
 }
 
-export function getPendingFilters(): Filters {
-  return read();
+export function takePendingFilters(): Filters {
+  const next = read();
+  setPendingFilters({ ...DEFAULT_FILTERS });
+  return next;
 }
 
 export function setPendingFilters(next: Filters) {
   if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(KEY, JSON.stringify(next));
-  } catch (error) {
-    console.warn("[pendingFilters] Could not save pending search filters", error);
-  }
+  pending = next;
   listeners.forEach((listener) => listener());
   window.dispatchEvent(new Event("ww-pending-filters"));
 }
 
 export function usePendingFilters() {
-  const [filters, setFilters] = useState<Filters>(read);
+  const [filters, setFilters] = useState<Filters>(() => ({ ...DEFAULT_FILTERS }));
   useEffect(() => {
     const update = () => setFilters(read());
+    update();
     listeners.add(update);
     window.addEventListener("storage", update);
     window.addEventListener("ww-pending-filters", update);

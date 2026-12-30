@@ -66,7 +66,8 @@ feature work happens in `src/` and never needs an app rebuild.
     `safeAreaFallback.ts` (Android status-bar inset CSS vars), `dockScroll.ts`.
   - **Misc feature logic**: `christmasModeContext.ts`, `kidsMode.ts`,
     `experimentalFeatures.ts`, `finishPlanner*.ts`, `notifications.ts`,
-    `spoilerShield.ts`, `searchFilters.ts`/`searchSuggest.ts`/`searchHistory.ts`.
+    `spoilerShield.ts`, `searchFilters.ts`/`searchSuggest.ts`/`searchHistory.ts`,
+    `pendingFilters.ts` (memory-only, one-use navbar-to-Search filter handoff).
   - **og/** — the Worker-safe share-card image renderer (public/wasm-based).
 - `integrations/supabase/` — Supabase client setup (`client.ts` browser,
   `client.server.ts` server, `auth-middleware.ts`).
