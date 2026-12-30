@@ -28,6 +28,7 @@ import { useAuth } from "@/lib/authContext";
 import { profileDb, markProfilePickedInRuntime, setActiveId } from "@/lib/profileDb";
 import { takePostProfilePath } from "@/lib/postProfileRedirect";
 import { setProfilePin } from "@/lib/profileDb";
+import { hasSignedInAccount } from "@/lib/signupAccount";
 import { saveSignupPin } from "@/lib/signupPin";
 import { setOnboardingGenres } from "@/lib/onboardingPreferences";
 import { EXTRA_PROFILE_AVATARS, thumbsAvatarUrl } from "@/lib/profileAvatarOptions";
@@ -196,6 +197,8 @@ function SignupFlow() {
   const [wiping, setWiping] = useState(false);
   useEffect(() => {
     if (step === "welcome") return;
+    // A guest's placeholder name must not prefill a real account.
+    if (!hasSignedInAccount(user)) return;
     if (user?.email && !email) setEmail(user.email);
     if (user?.username && !name) {
       setName(user.username);
@@ -258,7 +261,8 @@ function SignupFlow() {
                 : true;
 
   const createAccount = async () => {
-    if (user) {
+    // Guests have a local session only, so they still need a real account.
+    if (hasSignedInAccount(user)) {
       moveTo("profile");
       return;
     }
