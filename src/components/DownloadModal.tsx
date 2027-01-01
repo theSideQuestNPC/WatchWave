@@ -101,7 +101,7 @@ const qualityPillClass = `flex items-center justify-center gap-1.5 rounded-md w-
 // and with a fixed minimum width so 4K / 1080p / 720p never shift the text that
 // follows it.
 const rowQualityClass =
-  "inline-flex shrink-0 items-center justify-center rounded-[2px] bg-white px-[10px] py-[6px] min-w-[80px] text-[0.82rem] font-black uppercase leading-none tracking-tight text-black";
+  "inline-flex shrink-0 items-center justify-center rounded-[2px] bg-white px-[6px] py-[5px] min-w-[54px] text-[0.7rem] sm:px-[10px] sm:py-[6px] sm:min-w-[80px] sm:text-[0.82rem] font-black uppercase leading-none tracking-tight text-black";
 
 // Custom dropdown component to replace native <select>
 function CustomDropdown<T extends string>({
@@ -551,21 +551,21 @@ function UnifiedDownloads({
                       {sizeText}
                     </span>
                   )}
-                  {(audioLangs.length > 0 || subLangs.length > 0) && (
-                    <span className="ml-1 flex shrink-0 items-center gap-1.5 text-[11px] font-medium text-neutral-400">
-                      {audioLangs.length > 0 && (
-                        <span className="max-w-[190px] truncate whitespace-nowrap rounded bg-neutral-800 px-1.5 py-0.5">
-                          {audioLangs.join(" + ")}
-                        </span>
-                      )}
-                      {subLangs.length > 0 && (
-                        <span className="max-w-[150px] truncate whitespace-nowrap rounded bg-neutral-800 px-1.5 py-0.5">
-                          Subs: {subLangs.join(" + ")}
-                        </span>
-                      )}
-                    </span>
-                  )}
                 </span>
+                {(audioLangs.length > 0 || subLangs.length > 0) && (
+                  <span className="flex min-w-0 items-center gap-1.5 overflow-hidden text-[11px] font-medium text-neutral-400">
+                    {audioLangs.length > 0 && (
+                      <span className="min-w-0 max-w-[190px] truncate whitespace-nowrap rounded bg-neutral-800 px-1.5 py-0.5">
+                        {audioLangs.join(" + ")}
+                      </span>
+                    )}
+                    {subLangs.length > 0 && (
+                      <span className="min-w-0 max-w-[150px] truncate whitespace-nowrap rounded bg-neutral-800 px-1.5 py-0.5">
+                        Subs: {subLangs.join(" + ")}
+                      </span>
+                    )}
+                  </span>
+                )}
                 {techTags.length > 0 && (
                   <div className="min-w-0 overflow-hidden" title={techTags.join(" · ")}>
                     <TechTags
