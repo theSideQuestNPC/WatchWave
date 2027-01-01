@@ -480,6 +480,7 @@ function startPresenceTracker(): void {
     // media clock, so it carries one timestamp for the whole browse stretch
     // (surviving navigation, idle clearing and window switches).
     let browseStartedAt = Date.now();
+    let playStartedAt = 0;
 
     const buildPayload = (): {
       payload: Record<string, unknown>;
@@ -506,10 +507,12 @@ function startPresenceTracker(): void {
       const playing = playerOpen && !browsing;
       if (playing) {
         lastPlayingAt = Date.now();
+        if (!playStartedAt) playStartedAt = Date.now();
         // Playback supplies the media clock; browsing starts fresh after it.
         browseStartedAt = 0;
-      } else if (!browseStartedAt) {
-        browseStartedAt = Date.now();
+      } else {
+        playStartedAt = 0;
+        if (!browseStartedAt) browseStartedAt = Date.now();
       }
 
       // The player overlay exposes what it's actually playing on document.body
@@ -539,16 +542,27 @@ function startPresenceTracker(): void {
           settings.showPoster && !anonymous
             ? (wwdPoster() ?? PRESENCE_LOGO_ASSET)
             : PRESENCE_LOGO_ASSET,
-        largeImageText: anonymous ? "WatchWave" : (page ?? "WatchWave"),
+        largeImageText: anonymous
+          ? "WatchWave"
+          : ((playing && presenceTitle) || page || "WatchWave"),
       };
       if (!anonymous && state) payload.state = state.slice(0, 128);
+      else if (!anonymous && playing) payload.state = presenceMediaType === "movie" ? "Movie" : "Series";
       else if (!anonymous && page) payload.state = page.slice(0, 128);
       if (playing) {
         payload.smallImage = "play";
         // Whole seconds keep the payload stable between refreshes: the offset is
         // constant while playback advances, so Discord is not re-timed each tick.
-        if (hasClock && settings.showTime === "elapsed") {
+        if (hasClock && settings.showTime !== "off" && presenceDuration > 0) {
+          // Start + end together makes Discord draw the progress bar.
+          const start = Date.now() - presencePosition * 1000;
+          payload.startTimestamp = Math.round(start);
+          payload.endTimestamp = Math.round(start + presenceDuration * 1000);
+        } else if (hasClock && settings.showTime === "elapsed") {
           payload.startTimestamp = Math.round(Date.now() - presencePosition * 1000);
+        } else if (!hasClock && settings.showTime !== "off") {
+          // No provider progress message yet: count from when playback began.
+          payload.startTimestamp = playStartedAt;
         }
         if (hasClock && settings.showTime === "remaining" && presenceDuration > 0) {
           payload.endTimestamp = Math.round(

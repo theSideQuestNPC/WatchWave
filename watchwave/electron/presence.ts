@@ -34,6 +34,8 @@ const WATCHWAVE_URL = "https://watchwave.pro";
 
 interface DiscordActivity {
   type: number;
+  /** 2 = the member list shows "Watching <details>" instead of the app name. */
+  statusDisplayType: number;
   details: string;
   state?: string;
   largeImageKey: string;
@@ -183,6 +185,7 @@ function toActivity(payload: PresencePayload): DiscordActivity {
   // "Watching on WatchWave" (playing) from "Browsing on WatchWave" (not playing).
   const activity: DiscordActivity = {
     type: WATCHING_ACTIVITY_TYPE,
+    statusDisplayType: 2,
     details: payload.details,
     largeImageKey: payload.anonymous ? "watchwave_logo" : largeImageKey(payload.largeImage),
     largeImageText: payload.anonymous ? "WatchWave" : (payload.largeImageText ?? "WatchWave"),
