@@ -279,6 +279,19 @@ public final class MainActivity extends Activity {
             }
 
             @Override
+            public boolean onRenderProcessGone(
+                    WebView view, android.webkit.RenderProcessGoneDetail detail) {
+                // Low-memory phones kill the renderer during video; the dead WebView
+                // stays on screen as a black page. Rebuild the activity to recover.
+                Log.w(LOG_TAG, "WebView renderer gone, recreating (crashed="
+                        + detail.didCrash() + ")");
+                runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed()) recreate();
+                });
+                return true;
+            }
+
+            @Override
             public void onReceivedError(WebView view, android.webkit.WebResourceRequest request,
                                          android.webkit.WebResourceError error) {
                 if (request.isForMainFrame()) showLoadError();
@@ -979,7 +992,7 @@ public final class MainActivity extends Activity {
 
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setGravity(Gravity.CENTER);
         card.setPadding(0, dp(28), 0, dp(28));
         scroll.addView(card, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -1056,6 +1069,7 @@ public final class MainActivity extends Activity {
             card.addView(notesHeading, notesHeadingParams);
 
             TextView notesView = createUpdateText(cleanNotes, 14, 0xFFD4D4D8, false);
+            notesView.setGravity(Gravity.CENTER);
             notesView.setLineSpacing(dp(4), 1f);
             notesView.setPadding(dp(16), dp(14), dp(16), dp(14));
             GradientDrawable notesBackground = new GradientDrawable();
@@ -1072,14 +1086,21 @@ public final class MainActivity extends Activity {
         updateProgressContainer.setOrientation(LinearLayout.VERTICAL);
         updateProgressContainer.setVisibility(View.GONE);
         LinearLayout progressDetails = new LinearLayout(this);
-        progressDetails.setGravity(Gravity.CENTER_VERTICAL);
+        progressDetails.setOrientation(LinearLayout.VERTICAL);
+        progressDetails.setGravity(Gravity.CENTER_HORIZONTAL);
         updateProgressLabel = createUpdateText(
                 "Downloading update", 12, 0xFFA1A1AA, false);
+        updateProgressLabel.setGravity(Gravity.CENTER);
         progressDetails.addView(
                 updateProgressLabel,
-                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         updateProgressPercent = createUpdateText("0%", 12, Color.WHITE, true);
-        progressDetails.addView(updateProgressPercent);
+        updateProgressPercent.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams percentParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        percentParams.topMargin = dp(4);
+        progressDetails.addView(updateProgressPercent, percentParams);
         updateProgressContainer.addView(progressDetails);
 
         updateProgressBar = new ProgressBar(
@@ -1115,6 +1136,17 @@ public final class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         actionParams.topMargin = dp(22);
         card.addView(updateAction, actionParams);
+
+        TextView remindLater = createUpdateText("Remind me next time", 14, 0xFFA1A1AA, true);
+        remindLater.setGravity(Gravity.CENTER);
+        remindLater.setMinHeight(dp(48));
+        remindLater.setClickable(true);
+        remindLater.setFocusable(true);
+        remindLater.setOnClickListener(view -> remindUpdateLater());
+        LinearLayout.LayoutParams remindParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        remindParams.topMargin = dp(6);
+        card.addView(remindLater, remindParams);
 
         dialog.setContentView(outer);
         dialog.setCancelable(false);
@@ -1160,6 +1192,21 @@ public final class MainActivity extends Activity {
         updateAction = null;
         updateProgressContainer = null;
         updateProgressBar = null;
+    }
+
+    /**
+     * Closes the dialog and keeps fetching the APK quietly. The download state is
+     * persisted, so the next launch re-opens this dialog and goes straight to the
+     * installer instead of asking the person to wait again.
+     */
+    private void remindUpdateLater() {
+        if (updateDownloadId < 0 && completedUpdateUri == null && pendingUpdateUrl != null) {
+            startUpdateDownload();
+        }
+        if (updateDialog != null) {
+            updateDialog.dismiss();
+            updateDialog = null;
+        }
     }
 
     private void beginUpdateInstall() {
@@ -1208,8 +1255,8 @@ public final class MainActivity extends Activity {
             request.setTitle("WatchWave " + pendingUpdateVersion);
             request.setDescription("Downloading the WatchWave update");
             request.setMimeType(APK_MIME_TYPE);
-            request.setNotificationVisibility(
-                    DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            // The dialog shows progress; "Remind me next time" must stay silent.
+            request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_HIDDEN);
             request.setAllowedOverMetered(true);
             request.setDestinationInExternalFilesDir(
                     this,
@@ -1301,6 +1348,8 @@ public final class MainActivity extends Activity {
         if (downloadId != updateDownloadId) return;
         if (completedUpdateUri != null) return;
         updateHandler.removeCallbacks(updateProgressPoll);
+        // Dismissed with "Remind me next time": stay silent, the next launch prompts.
+        if (updateDialog == null || !updateDialog.isShowing()) return;
         DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
         if (manager == null) {
             showUpdateDownloadFailure();

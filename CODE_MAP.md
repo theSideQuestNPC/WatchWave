@@ -46,7 +46,7 @@ feature work happens in `src/` and never needs an app rebuild.
     `dataTransfer.ts` (export/import), `passwordRecovery.ts`, `pin.functions.ts`.
   - **Catalog data**: `api.ts` (TMDB), `animeApi.ts`/`animeflix.ts` (AniList),
     `categories.ts`, `recommendationEngine.ts`, `top10.ts`, `awards.ts`.
-  - **Player**: `playerPreferences.ts`, `vidrift*.ts` (the embedded provider —
+  - **Player**: `playerPreferences.ts` (also the per-profile app-only `dataSaver` flag: `isNativeApp()`/`isDataSaverOn()` shrink `img()` sizes, block trailers, cap quality at 720p), `vidrift*.ts` (the embedded provider —
     `vidriftHosts.ts` retry/host-fallback, `vidriftInterface.ts` URL/param
     building, `vidriftMessages.ts` postMessage parsing), `trailer*.ts`,
     `playbackStatus.ts`/`playbackCompletion.ts`, `titleState.ts`.

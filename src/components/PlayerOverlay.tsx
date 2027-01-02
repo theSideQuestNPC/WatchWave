@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { type ProviderId, type MediaItem } from "@/lib/api";
 import { usePlaybackProgress, parseProviderMessage } from "@/hooks/usePlaybackProgress";
 import { markPlayerOpen } from "@/lib/adGuard";
-import { isAndroidApp, usePlayerPreferences } from "@/lib/playerPreferences";
+import { Loader2 } from "lucide-react";
+import { isAndroidApp, isNativeApp, usePlayerPreferences } from "@/lib/playerPreferences";
 import { useAuth } from "@/lib/authContext";
 import { isVidriftNextupPlay } from "@/lib/vidriftMessages";
 import { withVidriftInterface } from "@/lib/vidriftInterface";
@@ -298,7 +299,14 @@ export function PlayerOverlay({
     if (!frame?.contentWindow) return;
     const origin = new URL(iframeSrc).origin;
     frame.contentWindow.postMessage(
-      { type: "vidrift:quality-preference", label: preferences.quality },
+      {
+        type: "vidrift:quality-preference",
+        // Data saver (apps only) never asks for more than 720p.
+        label:
+          preferences.dataSaver && isNativeApp() && ["Auto", "4K", "1080p"].includes(preferences.quality)
+            ? "720p"
+            : preferences.quality,
+      },
       origin,
     );
     const secureStill = (() => {
@@ -357,6 +365,11 @@ export function PlayerOverlay({
         className={`block h-full w-full border-0 ${isAlive ? "opacity-100" : "opacity-0"}`}
         title={title}
       />
+      {!isAlive && !hasFailed && (
+        <div className="pointer-events-none absolute inset-0 grid place-items-center">
+          <Loader2 className="h-9 w-9 animate-spin text-muted-foreground" aria-label="Loading player" />
+        </div>
+      )}
       {hasFailed && (
         <div
           role="alert"

@@ -64,6 +64,7 @@ import { animateThumbsAvatarUrl } from "@/lib/profileAvatarOptions";
 import {
   DEFAULT_PLAYER_PREFERENCES,
   isAndroidApp,
+  isNativeApp,
   usePlayerPreferences,
   VIDRIFT_HIDDEN_CONTROLS,
 } from "@/lib/playerPreferences";
@@ -444,6 +445,18 @@ function PlayerPanel() {
             label="Auto landscape on play"
             checked={preferences.autoLandscapeOnPlay}
             onChange={(checked) => update({ autoLandscapeOnPlay: checked })}
+          />
+        </Row>
+      )}
+      {isNativeApp() && (
+        <Row
+          label="Data saver"
+          description="Uses smaller posters, turns off trailer previews and keeps video at 720p or lower. Applies to new loads."
+        >
+          <Toggle
+            label="Data saver"
+            checked={preferences.dataSaver}
+            onChange={(checked) => update({ dataSaver: checked })}
           />
         </Row>
       )}

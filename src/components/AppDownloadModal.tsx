@@ -6,7 +6,7 @@ import { WatchWaveLogo } from "@/components/WatchWaveLogo";
 
 // Bump together with every release: the tag below, both download links, and
 // the highlights shown in the "What's new" panel all describe one version.
-export const CURRENT_APP_VERSION = "2.2.7.12";
+export const CURRENT_APP_VERSION = "2.2.7.13";
 
 // Keep each platform download pointed at its published release.
 export const APP_LINKS = {
@@ -17,9 +17,10 @@ export const APP_LINKS = {
 // Short, real highlights for this release — not every commit, just what a
 // person would actually notice.
 const WHATS_NEW: string[] = [
-  "Android: Cast screen to TV is now in the menu",
-  "Desktop: upgraded to Electron 45 with current security fixes",
-  "Desktop: fixed a startup error in Discord status",
+  "New Data saver mode in Settings: smaller posters, no trailer previews, video capped at 720p",
+  "Android: update screen is centred, with a Remind me next time option that downloads quietly",
+  "Fixed the player showing a black screen on some phones and PCs",
+  "Desktop: richer Discord status with a progress bar",
 ];
 
 export function AppDownloadModal({ open, onClose }: { open: boolean; onClose: () => void }) {

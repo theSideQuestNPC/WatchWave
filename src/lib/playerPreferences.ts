@@ -28,6 +28,8 @@ export type PlayerPreferences = {
   showNextUpInfo: boolean;
   trailersStartMuted: boolean;
   autoLandscapeOnPlay: boolean;
+  /** Apps only: smaller images, no trailer previews, 720p cap. */
+  dataSaver: boolean;
   hiddenControls: VidriftHiddenControl[];
   quality: "Auto" | "4K" | "1080p" | "720p" | "480p";
 };
@@ -41,6 +43,7 @@ export const DEFAULT_PLAYER_PREFERENCES: PlayerPreferences = {
   // Android app only: forcing landscape on every playback surprises people who
   // want to watch in portrait, so this starts off until they opt in.
   autoLandscapeOnPlay: false,
+  dataSaver: false,
   hiddenControls: ["gradient"],
   quality: "Auto",
 };
@@ -76,6 +79,7 @@ function read(profileId: string | null): PlayerPreferences {
         typeof saved.autoLandscapeOnPlay === "boolean"
           ? saved.autoLandscapeOnPlay
           : DEFAULT_PLAYER_PREFERENCES.autoLandscapeOnPlay,
+      dataSaver: saved.dataSaver === true,
       hiddenControls: Array.isArray(saved.hiddenControls)
         ? [...new Set(saved.hiddenControls)].filter(
             (control): control is VidriftHiddenControl =>
@@ -140,6 +144,16 @@ export function usePlayerPreferences() {
 /** True only inside the installed Android app shell, never the website or another WebView. */
 export function isAndroidApp(): boolean {
   return typeof document !== "undefined" && document.documentElement.classList.contains("android-app");
+}
+
+/** True inside the Android app or the Electron desktop app, never the website. */
+export function isNativeApp(): boolean {
+  return isAndroidApp() || (typeof window !== "undefined" && "watchwaveDesktop" in window);
+}
+
+/** Non-reactive read for plain helpers (image sizes); hooks use usePlayerPreferences. */
+export function isDataSaverOn(): boolean {
+  return isNativeApp() && read(getActiveId()).dataSaver;
 }
 
 interface AndroidPlayerBridge {

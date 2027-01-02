@@ -5,14 +5,21 @@ import { cachedRequest } from "@/lib/httpCache";
 import { pickTitleLogoUrl } from "@/lib/titleLogo";
 import { filterKids, isKidsProfile, KID_MOVIE_DISCOVER, KID_TV_DISCOVER } from "@/lib/kidsMode";
 import { requestCardArt } from "@/lib/cardArtBatch";
+import { isDataSaverOn } from "@/lib/playerPreferences";
 
 export const TMDB = "/api/public/tmdb";
 export const ANILIST = "https://graphql.anilist.co";
 export const IMG = "https://image.tmdb.org/t/p";
+const DATA_SAVER_SIZE = { w780: "w500", w500: "w342", original: "w780" } as const;
 export const img = (
   path: string | null | undefined,
   size: "w200" | "w300" | "w500" | "w780" | "original" = "w500",
-) => (!path ? "" : /^https?:\/\//.test(path) ? path : `${IMG}/${size}${path}`);
+) => {
+  if (!path) return "";
+  if (/^https?:\/\//.test(path)) return path;
+  const s = isDataSaverOn() && size in DATA_SAVER_SIZE ? DATA_SAVER_SIZE[size as keyof typeof DATA_SAVER_SIZE] : size;
+  return `${IMG}/${s}${path}`;
+};
 
 type TmdbImage = { iso_639_1?: string | null; file_path?: string | null };
 

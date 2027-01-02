@@ -1,5 +1,6 @@
 import { useEffect, useState, type RefObject } from "react";
 import { canPlayTrailer } from "./trailerPlayback";
+import { usePlayerPreferences, isNativeApp } from "./playerPreferences";
 
 /** Unmount previews rather than relying on asynchronous iframe pause commands. */
 export function useTrailerPlayback(
@@ -12,6 +13,7 @@ export function useTrailerPlayback(
   heroRegionRef?: RefObject<HTMLElement | null>,
   suppressed = false,
 ) {
+  const dataSaver = usePlayerPreferences().preferences.dataSaver && isNativeApp();
   const [visible, setVisible] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [playerOpen, setPlayerOpen] = useState(false);
@@ -38,5 +40,5 @@ export function useTrailerPlayback(
       visibilityObserver.disconnect();
     };
   }, [ref, heroRegionRef]);
-  return canPlayTrailer(visible, hidden, blocked || suppressed || playerOpen);
+  return canPlayTrailer(visible, hidden, blocked || suppressed || playerOpen || dataSaver);
 }

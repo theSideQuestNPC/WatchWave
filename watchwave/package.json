@@ -1,6 +1,6 @@
 {
   "name": "watchwave-desktop",
-  "version": "2.2.7-12",
+  "version": "2.2.7-13",
   "private": true,
   "author": "WatchWave",
   "description": "WatchWave desktop app — a native Electron shell around https://watchwave.pro",
